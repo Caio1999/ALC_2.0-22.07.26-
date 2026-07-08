@@ -1,0 +1,155 @@
+# ALC 2.0 — Arquivo Longitudinal do Caio
+
+Um sistema para transformar anos de registros digitais em um Core estruturado de conhecimento, capaz de gerar análises, memória semântica e produtos derivados sob demanda.
+
+---
+
+## O que é o ALC?
+
+O **Arquivo Longitudinal do Caio (ALC)** é uma plataforma de inteligência pessoal construída para integrar, organizar e interpretar registros digitais produzidos ao longo de anos.
+
+Seu objetivo não é simplesmente armazenar arquivos, realizar buscas por palavras-chave ou conversar com uma IA. O objetivo do ALC é construir um **Core**: uma representação estruturada, incremental, rastreável e semanticamente organizada da trajetória registrada ao longo do tempo.
+
+Esse Core torna possível consultar o passado, identificar padrões, reconstruir contextos, comparar períodos, acompanhar projetos e gerar diferentes formas de visualização do conhecimento sem depender da estrutura original das fontes.
+
+## Objetivo
+
+O ALC existe para permitir que toda informação produzida ao longo da vida digital possa ser integrada em um único sistema de conhecimento, permitindo reconstruir, com base em evidências: o que foi escrito, perguntado, aprendido, esquecido, repetido, evitado, criado, abandonado, retomado; como projetos evoluíram; como interesses mudaram; como estratégias surgiram e desapareceram; como diferentes fases da vida se relacionam.
+
+O objetivo não é produzir respostas definitivas sobre a pessoa. O objetivo é preservar contexto suficiente para permitir interpretações prudentes, rastreáveis e continuamente revisáveis.
+
+## O que mudou no ALC 2.0
+
+As versões anteriores eram organizadas em torno de produtos intermediários (RIS → Matriz → Atlas → Painéis → Engine). No ALC 2.0 essa lógica foi abandonada. O sistema passa a ser organizado em torno de um único elemento permanente: **o Core.**
+
+RIS, Atlas, Dossiês, Matrizes, Dashboards, Painéis, Timelines e qualquer outro artefato deixam de fazer parte do pipeline obrigatório. Todos passam a ser **produtos derivados**, que podem ser gerados, descartados e regenerados a qualquer momento. O conhecimento continua existindo apenas no Core.
+
+## Filosofia
+
+1. **Existe apenas uma fonte de verdade.** Todo conhecimento do sistema existe exclusivamente no Core. Nenhum produto derivado armazena conhecimento exclusivo.
+2. **Produtos são temporários.** RIS, Atlas, Dossiês, Painéis, Dashboards, Relatórios são diferentes formas de visualizar o mesmo conhecimento — se apagados hoje, podem ser reconstruídos amanhã sem perda de informação.
+3. **O conhecimento é incremental.** O sistema nunca precisa ser reconstruído do zero. Novos registros apenas ampliam o conhecimento existente.
+4. **A arquitetura é estável.** Novas fontes exigem apenas um novo parser, nunca uma mudança de arquitetura.
+5. **Os dados originais são preservados.** Nunca resumidos, nunca sobrescritos. Toda transformação acontece sobre cópias estruturadas.
+6. **Toda inferência deve possuir evidências.** Nenhuma hipótese existe isoladamente — toda conclusão aponta para os documentos, eventos e limitações que a sustentam, e para as hipóteses rivais ainda plausíveis.
+7. **O sistema é independente da IA utilizada.** Modelos de linguagem podem ser substituídos; a arquitetura, não. O conhecimento pertence ao ALC, não ao modelo que o analisa.
+
+## Fluxo Geral
+
+```text
+Qualquer Fonte → Parser → Normalização → Core → Análise → Produtos
+```
+
+Esse fluxo nunca muda, independentemente da origem dos dados. Ver `BLUEPRINT.md` §6 para o diagrama completo de camadas (Ingestão → Consolidação → Enriquecimento → Core → Infraestrutura → Evidências → Temporal/Semântico → Query Engine → Hipóteses → Product Engine → Obsidian).
+
+## Fontes
+
+Google Keep, ChatGPT, Claude, Gemini, WhatsApp, Telegram, Discord, Obsidian, Markdown, TXT, DOCX, PDF, OCR, imagens, áudio, vídeo, Git, histórico de navegação, arquivos locais, e novas fontes futuras. A arquitetura nunca é modificada para acomodar uma nova fonte — apenas um novo parser é desenvolvido (ver `PARSER_SPECIFICATION.md`).
+
+Catálogo completo e status real de ingestão: `docs/Documentação de Fontes do ALC 2.0.md` e `docs/CORPUS_INGESTION_STATUS.md`.
+
+## Objetivos Expandidos (herdados do V8.1)
+
+O ALC 2.0 não descarta a ambição do objetivo expandido do legado V8.1 — ele muda apenas **como** ela é alcançada (infraestrutura reconsultável em vez de documentos fixos). Mapeamento completo eixo-a-eixo em `BLUEPRINT.md` §19.
+
+**10 Eixos de Descoberta:** cronologia e fases; temas recorrentes; padrões emocionais textuais; padrões relacionais; memória e narrativa de si; criatividade/poesia/linguagem; tomada de decisão e projetos; relação com tecnologia e IAs; autorregulação; hipóteses longitudinais integradas.
+
+**10 Produtos Finais possíveis:** Atlas Longitudinal, Linha do Tempo, Matriz Longitudinal de Padrões, Mapa de Autorregulação, Dossiês de Hipóteses, Antologia comentada de criatividade (futuro), Painel Local de Consulta (Obsidian + Dataview), Memória Semântica Local, Engine de Autoconhecimento, e este próprio conjunto de documentos como Guia de Consulta Futura.
+
+---
+
+## Estrutura Real do Repositório
+
+```text
+ALC 2.0/
+├── .obsidian/                  ← vault Obsidian (raiz do projeto)
+├── .env                        ← credenciais Docker (nunca commitar)
+├── BLUEPRINT.md                ← arquitetura oficial (fonte de verdade)
+├── README.md                   ← este arquivo
+├── ROADMAP.md                  ← plano de execução por fases
+├── docs/                       ← todas as especificações (.md/.json)
+├── infra/
+│   ├── docker-compose.yml
+│   └── init/postgres_init.sql
+├── raw/                        ← corpus bruto por fonte (nunca commitar)
+├── scripts/                    ← scripts exploratórios/manuais
+├── snapshot/                   ← auditorias pontuais de árvore/estado
+├── src/
+│   ├── core/                   ← schema_models.py (contratos Pydantic)
+│   ├── parser/                 ← Fase 1
+│   ├── products/                ← Fase 8
+│   └── query/                  ← Fase 6
+├── tests/                      ← suíte pytest
+├── .continue/
+│   ├── config.yaml
+│   └── rules/01-alc-architecture.md
+└── venv/                       ← nunca commitar
+```
+
+## Setup Local
+
+1. **Docker**: `docker compose -f infra/docker-compose.yml --env-file .env up -d` sobe PostgreSQL+pgvector e Neo4j+APOC. O `--env-file .env` é obrigatório neste setup — sem ele, o Compose não carrega `POSTGRES_PASSWORD`/`NEO4J_PASSWORD` automaticamente e os bancos sobem com senha em branco.
+2. **`.env`**: defina `POSTGRES_PASSWORD` e `NEO4J_PASSWORD` (nunca commitar — já coberto por `.gitignore`; troque as senhas padrão de desenvolvimento antes de qualquer uso real).
+3. **Python**: crie um `venv`, instale `pydantic`, `pytest`, e as libs de parsing/embeddings conforme a fase (ver `ROADMAP.md`).
+4. **Verificação**: rode `pytest tests/test_schema.py -v` — todos os testes devem passar antes de escrever qualquer parser novo.
+
+## Continue (VS Code) — desenvolvimento assistido por IA
+
+`ROADMAP.md` e `BLUEPRINT.md` são as fontes que o Continue deve carregar automaticamente a cada sessão via `.continue/rules/01-alc-architecture.md` — você não precisa colar nada manualmente. Use `/fase` ou `/convergencia` (definidos em `.continue/config.yaml`) para um checkpoint explícito.
+
+**Nota de transparência:** o Continue foi adquirido pela Cursor em junho de 2026; a v2.0.0 (19/06/2026) é a última versão lançada e o repositório está read-only, mas a extensão continua 100% funcional e local-first.
+
+## Hardware e escolha de modelos
+
+Com Ryzen 5 5600G / 16GB RAM DDR4 dual-channel / sem GPU dedicada, a RAM é compartilhada com Postgres+Neo4j em Docker. O projeto opera **100% local, sem dependência de API paga ou de créditos gratuitos de provedor remoto** — essa não é apenas uma restrição de orçamento, é também a aplicação direta do Princípio 4.7 do `BLUEPRINT.md` (Local-first: "Serviços externos... nunca são dependência estrutural").
+
+Papéis de modelo, todos via Ollama, local:
+
+- **Autocomplete no Continue** → modelo local pequeno via Ollama (`qwen2.5-coder:1.5b`, já configurado em `.continue/config.yaml`) — latência importa mais que qualidade aqui.
+- **Chat/edição de código no Continue** → modelo local via Ollama (`qwen3:7b-instruct-q4_K_M`, ou `qwen2.5:14b-instruct-q4_K_M`/`qwen2.5-coder:7b-instruct-q4_K_M` se o teste prático de RAM/latência no hardware disponível permitir — ver `.continue/config.yaml` para a configuração ativa).
+- **Formulação de hipóteses em runtime (Fases 7–8)** → mesmo modelo local, mas **sempre com revisão humana obrigatória** antes de aceitar qualquer `Hypothesis` gerada, seguindo o checklist de `docs/HYPOTHESIS_AND_INFERENCE_FRAMEWORK.md`. Modelos locais pequenos/quantizados não garantem, sem essa revisão, a nuance metodológica exigida (rival hypothesis obrigatório, confidence auditável, não-oracularidade). Isso já está alinhado com o próprio `ROADMAP.md`, que classifica essas fases como "autonomia baixa, revisão humana obrigatória".
+- **Compensação de limitações do modelo pequeno** → em vez de depender do julgamento livre do modelo para regras críticas (tipos de ontologia válidos, `rival_hypothesis` obrigatório, `system_status` válido), essas regras são impostas por validação automática via Pydantic (`src/core/schema_models.py`) e testes (`tests/`). O pipeline rejeita saída inválida automaticamente — o modelo não precisa "lembrar" da regra sozinho, o sistema barra o que estiver errado. Essa é a estratégia central de automação com hardware limitado: mecanizar validação em vez de exigir julgamento perfeito do modelo a cada geração.
+
+Essas são funções distintas do sistema (Continue = ferramenta de desenvolvimento; agente de runtime = parte do próprio ALC, ver `BLUEPRINT.md` §21) e podem usar modelos diferentes sem contradição arquitetural.
+
+## Obsidian — visualização local (não-canônica)
+
+O vault Obsidian nunca é fonte de verdade — é um visualizador do Product Engine (`BLUEPRINT.md` §9.1, §20). Estrutura recomendada:
+
+```text
+ALC 2.0/
+├── products/            ← saída do Product Engine (Markdown gerado, regenerável)
+│   ├── atlas/  ├── dossies/  └── timelines/
+└── docs/                ← os specs, navegáveis também no Obsidian
+```
+
+**Plugins:**
+- **Dataview** — consulta o frontmatter YAML dos produtos gerados (`confidence_score`, `overinterpretation_risk`, `hypothesis_id`, `generated_at`) como um banco de dados dentro do Obsidian.
+- **Local REST API** (`coddingtonbear/obsidian-local-rest-api`) — expõe um servidor REST/MCP local (portas 27123/27124) para o Product Engine escrever direto na pasta `products/`, e para um agente LLM ler o vault via MCP.
+
+A pasta `products/` é cache visual: se apagada, o Product Engine a recria integralmente a partir do Core.
+
+## O que você vai ter ao final
+
+Toda saída interpretativa do sistema — nunca uma afirmação categórica — é um objeto `Hypothesis` com:
+
+- `statement` (a hipótese em linguagem natural);
+- `confidence_score` + `confidence_basis` (auditável, nunca um número arbitrário);
+- `supporting_evidence` (lista de objetos `Evidence`, cada um apontando para um `core_record_id` real);
+- `rival_hypothesis` **obrigatório** (nenhuma hipótese existe sem uma alternativa considerada e explicada);
+- `overinterpretation_risk` (`low`/`medium`/`high` — automaticamente `medium`+ para estado emocional, traço ou causalidade simples);
+- `revision_history` (nunca sobrescrita silenciosa quando uma hipótese é contestada por evidência nova).
+
+Isso é visível tanto via query direta ao Query Engine quanto nos produtos Markdown gerados no Obsidian (frontmatter YAML consultável via Dataview). Ver `docs/HYPOTHESIS_AND_INFERENCE_FRAMEWORK.md` para a especificação completa e `src/core/schema_models.py` para o contrato Pydantic.
+
+## Privacidade e Segurança
+
+Sistema local-first: nada sai da máquina do usuário por padrão. `raw/` e `.env` nunca são versionados (`.gitignore`). O sistema não possui nenhuma dependência estrutural de serviços externos — inclusive os modelos de linguagem usados em desenvolvimento (Continue) e em runtime (enriquecimento, hipóteses) rodam localmente via Ollama. O Core permanece íntegro e consultável offline em qualquer cenário. Um cenário futuro de API exposta/múltiplos usuários está especificado à parte em `docs/SECURITY_AND_API_SPECIFICATION.md`, mas **não faz parte do escopo atual**.
+
+## Papel da Inteligência Artificial
+
+A IA participa do ALC como ferramenta de processamento e desenvolvimento: normalização, extração de entidades/eventos, resumos, relacionamentos, respostas, produtos derivados, desenvolvimento de novos componentes. A IA **não define** a arquitetura do ALC — trabalha sobre especificações previamente definidas em `BLUEPRINT.md`.
+
+## Regra Fundamental
+
+**Toda informação entra pelo mesmo pipeline, torna-se parte do Core, e qualquer produto é apenas uma visualização temporária desse Core.**

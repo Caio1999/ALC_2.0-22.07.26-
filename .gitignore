@@ -1,0 +1,35 @@
+﻿# ALC 2.0 - .gitignore
+# Regra central do projeto: corpus pessoal e credenciais NUNCA versionam.
+
+# Dados pessoais brutos - nunca commitar (Blueprint Secao 4.7, privacidade radical)
+raw/
+
+# Credenciais
+.env
+*.env
+!.env.example
+
+# Ambiente Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Snapshots pontuais de arvore/estado (regeneraveis, nao sao o Core)
+snapshot/
+
+# Vault Obsidian - configuracao de app local, nao conhecimento do projeto
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+
+# Continue - dados locais de sessao (o config.yaml e rules/ SIM devem ser versionados)
+.continue/index/
+.continue/sessions/
+
+# Produtos gerados dentro do vault (regeneraveis pelo Product Engine)
+ALC 2.0/products/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log

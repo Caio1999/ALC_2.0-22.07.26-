@@ -1,0 +1,207 @@
+# ROADMAP.md — ALC 2.0
+
+> Companion de `BLUEPRINT.md` (v2.2). Este roadmap assume que o Blueprint é a fonte de verdade arquitetural; nenhuma fase aqui pode contradizer uma decisão lá registrada. Se isso acontecer, o Blueprint vence e este arquivo deve ser corrigido.
+> **Auditoria de estrutura real:** 2026-07-07, a partir da árvore completa do repositório (`snapshot/01-tree.md` / `estrutura.txt`).
+> **Auditoria de convergência entre documentos:** 2026-07-08 — corrigidas divergências entre `PARSER_SPECIFICATION.md`/`ONTOLOGY.md` (tipos de relação), ausência de busca semântica em `QUERY_ENGINE_SPECIFICATION.md`, taxonomia incompleta em `PRODUCT_LAYER_SPECIFICATION.md`, e escopo de `SECURITY_AND_API_SPECIFICATION.md`/`FRONTEND___UI_SPECIFICATION.md` marcado como futuro/opcional. Ver `docs/GOVERNANCE_LOG.md` para o detalhamento entrada a entrada.
+
+## Regra de Ouro
+Antes de qualquer nova etapa, pergunte:
+1. Isso precisa existir permanentemente?
+2. Pode ser gerado automaticamente a partir da infraestrutura?
+
+Se a resposta 2 for sim, **não fixar como documento**.
+
+## Regra da Reprodutibilidade
+Nenhuma informação derivada pode existir sem poder ser reconstruída automaticamente a partir do Core (Blueprint §5.1).
+
+## Regra do Determinismo
+A mesma entrada deve convergir para a mesma representação canônica (Blueprint §5.2).
+
+---
+
+## FASE -1 — Limpeza estrutural (nova — bloqueia a Fase 0)
+Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
+
+- [ ] Apagar `ALC 2.0/ALC 2.0/` inteira (vault Obsidian duplicado — tem `.obsidian` e `Bem-vindo.md` próprios, criado por engano ao nomear um vault novo com o mesmo nome da pasta que já estava aberta)
+- [ ] Apagar `infra/infra/` inteira (contém `init/postgres_init.sql` duplicado; o arquivo correto já existe em `infra/init/postgres_init.sql`, que é o caminho que `infra/docker-compose.yml` espera via `./init:/docker-entrypoint-initdb.d`)
+- [ ] Confirmar, após apagar, que `docker compose -f infra/docker-compose.yml up -d` ainda sobe normalmente (a duplicata não deveria estar sendo referenciada por nada, mas confirme)
+- [ ] Criar `.gitignore` na raiz cobrindo `venv/`, `raw/`, `.env`, `__pycache__/`, `*.pyc` (arquivo fornecido nesta entrega — corpus pessoal e credenciais nunca podem ir para um repositório Git, nem local nem remoto)
+- [ ] Registrar esta limpeza em `docs/GOVERNANCE_LOG.md` (entrada já incluída na versão corrigida entregue)
+
+**Critério de saída:** árvore do repositório sem duplicatas; `git status` (se/quando você iniciar um repo Git) nunca lista `raw/`, `venv/` ou `.env`.
+
+---
+
+## FASE 0 — Infraestrutura local + Ontologia oficial
+**Status real (mais adiantado do que a versão anterior deste roadmap registrava):**
+
+- [x] Docker: Postgres + pgvector rodando, saudável (`infra/docker-compose.yml`)
+- [x] Docker: Neo4j rodando, autenticado, com plugin APOC (`infra/docker-compose.yml`)
+- [x] Schema Pydantic (`CoreRecord`, `Entity`, `Event`, `Relation`, `Provenance`) validado (`src/core/schema_models.py`)
+- [x] Tabela `core_records` criada com triggers append-only (`infra/init/postgres_init.sql`)
+- [x] **Estrutura `src/core/` já existe** (gap fechado — antes constava como pendência)
+- [x] **Ontologia oficial definida** (`docs/ONTOLOGY.md`)
+- [x] Pastas `src/parser/`, `src/products/`, `src/query/` já escafoldadas (vazias, aguardando Fases 1/6/8)
+- [x] `raw/` já criado com subpastas por fonte; `raw/daylio/` e `raw/openai_exports/` já têm dados reais
+- [x] **Corrigir divergência de ontologia**: `docs/DATA_DICTIONARY.md` reduzido a índice-ponteiro para `docs/ONTOLOGY.md` — **arquivo corrigido entregue na revisão de 2026-07-08, só copiar por cima do atual**
+- [x] Adicionar contratos `Evidence`, `RivalHypothesis`, `RevisionEntry` e `Hypothesis` a `src/core/schema_models.py` (Blueprint §11.5–11.6) — **entregue em 2026-07-08**, junto com `tests/test_schema.py` cobrindo a regra dura de `rival_hypothesis` obrigatório
+- [x] Mover `scripts/test_schema.py` para `tests/test_schema.py`, reescrito com `assert` reais — **entregue em 2026-07-08**
+- [ ] Parser Daylio mínimo em `src/parser/daylio_parser.py`, já implementando a interface `BaseParser` (não criar solto, migrar depois é retrabalho)
+- [ ] Persistência dupla Postgres + Neo4j com rollback (`docs/PARSER_SPECIFICATION.md` §19)
+- [ ] Checkpoint: mesmos 5 registros nos dois bancos, a partir de `raw/daylio/daylio_export_2026_07_02.csv`
+- [ ] Atualizar `docs/CORPUS_INGESTION_STATUS.md`: Daylio de `not_started` para `parser_dev` assim que o parser começar a ser escrito
+- [x] Configurar `.continue/config.yaml` e `.continue/rules/01-alc-architecture.md` — **entregues em 2026-07-08** (antes só referenciados, nunca criados de fato)
+
+**Critério de saída:** pipeline ponta a ponta rodando com dados reais do Daylio, ontologia unificada em um único documento, `Evidence`/`Hypothesis` existindo como contratos Pydantic, e o Continue já configurado para carregar as regras do projeto automaticamente.
+
+---
+
+## FASE 1 — Motor de Ingestão generalizado
+
+- [ ] Criar interface abstrata `BaseParser` em `src/parser/base.py` — todo parser implementa `parse(path: str) -> List[CoreRecord]`
+- [ ] Adaptar `src/parser/daylio_parser.py` (criado na Fase 0) para essa interface, se ainda não estiver
+- [ ] Implementar detecção de duplicatas (hash de conteúdo + `source_id`)
+- [ ] Implementar versionamento append-only real (`previous_version_id` preenchido corretamente em atualizações)
+- [ ] Adicionar 2ª fonte real: **ChatGPT (OpenAI export)** — raw já presente em `raw/openai_exports/TecnoResgate99-OpenAI-export.zip`, prioridade Alta em `docs/CORPUS_INGESTION_STATUS.md`
+- [ ] Testes automatizados de ingestão em `tests/` (`pytest`)
+- [ ] Atualizar `docs/CORPUS_INGESTION_STATUS.md`: Daylio → `stable`, ChatGPT → `parser_dev`/`ingesting`
+
+**Critério de saída:** duas fontes diferentes ingeridas sem código duplicado entre parsers.
+
+---
+
+## FASE 2 — Motor de Consolidação (módulo próprio — antes só implícito)
+
+- [ ] Criar `src/core/consolidation.py`, implementando explicitamente `docs/CORE_ENGINE_SPECIFICATION.md` §5: detecção de entidade similar → comparação (nome, aliases, contexto, embeddings opcional) → similaridade → decisão (`merge` / `separate` / `quarantine`)
+- [ ] Nunca fundir automaticamente com `confidence < 0.85`
+- [ ] Nunca apagar entidades — merges rastreáveis via nova `Relation`, nunca deleção
+- [ ] Teste de determinismo: mesma entidade citada em 2 fontes diferentes (ex.: "ChatGPT" citado no Daylio e nos exports OpenAI) gera 1 nó no Neo4j, não 2
+
+**Critério de saída:** entidades repetidas entre fontes não duplicam nós no grafo; teste de determinismo passa de forma reproduzível.
+
+---
+
+## FASE 3 — Motor de Enriquecimento (extração de entidades e relações)
+
+- [ ] Implementar extração de entidades restrita aos tipos de `docs/ONTOLOGY.md` §2
+- [ ] Implementar extração de relações restrita aos tipos de `docs/ONTOLOGY.md` §4
+- [ ] Gravar entidades/relações no Neo4j como nós e arestas reais
+- [ ] Sempre gravar `confidence` e distinguir observação de inferência
+
+**Critério de saída:** consulta no Neo4j retorna entidades e relações reais extraídas do corpus, com proveniência, nunca nós vazios.
+
+---
+
+## FASE 4 — Motor de Evidências (antes ausente do roadmap original)
+
+- [ ] Implementar `Evidence` (Blueprint §11.5) em `src/core/evidence_engine.py`
+- [ ] Implementar função que recebe uma pergunta e retorna `List[Evidence]` pontuado
+- [ ] Cruzar dados de múltiplas fontes para a mesma pergunta
+- [ ] Rejeitar evidência fraca/insuficiente explicitamente
+- [ ] Toda evidência retornada referencia `CoreRecord.id`
+
+**Critério de saída:** uma pergunta gera uma lista de evidências rastreáveis, com pontuação, antes de qualquer hipótese ser formulada.
+
+---
+
+## FASE 5 — Motor Temporal e Motor Semântico (em paralelo)
+
+**Temporal:**
+- [ ] Normalizar todos os timestamps para UTC com timezone explícita
+- [ ] Confirmar uso do índice `idx_core_records_timestamp`
+- [ ] Reconstrução de períodos/fases a partir de densidade de eventos (nunca armazenar "timeline" como estado)
+
+**Semântico:**
+- [ ] Escolher modelo de embedding leve, compatível com Ryzen 5 5600G / 16GB RAM sem GPU dedicada (priorizar família MiniLM/BGE-small rodando via `sentence-transformers` em CPU, ou via Ollama se preferir um único runtime local)
+- [ ] Gerar embeddings para `content.normalized_text` de cada `CoreRecord`
+- [ ] Armazenar vetores na coluna `embedding` (pgvector, já prevista)
+- [ ] Criar índice vetorial (`ivfflat` ou `hnsw`)
+- [ ] Implementar busca híbrida (full-text + vetorial)
+
+**Critério de saída:** consultas por tempo e por significado funcionam de forma independente e combinável.
+
+---
+
+## FASE 6 — Serviços Centrais: Query Engine (orquestrador, não motor)
+
+- [ ] Implementar `QueryEngine` em `src/query/` com métodos: `by_entity`, `by_time`, `by_relation`, `semantic_search`
+- [ ] Query Engine nunca inventa dados
+- [ ] Formato de resposta em 3 camadas: Factual / Structural / Derived
+- [ ] Se a query não retornar `CoreRecords` suficientes: responder "Ausência de evidência no Core para esta consulta"
+
+**Critério de saída:** uma única chamada combina dados relacionais, grafo e busca semântica, respondendo nas 3 camadas.
+
+---
+
+## FASE 7 — Motor de Hipóteses
+
+- [ ] Adicionar `Hypothesis`, `RivalHypothesis`, `RevisionEntry` a `src/core/schema_models.py`, se ainda não feito na Fase 0
+- [ ] Implementar geração assistida por LLM sobre resultados do Motor de Evidências + Query Engine
+- [ ] Toda hipótese referencia `CoreRecord.id` via `Evidence.core_record_id`
+- [ ] **Nunca** permitir hipótese sem `rival_hypothesis` preenchido
+- [ ] Hipóteses sobre estado emocional/traço/causalidade simples marcadas `overinterpretation_risk: medium`/`high` por padrão
+
+**Critério de saída:** uma pergunta interpretativa retorna hipótese + rival + confiança + fontes, nunca uma afirmação categórica.
+
+---
+
+## FASE 8 — Product Engine + Integração Obsidian
+
+- [ ] Implementar pipeline conforme `docs/PRODUCT_GENERATION_ENGINE.md` §3 em `src/products/`
+- [ ] Criar os primeiros `ProductTemplate` YAML: `atlas_v1`, `dossie_tematico_v1`, `timeline_v1`, `matriz_padroes_v1`, `mapa_autorregulacao_v1`
+- [ ] Cada template deve emitir **frontmatter YAML** (`confidence_score`, `overinterpretation_risk`, `hypothesis_id`, `generated_at`) para permitir consulta via Dataview no Obsidian
+- [ ] Criar pasta `products/` dentro do vault Obsidian (`ALC 2.0/products/atlas`, `/dossies`, `/timelines`)
+- [ ] Instalar plugin **Dataview** no Obsidian
+- [ ] Instalar plugin **Local REST API** no Obsidian e configurar o Product Engine para escrever direto na pasta `products/` via essa API
+- [ ] Nenhum produto gerado é salvo como estado canônico fora dessa pasta regenerável
+
+**Critério de saída:** qualquer produto do ALC 1.x pode ser reproduzido via comando e aparece automaticamente navegável/consultável no Obsidian.
+
+---
+
+## Ingestão contínua de fontes (comportamento permanente, não fase final)
+
+- [ ] Priorizar Daylio e ChatGPT (raw já presente) antes de Keep/WhatsApp/Facebook/Diários OCR (raw ainda vazio nessas pastas)
+- [ ] Avaliar cada RIS/Matriz antigo do legado: promover apenas dados estruturados para o Core via parser dedicado
+- [ ] Não importar documentos narrativos do legado como corpus — só como referência metodológica
+- [ ] Registrar decisão de cada fonte em `docs/CORPUS_INGESTION_STATUS.md`: `converges_to_alc20_core` / `bridge_document` / `legacy_or_ephemeral`
+
+**Marco inicial:** pelo menos 3 fontes reais ingeridas via pipeline padrão (Daylio, ChatGPT, e uma terceira).
+
+---
+
+## Checklist de Convergência Final
+
+- [ ] O novo código respeita os Princípios Fundamentais (Blueprint §5)?
+- [ ] Toda entidade/relação/evento usa tipos de `docs/ONTOLOGY.md`?
+- [ ] Toda hipótese gerada tem `rival_hypothesis` preenchido?
+- [ ] Nenhum produto foi salvo como arquivo permanente fora do padrão "gerado sob demanda" / pasta `products/`?
+- [ ] `docs/GOVERNANCE_LOG.md` foi atualizado com a decisão desta fase?
+- [ ] `docs/CORPUS_INGESTION_STATUS.md` reflete o estado real?
+
+---
+
+## Uso do Continue por Fase
+
+| Fase | Papel do Continue | Autonomia |
+|---|---|---|
+| -1–1 | Scaffolding, limpeza, `BaseParser`, testes | Baixa |
+| 2–4 | Implementação de módulos bem especificados | Média |
+| 5–6 | Queries, integração de APIs, busca híbrida | Média |
+| 7–8 | Apoio à estrutura de `Hypothesis` e templates — **nunca decisão de conteúdo interpretativo** | Baixa (revisão humana obrigatória) |
+| Contínua | Scripts de ingestão de novas fontes, sempre com revisão humana antes de rodar contra dados reais | Baixa |
+
+**Prompt sugerido para abrir sessão no Continue** (também vive em `.continue/rules/01-alc-architecture.md`, carregado automaticamente):
+
+```text
+Estou implementando o ALC 2.0 seguindo BLUEPRINT.md e ROADMAP.md deste repositório.
+Antes de escrever qualquer código, confirme:
+1. Qual fase do ROADMAP.md estamos implementando agora.
+2. Se algum arquivo já existente no repo cobre parte dessa fase (ver BLUEPRINT.md
+   Seção 17 — Tabela de Convergência) — se sim, editar/estender, nunca recriar do zero.
+3. Se a mudança respeita os Princípios Fundamentais da Seção 5 do BLUEPRINT.md.
+Nunca escreva dados de raw/ para fora da máquina local. Nunca sugira commitar
+.env ou raw/ no Git.
+Não avance para a próxima fase sem eu confirmar que o critério de saída da fase
+atual foi cumprido.
+```

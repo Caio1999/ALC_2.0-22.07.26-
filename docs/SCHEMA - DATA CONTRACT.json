@@ -1,0 +1,94 @@
+ALC 2.0 CORE SCHEMA - DATA CONTRACT
+
+Este documento define o formato canônico JSON de representação de qualquer informação dentro do Core.[cite: 10]
+
+========================================================
+1. CORE RECORD STRUCTURE (Nível Raiz)
+========================================================
+{
+  "id": "string (uuid)", //[cite: 10]
+  "system_status": "string (enum: active, quarantine, review_pending)",
+  "type": "string (enum: document, message, note, transcription, file, image, audio, video, code, event, observation)", //[cite: 10]
+  "source": "string", //[cite: 10]
+  "source_id": "string", //[cite: 10]
+  "timestamp": "datetime ISO8601", //[cite: 10]
+  "content": { //[cite: 10]
+    "raw_text": "string (texto original inalterado)", //[cite: 10]
+    "normalized_text": "string (texto limpo de formatações visuais)" //[cite: 10]
+  },
+  "entities": [], // Ver sub-schema ENTITY[cite: 10]
+  "events": [],   // Ver sub-schema EVENT[cite: 10]
+  "relations": [],// Ver sub-schema RELATION[cite: 10]
+  "provenance": {}, // Ver sub-schema PROVENANCE[cite: 10]
+  "confidence": 0.0, // float 0.0 a 1.0[cite: 10]
+  "version": 1 //[cite: 10]
+}
+
+========================================================
+2. SUB-SCHEMA: ENTITY (Estrutura dentro do array "entities")
+========================================================
+{
+  "entity_id": "string (uuid local ou resolvido)", //[cite: 10]
+  "type": "string (enum validado pela ONTOLOGY)", //[cite: 10]
+  "name": "string (nome canônico)", //[cite: 10]
+  "aliases": ["string"], //[cite: 10]
+  "attributes": { //[cite: 10]
+    // Chaves variáveis baseadas nos metadados obrigatórios da ONTOLOGY[cite: 10]
+    "key": "value"  //[cite: 10]
+  },
+  "mentions": [ //[cite: 10]
+    { //[cite: 10]
+      "start_char": "integer (opcional)", //[cite: 10]
+      "end_char": "integer (opcional)", //[cite: 10]
+      "context": "string (trecho do texto onde aparece)" //[cite: 10]
+    }
+  ],
+  "confidence": 0.0 //[cite: 10]
+}
+
+========================================================
+3. SUB-SCHEMA: EVENT (Estrutura dentro do array "events")
+========================================================
+{
+  "event_id": "string (uuid)", //[cite: 10]
+  "type": "string (enum validado pela ONTOLOGY)", //[cite: 10]
+  "start_time": "datetime ISO8601 (pode ser inferido)", //[cite: 10]
+  "end_time": "datetime ISO8601 (opcional)", //[cite: 10]
+  "participants": [ //[cite: 10]
+    { //[cite: 10]
+      "entity_id": "string", //[cite: 10]
+      "role": "string (actor, receiver, observer)" //[cite: 10]
+    }
+  ],
+  "related_entities": ["string (array de entity_ids)"], //[cite: 10]
+  "description": "string (resumo objetivo da ação ocorrida)", //[cite: 10]
+  "confidence": 0.0 //[cite: 10]
+}
+
+========================================================
+4. SUB-SCHEMA: RELATION (Estrutura dentro do array "relations")
+========================================================
+{
+  "relation_id": "string (uuid)", //[cite: 10]
+  "from_id": "string (entity_id ou event_id)", //[cite: 10]
+  "to_id": "string (entity_id ou event_id)", //[cite: 10]
+  "relation_type": "string (enum validado pela ONTOLOGY)", //[cite: 10]
+  "weight": 0.0, // Força da relação (0.0 a 1.0)[cite: 10]
+  "confidence": 0.0, //[cite: 10]
+  "evidence_context": "string (trecho que prova a relação)" //[cite: 10]
+}
+
+========================================================
+5. SUB-SCHEMA: PROVENANCE (Objeto de Rastreabilidade)
+========================================================
+{
+  "origin_system": "string (ex: WhatsApp, Gmail, Keep)", //[cite: 10]
+  "origin_file": "string (nome do arquivo original de extração)", //[cite: 10]
+  "ingestion_method": "string (ex: manual_upload, api_sync, webhook)", //[cite: 10]
+  "ingestion_timestamp": "datetime ISO8601", //[cite: 10]
+  "parser_version": "string (ex: v1.2.0)", //[cite: 10]
+  "ai_processing_context": {
+    "model_or_service_used": "string (ex: Elicit, Consensus, Luma AI, gpt-4)",
+    "operation_type": "string (ex: text_extraction, video_generation, academic_summary)"
+  }
+}

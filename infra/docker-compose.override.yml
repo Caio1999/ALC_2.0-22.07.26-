@@ -1,0 +1,5 @@
+﻿services:
+  postgres:
+    mem_limit: 512m
+  neo4j:
+    mem_limit: 768m

@@ -1,0 +1,50 @@
+name: ALC 2.0
+version: 0.0.1
+schema: v1
+
+rules:
+  - uses: file://./rules/01-alc-architecture.md
+
+models:
+  - name: qwen-autocomplete-local
+    provider: ollama
+    model: qwen2.5-coder:1.5b
+    roles:
+      - autocomplete
+
+  # Papel de chat/edição/hipóteses: preencher com o provedor remoto escolhido
+  # (Anthropic/OpenAI), nunca deixar em branco antes de usar o Continue para
+  # editar código real — ver README.md "Hardware e escolha de modelos".
+  - name: chat-remote
+    provider: anthropic
+    model: claude-sonnet-4-6
+    apiKey: ${{ secrets.ANTHROPIC_API_KEY }}
+    roles:
+      - chat
+      - edit
+      - apply
+
+context:
+  - provider: file
+  - provider: code
+  - provider: diff
+  - provider: codebase
+  - provider: terminal
+
+prompts:
+  - name: fase
+    description: Confirma em qual fase do ROADMAP.md o projeto está e qual o próximo passo pendente.
+    prompt: |
+      Leia BLUEPRINT.md e ROADMAP.md deste repositório. Responda apenas:
+      1. Em qual fase estamos (primeiro item [ ] não marcado, de cima para baixo).
+      2. Qual arquivo real já cobre parte dessa fase (ver BLUEPRINT.md §17 — Tabela de Convergência).
+      3. Qual é o próximo passo concreto e único a executar agora.
+
+  - name: convergencia
+    description: Verifica se uma mudança proposta respeita os Princípios Fundamentais do Blueprint (§5).
+    prompt: |
+      Antes de escrever qualquer código para a mudança que vou descrever, confirme:
+      1. Ela respeita Reprodutibilidade, Determinismo, Idempotência, Append-only e Proveniência (BLUEPRINT.md §5)?
+      2. Ela introduz uma segunda fonte de verdade para algo que já existe em ONTOLOGY.md, schema_models.py ou outro doc de docs/?
+      3. Ela pertence à fase atual do ROADMAP.md, ou está adiantando uma fase futura sem necessidade?
+      Só depois disso, prossiga.
