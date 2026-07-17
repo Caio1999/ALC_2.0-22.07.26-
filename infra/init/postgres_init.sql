@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS core_records (
     system_status TEXT NOT NULL DEFAULT 'active',
     type TEXT NOT NULL,
     source TEXT NOT NULL,
-    source_id TEXT,
+    source_id TEXT UNIQUE,
     timestamp TIMESTAMPTZ NOT NULL,
     content JSONB NOT NULL,
     entities JSONB NOT NULL DEFAULT '[]',

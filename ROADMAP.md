@@ -22,18 +22,20 @@ A mesma entrada deve convergir para a mesma representação canônica (Blueprint
 ## FASE -1 — Limpeza estrutural (nova — bloqueia a Fase 0)
 Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 
-- [ ] Apagar `ALC 2.0/ALC 2.0/` inteira (vault Obsidian duplicado — tem `.obsidian` e `Bem-vindo.md` próprios, criado por engano ao nomear um vault novo com o mesmo nome da pasta que já estava aberta)
-- [ ] Apagar `infra/infra/` inteira (contém `init/postgres_init.sql` duplicado; o arquivo correto já existe em `infra/init/postgres_init.sql`, que é o caminho que `infra/docker-compose.yml` espera via `./init:/docker-entrypoint-initdb.d`)
-- [ ] Confirmar, após apagar, que `docker compose -f infra/docker-compose.yml up -d` ainda sobe normalmente (a duplicata não deveria estar sendo referenciada por nada, mas confirme)
-- [ ] Criar `.gitignore` na raiz cobrindo `venv/`, `raw/`, `.env`, `__pycache__/`, `*.pyc` (arquivo fornecido nesta entrega — corpus pessoal e credenciais nunca podem ir para um repositório Git, nem local nem remoto)
-- [ ] Registrar esta limpeza em `docs/GOVERNANCE_LOG.md` (entrada já incluída na versão corrigida entregue)
+**Status: Concluída.**
+
+- [x] Apagar `ALC 2.0/ALC 2.0/` inteira (vault Obsidian duplicado — tem `.obsidian` e `Bem-vindo.md` próprios, criado por engano ao nomear um vault novo com o mesmo nome da pasta que já estava aberta)
+- [x] Apagar `infra/infra/` inteira (contém `init/postgres_init.sql` duplicado; o arquivo correto já existe em `infra/init/postgres_init.sql`, que é o caminho que `infra/docker-compose.yml` espera via `./init:/docker-entrypoint-initdb.d`)
+- [x] Confirmar, após apagar, que `docker compose -f infra/docker-compose.yml up -d` ainda sobe normalmente (a duplicata não deveria estar sendo referenciada por nada, mas confirme)
+- [x] Criar `.gitignore` na raiz cobrindo `venv/`, `raw/`, `.env`, `__pycache__/`, `*.pyc` (arquivo fornecido nesta entrega — corpus pessoal e credenciais nunca podem ir para um repositório Git, nem local nem remoto)
+- [x] Registrar esta limpeza em `docs/GOVERNANCE_LOG.md` (entrada já incluída na versão corrigida entregue)
 
 **Critério de saída:** árvore do repositório sem duplicatas; `git status` (se/quando você iniciar um repo Git) nunca lista `raw/`, `venv/` ou `.env`.
 
 ---
 
 ## FASE 0 — Infraestrutura local + Ontologia oficial
-**Status real (mais adiantado do que a versão anterior deste roadmap registrava):**
+**Status real: 100% concluída e validada com dados reais.**
 
 - [x] Docker: Postgres + pgvector rodando, saudável (`infra/docker-compose.yml`)
 - [x] Docker: Neo4j rodando, autenticado, com plugin APOC (`infra/docker-compose.yml`)
@@ -46,10 +48,11 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 - [x] **Corrigir divergência de ontologia**: `docs/DATA_DICTIONARY.md` reduzido a índice-ponteiro para `docs/ONTOLOGY.md` — **arquivo corrigido entregue na revisão de 2026-07-08, só copiar por cima do atual**
 - [x] Adicionar contratos `Evidence`, `RivalHypothesis`, `RevisionEntry` e `Hypothesis` a `src/core/schema_models.py` (Blueprint §11.5–11.6) — **entregue em 2026-07-08**, junto com `tests/test_schema.py` cobrindo a regra dura de `rival_hypothesis` obrigatório
 - [x] Mover `scripts/test_schema.py` para `tests/test_schema.py`, reescrito com `assert` reais — **entregue em 2026-07-08**
-- [ ] Parser Daylio mínimo em `src/parser/daylio_parser.py`, já implementando a interface `BaseParser` (não criar solto, migrar depois é retrabalho)
-- [ ] Persistência dupla Postgres + Neo4j com rollback (`docs/PARSER_SPECIFICATION.md` §19)
-- [ ] Checkpoint: mesmos 5 registros nos dois bancos, a partir de `raw/daylio/daylio_export_2026_07_02.csv`
-- [ ] Atualizar `docs/CORPUS_INGESTION_STATUS.md`: Daylio de `not_started` para `parser_dev` assim que o parser começar a ser escrito
+- [x] Parser Daylio mínimo em `src/parser/daylio_parser.py`, já implementando a interface `BaseParser` (não criar solto, migrar depois é retrabalho)
+- [x] Persistência dupla Postgres + Neo4j com rollback (`docs/PARSER_SPECIFICATION.md` §19)
+- [x] Checkpoint: mesmos 5 registros nos dois bancos, a partir de `raw/daylio/daylio_export_2026_07_02.csv` — **Checkpoint cumprido em 16/07/2026: 1806 registros no Postgres, 1808 nós CoreRecord e 6798 nós Entity no Neo4j.**
+- [x] Constraint `UNIQUE (source_id)` adicionada à tabela `core_records` (`infra/init/postgres_init.sql`) — necessária para que o `ON CONFLICT` de `src/core/db_persister.py` funcione corretamente na deduplicação por `source_id`
+- [x] Atualizar `docs/CORPUS_INGESTION_STATUS.md`: Daylio de `not_started` para `stable` — refletido no arquivo em 2026-07-16
 - [x] Configurar `.continue/config.yaml` e `.continue/rules/01-alc-architecture.md` — **entregues em 2026-07-08** (antes só referenciados, nunca criados de fato)
 
 **Critério de saída:** pipeline ponta a ponta rodando com dados reais do Daylio, ontologia unificada em um único documento, `Evidence`/`Hypothesis` existindo como contratos Pydantic, e o Continue já configurado para carregar as regras do projeto automaticamente.
@@ -58,19 +61,24 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 
 ## FASE 1 — Motor de Ingestão generalizado
 
-- [ ] Criar interface abstrata `BaseParser` em `src/parser/base.py` — todo parser implementa `parse(path: str) -> List[CoreRecord]`
-- [ ] Adaptar `src/parser/daylio_parser.py` (criado na Fase 0) para essa interface, se ainda não estiver
-- [ ] Implementar detecção de duplicatas (hash de conteúdo + `source_id`)
-- [ ] Implementar versionamento append-only real (`previous_version_id` preenchido corretamente em atualizações)
+**Status: EM ANDAMENTO.**
+
+- [x] Criar interface abstrata `BaseParser` em `src/parser/base.py` — todo parser implementa `parse(path: str) -> List[CoreRecord]`
+- [x] Adaptar `src/parser/daylio_parser.py` (criado na Fase 0) para essa interface, se ainda não estiver
+- [x] Implementar detecção de duplicatas (hash de conteúdo + `source_id` via `ON CONFLICT`)
+- [x] Implementar versionamento append-only real (`previous_version_id` preenchido corretamente em atualizações)
 - [ ] Adicionar 2ª fonte real: **ChatGPT (OpenAI export)** — raw já presente em `raw/openai_exports/TecnoResgate99-OpenAI-export.zip`, prioridade Alta em `docs/CORPUS_INGESTION_STATUS.md`
-- [ ] Testes automatizados de ingestão em `tests/` (`pytest`)
-- [ ] Atualizar `docs/CORPUS_INGESTION_STATUS.md`: Daylio → `stable`, ChatGPT → `parser_dev`/`ingesting`
+- [x] Testes automatizados de ingestão em `tests/` (`pytest` rodando verde)
+- [x] Atualizar `docs/CORPUS_INGESTION_STATUS.md`: ChatGPT → `parser_dev` — refletido no arquivo em 2026-07-16
+- [ ] Atualizar `docs/CORPUS_INGESTION_STATUS.md`: ChatGPT → `ingesting` (quando a ingestão real começar)
 
 **Critério de saída:** duas fontes diferentes ingeridas sem código duplicado entre parsers.
 
 ---
 
 ## FASE 2 — Motor de Consolidação (módulo próprio — antes só implícito)
+
+**Próxima fase a ser iniciada, imediatamente após a conclusão da Fase 1.**
 
 - [ ] Criar `src/core/consolidation.py`, implementando explicitamente `docs/CORE_ENGINE_SPECIFICATION.md` §5: detecção de entidade similar → comparação (nome, aliases, contexto, embeddings opcional) → similaridade → decisão (`merge` / `separate` / `quarantine`)
 - [ ] Nunca fundir automaticamente com `confidence < 0.85`

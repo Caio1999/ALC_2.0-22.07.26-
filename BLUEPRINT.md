@@ -327,10 +327,10 @@ Toda nova fonte segue: **Ingestão → Consolidação → Enriquecimento → Cor
 
 | Seção do Blueprint | Arquivo(s) reais | Status |
 |---|---|---|
-| Core / Contratos base | `src/core/schema_models.py` | OK |
+| Core / Contratos base | `src/core/schema_models.py`, `src/core/db_persister.py` | OK (inclui `src/core/db_persister.py`) |
 | Append-only | `infra/init/postgres_init.sql` | OK |
 | Ontologia | `docs/ONTOLOGY.md` | OK (após correção do `DATA_DICTIONARY.md`) |
-| Motor de Ingestão | `docs/PARSER_SPECIFICATION.md` | Especificado; `src/parser/` vazio |
+| Motor de Ingestão | `docs/PARSER_SPECIFICATION.md`; `src/parser/` (`base.py`, `daylio_parser.py`, `chatgpt_parser.py`, `google_keep_parser.py`); `src/ingest_daylio.py` | Implementado (`src/parser/`, `src/ingest_daylio.py`) |
 | Motor de Consolidação | `docs/CORE_ENGINE_SPECIFICATION.md` §5 | Especificado; sem módulo próprio ainda |
 | Motor de Enriquecimento | `docs/PARSER_SPECIFICATION.md` §8–10 | Especificado |
 | Motor de Evidências | — | Ausente (nem contrato, nem código) |

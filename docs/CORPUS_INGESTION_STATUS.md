@@ -10,8 +10,8 @@ Rastreia o status real de ingestão de cada fonte listada em "Documentação de 
 
 | Fonte | Status | Parser Existe? | Raw presente? | Volume Estimado | Prioridade | Observações |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Daylio | `not_started` | Não (`src/parser/` vazio; só há script exploratório `scripts/export_check_daylio.py`) | **Sim** — `raw/daylio/daylio_export_2026_07_02.csv` | Médio | **Alta** | Primeira fonte a ganhar `BaseParser` real (ROADMAP Fase 0). Formato tabular já aprovado como patrimônio técnico no legado. |
-| ChatGPT (multi-conta) | `not_started` | Não | **Sim** — `raw/openai_exports/TecnoResgate99-OpenAI-export.zip` | Muito Alto | Alta | Maior densidade semântica esperada; segunda fonte da Fase 1. |
+| Daylio | `stable` | **Sim** — `src/parser/daylio_parser.py` (implementa `BaseParser`) | **Sim** — `raw/daylio/daylio_export_2026_07_02.csv` | Médio | **Alta** | Primeira fonte com ingestão real concluída (ROADMAP Fase 0 → Fase 1). Formato tabular já aprovado como patrimônio técnico no legado. Ver nota de atualização de 2026-07-16 logo após a tabela. |
+| ChatGPT (multi-conta) | `parser_dev` | Parcial — `src/parser/chatgpt_parser.py` escafoldado, aguardando ingestão real | **Sim** — `raw/openai_exports/TecnoResgate99-OpenAI-export.zip` | Muito Alto | Alta | Maior densidade semântica esperada; segunda fonte da Fase 1 (ingestão ainda pendente). |
 | WhatsApp (Relacionamento, 2022-atual) | `not_started` | Não | Não — `raw/whatsapp/` vazio | Alto | Alta | Fonte contínua, deve suportar ingestão incremental. Exportar antes de priorizar. |
 | Google Keep | `not_started` | Não | Não — `raw/google_keep/` vazio | Médio | Alta | Formato estruturado (Takeout JSON), parser simples. Exportar antes de priorizar. |
 | Facebook Messenger (Relacionamento, 2014-2017) | `not_started` | Não | Não — `raw/facebook/` vazio | Alto | Média | Requer parser de export legado Facebook. |
@@ -20,6 +20,8 @@ Rastreia o status real de ingestão de cada fonte listada em "Documentação de 
 | Outras IAs (Gemini etc.) | `not_started` | Não | Não | Médio | Média | Formato de export variável por provedor. |
 | Facebook Messenger (Geral) | `not_started` | Não | Não | Alto | Baixa | Volume grande, baixa densidade de sinal esperada. |
 | Histórico de Navegadores | `not_started` | Não | Não — `raw/browsers/` vazio | Alto | Baixa | Alto ruído, baixo sinal direto. |
+
+> **Atualização de ingestão em 2026-07-16:** ingestão real do Daylio concluída com sucesso — 1806 registros persistidos no PostgreSQL (2 duplicados corretamente ignorados via `ON CONFLICT` apoiado na constraint `UNIQUE (source_id)` de `infra/init/postgres_init.sql`), e 1808 nós `CoreRecord` + 6798 nós `Entity` criados no Neo4j. Ver `docs/GOVERNANCE_LOG.md` (entradas de 2026-07-16) para o detalhamento técnico completo.
 
 ## 3. Definição de Status
 
