@@ -3,7 +3,7 @@ import json
 import zipfile
 import uuid
 import io
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional, Union
 from src.parser.base import BaseParser
 from src.core.schema_models import CoreRecord, Content, Provenance, Entity, Mention, Event, Participant
@@ -76,12 +76,18 @@ class ChatGPTParser(BaseParser):
         records = []
         title = conv.get('title', 'Conversa sem título')
         conversation_id = conv.get('id', str(uuid.uuid4()))
-        created_at_str = conv.get('create_time', None)
+        created_at_val = conv.get('create_time', None)
 
+        # Lida com o timestamp Unix (float/int) ou string ISO da OpenAI
         try:
-            conv_timestamp = datetime.fromisoformat(created_at_str.replace('Z', '+00:00'))
+            if isinstance(created_at_val, (int, float)):
+                conv_timestamp = datetime.fromtimestamp(created_at_val, tz=timezone.utc)
+            elif isinstance(created_at_val, str):
+                conv_timestamp = datetime.fromisoformat(created_at_val.replace('Z', '+00:00'))
+            else:
+                conv_timestamp = datetime.now(timezone.utc)
         except Exception:
-            conv_timestamp = datetime.now()
+            conv_timestamp = datetime.now(timezone.utc)
 
         mapping = conv.get('mapping', {})
         if not mapping:
@@ -136,7 +142,12 @@ class ChatGPTParser(BaseParser):
             msg_time = msg.get('create_time', None)
             if msg_time:
                 try:
-                    msg_timestamp = datetime.fromisoformat(msg_time.replace('Z', '+00:00'))
+                    if isinstance(msg_time, (int, float)):
+                        msg_timestamp = datetime.fromtimestamp(msg_time, tz=timezone.utc)
+                    elif isinstance(msg_time, str):
+                        msg_timestamp = datetime.fromisoformat(msg_time.replace('Z', '+00:00'))
+                    else:
+                        msg_timestamp = conv_timestamp
                 except Exception:
                     msg_timestamp = conv_timestamp
             else:
@@ -149,8 +160,8 @@ class ChatGPTParser(BaseParser):
                 origin_system="chatgpt",
                 origin_file=source_file,
                 ingestion_method="manual_upload",
-                ingestion_timestamp=datetime.now(),
-                parser_version="1.0.0"
+                ingestion_timestamp=datetime.now(timezone.utc),
+                parser_version="1.0.1" # Versão incrementada para refletir a correção do bug
             )
 
             entity_type = "PERSON"

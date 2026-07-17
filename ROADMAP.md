@@ -3,6 +3,7 @@
 > Companion de `BLUEPRINT.md` (v2.2). Este roadmap assume que o Blueprint é a fonte de verdade arquitetural; nenhuma fase aqui pode contradizer uma decisão lá registrada. Se isso acontecer, o Blueprint vence e este arquivo deve ser corrigido.
 > **Auditoria de estrutura real:** 2026-07-07, a partir da árvore completa do repositório (`snapshot/01-tree.md` / `estrutura.txt`).
 > **Auditoria de convergência entre documentos:** 2026-07-08 — corrigidas divergências entre `PARSER_SPECIFICATION.md`/`ONTOLOGY.md` (tipos de relação), ausência de busca semântica em `QUERY_ENGINE_SPECIFICATION.md`, taxonomia incompleta em `PRODUCT_LAYER_SPECIFICATION.md`, e escopo de `SECURITY_AND_API_SPECIFICATION.md`/`FRONTEND___UI_SPECIFICATION.md` marcado como futuro/opcional. Ver `docs/GOVERNANCE_LOG.md` para o detalhamento entrada a entrada.
+> **Atualização de execução:** 2026-07-16 — Fase 0 e Fase 1 concluídas e validadas ponta a ponta com duas fontes reais (Daylio + ChatGPT); bug de determinismo de timestamp corrigido no parser do ChatGPT; decisão arquitetural do "Plano Misto" de LLM registrada (ver Nota abaixo e Fases 3/7). Ver `docs/GOVERNANCE_LOG.md` (entradas de 2026-07-16) para o detalhamento técnico completo.
 
 ## Regra de Ouro
 Antes de qualquer nova etapa, pergunte:
@@ -16,6 +17,12 @@ Nenhuma informação derivada pode existir sem poder ser reconstruída automatic
 
 ## Regra do Determinismo
 A mesma entrada deve convergir para a mesma representação canônica (Blueprint §5.2).
+
+## Regra do Determinismo em Parsers (nova — 2026-07-16)
+Nenhum parser pode usar LLM ou `datetime.now()` para gerar `source_id` ou o timestamp de um evento/`CoreRecord`. A mesma entrada bruta deve sempre produzir o mesmo `CoreRecord`, byte a byte, em qualquer execução, em qualquer máquina. Esta é uma especialização direta da Regra do Determinismo acima, motivada por um bug real identificado e corrigido em `src/parser/chatgpt_parser.py` nesta revisão (ver `docs/GOVERNANCE_LOG.md`, 2026-07-16, e `docs/PARSER_SPECIFICATION.md` §20).
+
+## Nota — Plano Misto de LLM (2026-07-16)
+A partir desta revisão, o ALC 2.0 adota o **Plano Misto** para modelos de linguagem em runtime: Parser (Fase 1) e Motor de Consolidação (Fase 2) permanecem 100% locais e determinísticos, sem LLM em nenhuma etapa (ver regra acima); embeddings (Fase 5) rodam localmente via CPU; o enriquecimento (Fase 3) e a geração de hipóteses (Fase 7) passam a usar uma LLM generativa via **API Cloud (free tier)**, abstraída por um novo módulo `src/core/model_provider.py`, em função da limitação real de hardware (Ryzen 5 5600G / 16GB RAM compartilhada com Docker, sem GPU dedicada). Detalhamento completo em `README.md` §Hardware e escolha de modelos e em `docs/GOVERNANCE_LOG.md` (2026-07-16). Isto é um ajuste tático de *onde* cada ferramenta roda, não uma revisão do Princípio 4.7 (Local-first) do Blueprint — mas implica que texto do corpus passa a ser enviado a um provedor externo durante as Fases 3 e 7; risco registrado e ainda não mitigado, ver `docs/GOVERNANCE_LOG.md`.
 
 ---
 
@@ -31,6 +38,8 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 - [x] Registrar esta limpeza em `docs/GOVERNANCE_LOG.md` (entrada já incluída na versão corrigida entregue)
 
 **Critério de saída:** árvore do repositório sem duplicatas; `git status` (se/quando você iniciar um repo Git) nunca lista `raw/`, `venv/` ou `.env`.
+
+> ✅ Cumprido e inalterado nesta revisão.
 
 ---
 
@@ -57,22 +66,28 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 
 **Critério de saída:** pipeline ponta a ponta rodando com dados reais do Daylio, ontologia unificada em um único documento, `Evidence`/`Hypothesis` existindo como contratos Pydantic, e o Continue já configurado para carregar as regras do projeto automaticamente.
 
+> ✅ **Cumprido — confirmado e reforçado em 2026-07-16.** O checkpoint original de 16/07 (1806/1808 registros, só Daylio) foi reconfirmado nesta sessão ao receber uma segunda fonte estruturalmente diferente (ChatGPT, JSON aninhado em ZIP) sem exigir nenhuma mudança na infraestrutura de Fase 0 — evidência de que a arquitetura é de fato estável a novas fontes (Princípio 4 do Blueprint), não apenas no papel.
+
 ---
 
 ## FASE 1 — Motor de Ingestão generalizado
 
-**Status: EM ANDAMENTO.**
+**Status: Concluída.**
+
+> **Nota de arquitetura (2026-07-16):** qualquer uso futuro de LLM dentro de um parser (hoje não há) segue o Plano Misto — ver nota nas Regras Iniciais. O parser em si continua proibido de usar LLM ou `datetime.now()` para `source_id`/timestamp (Regra do Determinismo em Parsers).
 
 - [x] Criar interface abstrata `BaseParser` em `src/parser/base.py` — todo parser implementa `parse(path: str) -> List[CoreRecord]`
 - [x] Adaptar `src/parser/daylio_parser.py` (criado na Fase 0) para essa interface, se ainda não estiver
 - [x] Implementar detecção de duplicatas (hash de conteúdo + `source_id` via `ON CONFLICT`)
 - [x] Implementar versionamento append-only real (`previous_version_id` preenchido corretamente em atualizações)
-- [ ] Adicionar 2ª fonte real: **ChatGPT (OpenAI export)** — raw já presente em `raw/openai_exports/TecnoResgate99-OpenAI-export.zip`, prioridade Alta em `docs/CORPUS_INGESTION_STATUS.md`
+- [x] Adicionar 2ª fonte real: **ChatGPT (OpenAI export)** — raw já presente em `raw/openai_exports/TecnoResgate99-OpenAI-export.zip`, prioridade Alta em `docs/CORPUS_INGESTION_STATUS.md`. **Concluído em 2026-07-16:** 6178 registros ingeridos após (a) correção do bug de timestamp (Unix epoch → UTC, ver `docs/PARSER_SPECIFICATION.md` §20) e (b) formalização do tratamento nativo de ZIPs aninhados com múltiplos `conversations-*.json`.
 - [x] Testes automatizados de ingestão em `tests/` (`pytest` rodando verde)
 - [x] Atualizar `docs/CORPUS_INGESTION_STATUS.md`: ChatGPT → `parser_dev` — refletido no arquivo em 2026-07-16
-- [ ] Atualizar `docs/CORPUS_INGESTION_STATUS.md`: ChatGPT → `ingesting` (quando a ingestão real começar)
+- [x] Atualizar `docs/CORPUS_INGESTION_STATUS.md`: ChatGPT → `ingesting` (quando a ingestão real começar) — **cumprido de forma indireta**: a ingestão real começou e terminou dentro da mesma sessão (2026-07-16), então o status avançou diretamente de `parser_dev` para `stable` sem permanecer documentado em `ingesting` como estado intermediário separado. Ver `docs/CORPUS_INGESTION_STATUS.md`.
 
 **Critério de saída:** duas fontes diferentes ingeridas sem código duplicado entre parsers.
+
+> ✅ **Cumprido em 2026-07-16.** Daylio (1806 registros Postgres / 1808 CoreRecord Neo4j) e ChatGPT (6178 registros Postgres / 6178 CoreRecord Neo4j) ingeridos pela mesma interface `BaseParser`, sem duplicação de lógica de persistência, deduplicação ou proveniência entre os dois parsers. **Total agregado do Core após esta sessão: 7984 registros no PostgreSQL; 7986 CoreRecords, 19154 Entities e 6178 Events no Neo4j** (ver `docs/CORPUS_INGESTION_STATUS.md` para o detalhamento).
 
 ---
 
@@ -90,6 +105,8 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 ---
 
 ## FASE 3 — Motor de Enriquecimento (extração de entidades e relações)
+
+> **Nota de arquitetura (2026-07-16 — Plano Misto):** a extração assistida por LLM generativa nesta fase passa a ser feita via API Cloud (free tier), através de `src/core/model_provider.py`, e não mais via modelo local Ollama em runtime — inviabilizado pela RAM compartilhada com Postgres+Neo4j. Ver `README.md` §Hardware e escolha de modelos.
 
 - [ ] Implementar extração de entidades restrita aos tipos de `docs/ONTOLOGY.md` §2
 - [ ] Implementar extração de relações restrita aos tipos de `docs/ONTOLOGY.md` §4
@@ -119,6 +136,8 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 - [ ] Confirmar uso do índice `idx_core_records_timestamp`
 - [ ] Reconstrução de períodos/fases a partir de densidade de eventos (nunca armazenar "timeline" como estado)
 
+> Nota (2026-07-16): o primeiro item acima já está **parcialmente antecipado** pela correção do bug de timestamp no `chatgpt_parser.py` (Fase 1) — os timestamps das duas fontes já ingeridas estão corretamente normalizados em UTC. O Motor Temporal como módulo formal (reconstrução de período por densidade, confirmação de plano de consulta do índice) continua não implementado.
+
 **Semântico:**
 - [ ] Escolher modelo de embedding leve, compatível com Ryzen 5 5600G / 16GB RAM sem GPU dedicada (priorizar família MiniLM/BGE-small rodando via `sentence-transformers` em CPU, ou via Ollama se preferir um único runtime local)
 - [ ] Gerar embeddings para `content.normalized_text` de cada `CoreRecord`
@@ -142,6 +161,8 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 ---
 
 ## FASE 7 — Motor de Hipóteses
+
+> **Nota de arquitetura (2026-07-16 — Plano Misto):** a geração assistida por LLM nesta fase passa a usar API Cloud (free tier) via `src/core/model_provider.py`. A revisão humana obrigatória antes de aceitar qualquer `Hypothesis` (checklist de `docs/HYPOTHESIS_AND_INFERENCE_FRAMEWORK.md`) permanece **inalterada e reforçada**: além da nuance metodológica exigida (rival hypothesis, confidence auditável), a revisão humana passa a ser também o ponto de controle sobre o que de fato foi enviado à API externa.
 
 - [ ] Adicionar `Hypothesis`, `RivalHypothesis`, `RevisionEntry` a `src/core/schema_models.py`, se ainda não feito na Fase 0
 - [ ] Implementar geração assistida por LLM sobre resultados do Motor de Evidências + Query Engine
@@ -175,6 +196,8 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 - [ ] Registrar decisão de cada fonte em `docs/CORPUS_INGESTION_STATUS.md`: `converges_to_alc20_core` / `bridge_document` / `legacy_or_ephemeral`
 
 **Marco inicial:** pelo menos 3 fontes reais ingeridas via pipeline padrão (Daylio, ChatGPT, e uma terceira).
+
+> Status em 2026-07-16: **2/3 cumprido** (Daylio, ChatGPT). Terceira fonte ainda pendente — candidatas priorizadas em `docs/CORPUS_INGESTION_STATUS.md`: Google Keep ou WhatsApp (Relacionamento), ambas prioridade Alta, raw ainda não staged em `raw/`.
 
 ---
 
