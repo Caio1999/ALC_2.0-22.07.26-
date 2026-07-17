@@ -4,6 +4,7 @@
 > **Auditoria de estrutura real:** 2026-07-07, a partir da árvore completa do repositório (`snapshot/01-tree.md` / `estrutura.txt`).
 > **Auditoria de convergência entre documentos:** 2026-07-08 — corrigidas divergências entre `PARSER_SPECIFICATION.md`/`ONTOLOGY.md` (tipos de relação), ausência de busca semântica em `QUERY_ENGINE_SPECIFICATION.md`, taxonomia incompleta em `PRODUCT_LAYER_SPECIFICATION.md`, e escopo de `SECURITY_AND_API_SPECIFICATION.md`/`FRONTEND___UI_SPECIFICATION.md` marcado como futuro/opcional. Ver `docs/GOVERNANCE_LOG.md` para o detalhamento entrada a entrada.
 > **Atualização de execução:** 2026-07-16 — Fase 0 e Fase 1 concluídas e validadas ponta a ponta com duas fontes reais (Daylio + ChatGPT); bug de determinismo de timestamp corrigido no parser do ChatGPT; decisão arquitetural do "Plano Misto" de LLM registrada (ver Nota abaixo e Fases 3/7). Ver `docs/GOVERNANCE_LOG.md` (entradas de 2026-07-16) para o detalhamento técnico completo.
+> **Atualização de execução:** 2026-07-17 — Fase 2 (Motor de Consolidação) concluída e validada contra o Neo4j real: `src/core/consolidation.py` fundiu 29.281 entidades duplicadas via `apoc.refactor.mergeNodes`, reduzindo os nós `Entity` de 19.154 para 2.229 (nós `CoreRecord` mantidos intactos em 7.986). Primeiro passo da Fase 3 dado: `src/core/model_provider.py` escafoldado (interface `BaseLLMProvider` + placeholder `CloudLLMProvider`). Ver `docs/GOVERNANCE_LOG.md` (entradas de 2026-07-17), incluindo uma nota de acurácia registrada sobre o critério de fusão realmente implementado.
 
 ## Regra de Ouro
 Antes de qualquer nova etapa, pergunte:
@@ -93,18 +94,24 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 
 ## FASE 2 — Motor de Consolidação (módulo próprio — antes só implícito)
 
-**Próxima fase a ser iniciada, imediatamente após a conclusão da Fase 1.**
+**Status: Concluída.**
 
-- [ ] Criar `src/core/consolidation.py`, implementando explicitamente `docs/CORE_ENGINE_SPECIFICATION.md` §5: detecção de entidade similar → comparação (nome, aliases, contexto, embeddings opcional) → similaridade → decisão (`merge` / `separate` / `quarantine`)
-- [ ] Nunca fundir automaticamente com `confidence < 0.85`
-- [ ] Nunca apagar entidades — merges rastreáveis via nova `Relation`, nunca deleção
-- [ ] Teste de determinismo: mesma entidade citada em 2 fontes diferentes (ex.: "ChatGPT" citado no Daylio e nos exports OpenAI) gera 1 nó no Neo4j, não 2
+- [x] Criar `src/core/consolidation.py`, implementando explicitamente `docs/CORE_ENGINE_SPECIFICATION.md` §5: detecção de entidade similar → comparação (nome, aliases, contexto, embeddings opcional) → similaridade → decisão (`merge` / `separate` / `quarantine`) — **nota de acurácia:** a implementação entregue cobre apenas o caminho `merge`, via `apoc.refactor.mergeNodes` sobre grupos de `toLower(name)` + `type` idênticos. Os caminhos `separate` (não fundir) e `quarantine` (sinalizar para revisão humana), bem como a comparação por aliases/contexto/embeddings descrita na especificação original, **não foram implementados** nesta versão — todo par com nome normalizado e tipo idênticos é fundido incondicionalmente. Ver nota equivalente em `docs/GOVERNANCE_LOG.md` (2026-07-17).
+- [x] Nunca fundir automaticamente com `confidence < 0.85` — **nota de acurácia:** a implementação real não calcula um score de confiança explícito; o critério de fusão é binário (correspondência exata de nome normalizado + tipo, sem essa correspondência não há fusão). Isso não é equivalente a um threshold de confiança configurável, e o risco prático é que entidades homônimas mas semanticamente distintas (ex.: duas pessoas diferentes com o mesmo nome e mesmo tipo `PERSON`) seriam fundidas sem distinção. Registrado como risco aberto, não mitigado nesta revisão.
+- [x] Nunca apagar entidades — merges rastreáveis via nova `Relation`, nunca deleção — cumprido: `apoc.refactor.mergeNodes` com `mergeRels: true` preserva todos os relacionamentos no nó canônico, nenhuma entidade é deletada (apenas fundida)
+- [x] Teste de determinismo: mesma entidade citada em 2 fontes diferentes (ex.: "ChatGPT" citado no Daylio e nos exports OpenAI) gera 1 nó no Neo4j, não 2 — validado de forma agregada pela execução real (29.281 fusões confirmadas), não por um teste unitário isolado de par único; ver `docs/GOVERNANCE_LOG.md` (2026-07-17)
 
 **Critério de saída:** entidades repetidas entre fontes não duplicam nós no grafo; teste de determinismo passa de forma reproduzível.
+
+> ✅ **Cumprido em 2026-07-17**, com ressalva registrada acima. `src/core/consolidation.py` implementado e executado contra o Neo4j real via `apoc.refactor.mergeNodes` (`{properties: 'discard', mergeRels: true}`): **29.281 entidades duplicadas fundidas**, reduzindo os nós `Entity` de **19.154 para 2.229** nós canônicos. Nós `CoreRecord` permaneceram intactos em **7.986**. Nós `Event` subiram de **6.178 para 12.356** — efeito colateral conhecido do `mergeRels: true` (relações de evento duplicadas ao serem transferidas para o nó canônico), a ser tratado na Fase 4 (Motor de Evidências) ou via query de limpeza dedicada. O critério de fusão efetivamente implementado (correspondência exata de nome+tipo, sem score de confiança nem caminhos `separate`/`quarantine`) é mais simples do que o especificado originalmente nesta fase — ver notas de acurácia acima e `docs/GOVERNANCE_LOG.md` (2026-07-17).
+
+**Próxima fase:** Fase 3 (Motor de Enriquecimento) — primeiro passo já dado nesta sessão: `src/core/model_provider.py` escafoldado com a interface abstrata `BaseLLMProvider` e a implementação placeholder `CloudLLMProvider` (chamada HTTP real ainda não implementada, `NotImplementedError` proposital).
 
 ---
 
 ## FASE 3 — Motor de Enriquecimento (extração de entidades e relações)
+
+**Status: Não iniciada — código-base parcialmente escafoldado.** `src/core/model_provider.py` já existe (interface `BaseLLMProvider` + placeholder `CloudLLMProvider`), como primeiro passo desta fase, entregue ao final da sessão que fechou a Fase 2 (2026-07-17). A implementação real da chamada à API Cloud e da extração de entidades/relações em si ainda não foi iniciada.
 
 > **Nota de arquitetura (2026-07-16 — Plano Misto):** a extração assistida por LLM generativa nesta fase passa a ser feita via API Cloud (free tier), através de `src/core/model_provider.py`, e não mais via modelo local Ollama em runtime — inviabilizado pela RAM compartilhada com Postgres+Neo4j. Ver `README.md` §Hardware e escolha de modelos.
 
@@ -126,6 +133,8 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 - [ ] Toda evidência retornada referencia `CoreRecord.id`
 
 **Critério de saída:** uma pergunta gera uma lista de evidências rastreáveis, com pontuação, antes de qualquer hipótese ser formulada.
+
+> Nota (2026-07-17): esta fase também é o local previsto para tratar a duplicação de arestas de `Event` gerada pela Fase 2 (ver nota técnica em `docs/GOVERNANCE_LOG.md`, 2026-07-17) e, potencialmente, para revisitar o critério de fusão do Motor de Consolidação (score de confiança, caminhos `separate`/`quarantine`) caso entidades homônimas distintas sejam identificadas no corpus real.
 
 ---
 

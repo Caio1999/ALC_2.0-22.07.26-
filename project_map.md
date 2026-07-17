@@ -43,6 +43,11 @@ ALC_2.0 - Clone/
 │   │   └── postgres_init.sql
 │   ├── docker-compose.override.yml
 │   └── docker-compose.yml
+├── raw/
+│   ├── daylio/
+│   │   └── daylio_export_2026_07_02.csv
+│   └── openai_exports/
+│       └── TecnoResgate99-OpenAI-export.zip
 ├── scripts/
 │   ├── __init__.py
 │   ├── check_core_db.py
@@ -55,8 +60,10 @@ ALC_2.0 - Clone/
 ├── src/
 │   ├── core/
 │   │   ├── __init__.py
+│   │   ├── consolidation.py
 │   │   ├── db_connection.py
 │   │   ├── db_persister.py
+│   │   ├── model_provider.py
 │   │   └── schema_models.py
 │   ├── parser/
 │   │   ├── __init__.py
@@ -72,6 +79,7 @@ ALC_2.0 - Clone/
 │   ├── test_daylio_parser.py
 │   ├── test_google_keep_parser.py
 │   └── test_schema.py
+├── .env
 ├── .gitignore
 ├── BLUEPRINT.md
 ├── conftest.py
@@ -88,17 +96,19 @@ ALC_2.0 - Clone/
 
 ## Estatísticas
 
-- Diretórios: **14**
-- Arquivos: **64**
+- Diretórios: **17**
+- Arquivos: **69**
 
 ### Arquivos por extensão
 
 | Extensão | Quantidade |
 |----------|-----------:|
-| `(sem extensão)` | 2 |
+| `(sem extensão)` | 3 |
+| `.csv` | 1 |
 | `.json` | 4 |
 | `.md` | 23 |
-| `.py` | 31 |
+| `.py` | 33 |
 | `.sql` | 1 |
 | `.yaml` | 1 |
 | `.yml` | 2 |
+| `.zip` | 1 |
