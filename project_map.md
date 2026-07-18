@@ -7,6 +7,8 @@ Gerado automaticamente por `generate_project_map.py`.
 ```text
 ALC_2.0 - Clone/
 ├── .continue/
+│   ├── mcpServers/
+│   │   └── new-mcp-server.yaml
 │   ├── rules/
 │   │   ├── 01-alc-architecture.md
 │   │   ├── 02-fase.md
@@ -81,6 +83,7 @@ ALC_2.0 - Clone/
 │   └── test_schema.py
 ├── .env
 ├── .gitignore
+├── .~lock.ROADMAP.md#
 ├── BLUEPRINT.md
 ├── conftest.py
 ├── count_jsons.py
@@ -89,26 +92,26 @@ ALC_2.0 - Clone/
 ├── inspect_conversations.py
 ├── inspect_json.py
 ├── migrate_source_id.py
-├── Modelfile-qwen7b
 ├── README.md
 └── ROADMAP.md
 ```
 
 ## Estatísticas
 
-- Diretórios: **17**
-- Arquivos: **69**
+- Diretórios: **18**
+- Arquivos: **70**
 
 ### Arquivos por extensão
 
 | Extensão | Quantidade |
 |----------|-----------:|
-| `(sem extensão)` | 3 |
+| `(sem extensão)` | 2 |
 | `.csv` | 1 |
 | `.json` | 4 |
 | `.md` | 23 |
+| `.md#` | 1 |
 | `.py` | 33 |
 | `.sql` | 1 |
-| `.yaml` | 1 |
+| `.yaml` | 2 |
 | `.yml` | 2 |
 | `.zip` | 1 |

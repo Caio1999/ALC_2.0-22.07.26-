@@ -1,5 +1,5 @@
 name: ALC 2.0
-version: 0.0.1
+version: 0.0.2
 schema: v1
 
 rules:
@@ -12,17 +12,43 @@ models:
     roles:
       - autocomplete
 
-  # Papel de chat/edição/hipóteses: preencher com o provedor remoto escolhido
-  # (Anthropic/OpenAI), nunca deixar em branco antes de usar o Continue para
-  # editar código real — ver README.md "Hardware e escolha de modelos".
-  - name: chat-remote
-    provider: anthropic
-    model: claude-sonnet-4-6
-    apiKey: ${{ secrets.ANTHROPIC_API_KEY }}
+  # Padrão para chat/edição do dia a dia: 100% local e gratuito
+  # (README.md "Hardware e escolha de modelos").
+  - name: qwen-chat-local
+    provider: ollama
+    model: qwen3:7b-instruct-q4_K_M
     roles:
       - chat
       - edit
       - apply
+
+  # Fallback gratuito via OpenRouter. Troque manualmente no seletor de
+  # modelo do Continue (canto superior do chat) só quando o qwen-chat-local
+  # não der conta — ex.: precisar segurar Blueprint+Roadmap+código no
+  # mesmo prompt, ou uma tarefa de código mais difícil.
+  # NUNCA cole conteúdo de raw/ (corpus real) em nenhum destes três.
+  - name: nemotron-arquitetura-openrouter
+    provider: openrouter
+    model: nvidia/nemotron-3-ultra-550b-a55b:free
+    apiKey: ${{ secrets.OPENROUTER_API_KEY }}
+    roles:
+      - chat
+
+  - name: cohere-coding-openrouter
+    provider: openrouter
+    model: cohere/north-mini-code:free
+    apiKey: ${{ secrets.OPENROUTER_API_KEY }}
+    roles:
+      - chat
+      - edit
+
+  - name: poolside-coding-openrouter
+    provider: openrouter
+    model: poolside/laguna-xs-2.1:free
+    apiKey: ${{ secrets.OPENROUTER_API_KEY }}
+    roles:
+      - chat
+      - edit
 
 context:
   - provider: file
