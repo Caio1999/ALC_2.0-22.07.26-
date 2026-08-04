@@ -316,7 +316,7 @@ Toda nova fonte segue: **Ingestão → Consolidação → Enriquecimento → Cor
 | Parser | Python + Pydantic | Apenas exploratório (`scripts/export\_check\_daylio.py`); `BaseParser` não existe em `src/parser/` (pasta vazia) |
 | Embeddings/busca híbrida | pgvector + índice futuro | Não iniciado |
 | Agentes/IA (dev) | Continue (VS Code) | Instalado — nota: projeto adquirido pela Cursor em jun/2026, v2.0.0 é release final, mas 100% funcional e local-first |
-| Agentes/IA (runtime) | `src/core/model\_provider.py` (interface `BaseLLMProvider` + placeholder `CloudLLMProvider`) — decisão registrada na Seção 21 | Interface abstrata criada (código-base escafoldado nesta revisão, 2026-07-17); implementação real da chamada à API Cloud (free tier) ainda pendente para a Fase 3 |
+| Agentes/IA (runtime) | `src/core/model\_provider.py` (`CloudLLMProvider` — chamada HTTP real via SDK `openai`); `src/core/enrichment.py` (`EnrichmentEngine`); orquestrador de execução em massa `scripts/run\_phase3\_enrichment.py` — decisão registrada na Seção 21 | Implementado e testado nesta revisão (2026-07-18): chamada real à API Cloud, extração com confidence/`evidence\_text`/`is\_inference`, persistência transacional. Provedor efetivamente configurado no orquestrador de massa, conforme o código: **Groq** (`LLM\_API\_KEYS` múltiplas, `base\_url` padrão `https://api.groq.com/openai/v1`, `model` padrão `llama-3.1-70b-versatile`, threading). Jornada relatada: OpenRouter (free tier, ~50 req/dia — limite atingido, não verificável em código anexado) → Groq (100k TPD por conta — limite atingido) → decisão por Google Gemini 1.5 Flash + Batching (~30 registros/chamada), **ainda não implementada nos arquivos anexados** (nenhuma lógica de batching ou endpoint Gemini encontrada). Execução em massa contra os ~7.984 registros do Postgres **não confirmada** nesta revisão |
 | Vault de visualização | Obsidian | Instalado — vault duplicado encontrado, ver Seção 20.1 |
 | Governança de mudanças | `docs/GOVERNANCE\_LOG.md` | Existe, agora com entradas atualizadas |
 
@@ -344,7 +344,7 @@ Toda nova fonte segue: **Ingestão → Consolidação → Enriquecimento → Cor
 | Ontologia | `docs/ONTOLOGY.md` | OK (após correção do `DATA\\\_DICTIONARY.md`) |
 | Motor de Ingestão | `docs/PARSER\\\_SPECIFICATION.md`; `src/parser/` (`base.py`, `daylio\\\_parser.py`, `chatgpt\\\_parser.py`, `google\\\_keep\\\_parser.py`); `src/ingest\\\_daylio.py` | Implementado (`src/parser/`, `src/ingest\\\_daylio.py`) |
 | Motor de Consolidação | `src/core/consolidation.py` (implementação); `docs/CORE\\\_ENGINE\\\_SPECIFICATION.md` §5 (especificação original) | Implementado (`src/core/consolidation.py`); validado ponta a ponta com APOC no Neo4j (29.281 fusões, nós `Entity` reduzidos de 19.154 para 2.229) — nota: cobre apenas o caminho `merge`, por correspondência exata de nome normalizado + tipo, sem score de confiança nem os caminhos `separate`/`quarantine` previstos na especificação original (ver `ROADMAP.md` Fase 2 e `docs/GOVERNANCE\\\_LOG.md`, 2026-07-17) |
-| Motor de Enriquecimento | `docs/PARSER\\\_SPECIFICATION.md` §8–10 | Especificado |
+| Motor de Enriquecimento | `src/core/model\\\_provider.py`, `src/core/enrichment.py` (implementação); `scripts/run\\\_phase3\\\_enrichment.py` (orquestração em massa); `docs/PARSER\\\_SPECIFICATION.md` §8–10, `docs/ONTOLOGY.md` §2/§4 (especificação original) | Implementado (`src/core/enrichment.py`) e testado (`tests/test\\\_enrichment.py`, `scripts/test\\\_phase3\\\_integration.py`); orquestração em massa implementada (Groq, múltiplas chaves) — execução completa contra o corpus real **não confirmada** nesta revisão; **divergência resolvida ao nível de especificação em 2026-07-19** (`docs/ONTOLOGY.md` §6 — ver `docs/GOVERNANCE\\\_LOG.md`); **correção de código ainda pendente**: `src/core/enrichment.py` continua usando a taxonomia divergente até a execução do prompt de correção dedicado (ver `ROADMAP.md`, checklist da Fase 3) |
 | Motor de Evidências | — | Ausente (nem contrato, nem código) |
 | Motor Temporal | `docs/CORE\\\_ENGINE\\\_SPECIFICATION.md` §7 | Especificado |
 | Motor Semântico | Coluna `embedding` em `postgres\\\_init.sql` | Infra pronta; motor não implementado |
@@ -358,6 +358,8 @@ Toda nova fonte segue: **Ingestão → Consolidação → Enriquecimento → Cor
 
 
 # 18. Estrutura Real do Repositório (auditada em 2026-07-07)
+
+> **Nota (2026-07-19):** a árvore abaixo é o snapshot manual de 2026-07-07 e não é mais atualizada à mão. A árvore real e corrente do repositório é gerada automaticamente por `generate_project_map.py` em `project_map.md` — consultar esse arquivo para o estado atual de `src/`, `scripts/`, `tests/` e `docs/`; não editar esta seção manualmente novamente.
 
 ```
 ALC 2.0/    

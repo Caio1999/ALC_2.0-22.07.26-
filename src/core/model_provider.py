@@ -1,28 +1,42 @@
+# src/core/model_provider.py
 import os
-import json
-from typing import List, Dict, Any, Optional
-from abc import ABC, abstractmethod
+from openai import OpenAI
+from typing import Optional
 
-class BaseLLMProvider(ABC):
-    """Interface abstrata para provedores de LLM (Plano Misto)."""
-    
-    @abstractmethod
-    def extract_entities_and_relations(self, text: str) -> List[Dict[str, Any]]:
-        """Recebe um texto, devolve JSON com entidades e relações extraídas."""
-        pass
+class BaseLLMProvider:
+    def complete(self, prompt: str, system_prompt: str = "", response_format: str = "text") -> str:
+        raise NotImplementedError
 
 class CloudLLMProvider(BaseLLMProvider):
-    """Implementação usando uma API Cloud (ex: Groq, OpenAI)."""
-    
-    def __init__(self):
-        # Aqui no futuro carregamos a API Key do .env
-        # self.api_key = os.getenv("LLM_API_KEY")
-        pass
+    """
+    Provedor LLM via API Cloud (Plano Misto - ROADMAP.md).
+    Compatível com OpenAI, OpenRouter, Groq, etc.
+    """
+    def __init__(self, api_key: Optional[str] = None, base_url: Optional[str] = None, model: str = "gpt-3.5-turbo"):
+        self.api_key = api_key or os.getenv("LLM_API_KEY")
+        self.base_url = base_url or os.getenv("LLM_BASE_URL", "https://openrouter.ai/api/v1")
+        self.model = os.getenv("LLM_MODEL", model)
+        
+        if not self.api_key:
+            raise ValueError("LLM_API_KEY não configurada. Defina a variável de ambiente.")
+            
+        self.client = OpenAI(api_key=self.api_key, base_url=self.base_url)
 
-    def extract_entities_and_relations(self, text: str) -> List[Dict[str, Any]]:
-        # Placeholder por enquanto. Na Fase 3, aqui entra a chamada HTTP.
-        raise NotImplementedError("Ainda não implementado. Aguardando Fase 3.")
+    def complete(self, prompt: str, system_prompt: str = "", response_format: str = "text") -> str:
+        messages = []
+        if system_prompt:
+            messages.append({"role": "system", "content": system_prompt})
+        messages.append({"role": "user", "content": prompt})
+        
+        kwargs = {
+            "model": self.model,
+            "messages": messages,
+            "temperature": 0.0, # Zero para extração determinística (Blueprint §5.2)
+        }
+        if response_format == "json":
+            kwargs["response_format"] = {"type": "json_object"}
+            
+        response = self.client.chat.completions.create(**kwargs)
+        return response.choices[0].message.content
 
-# Instância singleton para usar no projeto
-# (Mudaremos isso para injeção de dependência depois, se necessário)
-model_provider = CloudLLMProvider()
+# (Linhas do singleton removidas)

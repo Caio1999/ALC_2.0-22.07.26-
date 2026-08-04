@@ -1,0 +1,11 @@
+name: custom-code-rag
+version: 0.0.1
+schema: v1
+
+mcpServers:
+  - name: custom-code-rag
+    type: stdio
+    command: "C:\\Users\\Caio\\Documents\\custom-code-rag\\.venv\\Scripts\\python.exe"
+    args:
+      - "C:\\Users\\Caio\\Documents\\custom-code-rag\\mcp_server.py"
+    cwd: "C:\\Users\\Caio\\Documents\\custom-code-rag"

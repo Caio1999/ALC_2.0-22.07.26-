@@ -1,9 +1,6 @@
 name: ALC 2.0
-version: 0.0.2
+version: 1.0.0
 schema: v1
-
-rules:
-  - uses: file://./rules/01-alc-architecture.md
 
 models:
   - name: qwen-autocomplete-local
@@ -12,65 +9,68 @@ models:
     roles:
       - autocomplete
 
-  # Padrão para chat/edição do dia a dia: 100% local e gratuito
-  # (README.md "Hardware e escolha de modelos").
   - name: qwen-chat-local
     provider: ollama
-    model: qwen3:7b-instruct-q4_K_M
+    model: qwen3:8b
     roles:
       - chat
       - edit
       - apply
+    capabilities:
+      - tool_use
 
-  # Fallback gratuito via OpenRouter. Troque manualmente no seletor de
-  # modelo do Continue (canto superior do chat) só quando o qwen-chat-local
-  # não der conta — ex.: precisar segurar Blueprint+Roadmap+código no
-  # mesmo prompt, ou uma tarefa de código mais difícil.
-  # NUNCA cole conteúdo de raw/ (corpus real) em nenhum destes três.
   - name: nemotron-arquitetura-openrouter
     provider: openrouter
     model: nvidia/nemotron-3-ultra-550b-a55b:free
-    apiKey: ${{ secrets.OPENROUTER_API_KEY }}
+    apiBase: https://openrouter.ai/api/v1
+    apiKey: ${OPENROUTER_API_KEY}
     roles:
       - chat
+    capabilities:
+      - tool_use
+    requestOptions:
+      extraBodyProperties:
+        transforms: []
 
   - name: cohere-coding-openrouter
     provider: openrouter
     model: cohere/north-mini-code:free
-    apiKey: ${{ secrets.OPENROUTER_API_KEY }}
+    apiBase: https://openrouter.ai/api/v1
+    apiKey: ${OPENROUTER_API_KEY}
     roles:
       - chat
       - edit
+    requestOptions:
+      extraBodyProperties:
+        transforms: []
 
   - name: poolside-coding-openrouter
     provider: openrouter
     model: poolside/laguna-xs-2.1:free
-    apiKey: ${{ secrets.OPENROUTER_API_KEY }}
+    apiBase: https://openrouter.ai/api/v1
+    apiKey: ${OPENROUTER_API_KEY}
     roles:
       - chat
       - edit
+    requestOptions:
+      extraBodyProperties:
+        transforms: []
+
+  - name: nomic-embed
+    provider: ollama
+    model: nomic-embed-text
+    roles:
+      - embed
 
 context:
+  - provider: currentFile
+  - provider: open
   - provider: file
+  - provider: folder
   - provider: code
+  - provider: repo-map
+    params:
+      includeSignatures: true
   - provider: diff
-  - provider: codebase
   - provider: terminal
-
-prompts:
-  - name: fase
-    description: Confirma em qual fase do ROADMAP.md o projeto está e qual o próximo passo pendente.
-    prompt: |
-      Leia BLUEPRINT.md e ROADMAP.md deste repositório. Responda apenas:
-      1. Em qual fase estamos (primeiro item [ ] não marcado, de cima para baixo).
-      2. Qual arquivo real já cobre parte dessa fase (ver BLUEPRINT.md §17 — Tabela de Convergência).
-      3. Qual é o próximo passo concreto e único a executar agora.
-
-  - name: convergencia
-    description: Verifica se uma mudança proposta respeita os Princípios Fundamentais do Blueprint (§5).
-    prompt: |
-      Antes de escrever qualquer código para a mudança que vou descrever, confirme:
-      1. Ela respeita Reprodutibilidade, Determinismo, Idempotência, Append-only e Proveniência (BLUEPRINT.md §5)?
-      2. Ela introduz uma segunda fonte de verdade para algo que já existe em ONTOLOGY.md, schema_models.py ou outro doc de docs/?
-      3. Ela pertence à fase atual do ROADMAP.md, ou está adiantando uma fase futura sem necessidade?
-      Só depois disso, prossiga.
+  - provider: problems

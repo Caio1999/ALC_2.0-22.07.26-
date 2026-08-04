@@ -5,15 +5,14 @@ Gerado automaticamente por `generate_project_map.py`.
 ## Estrutura
 
 ```text
-ALC_2.0 - Clone/
+ALC_2.0 - 22.07.26/
 ├── .continue/
+│   ├── agents/
+│   │   └── new-config.yaml
 │   ├── mcpServers/
-│   │   └── new-mcp-server.yaml
+│   │   └── custom-code-rag.yaml
 │   ├── rules/
-│   │   ├── 01-alc-architecture.md
-│   │   ├── 02-fase.md
-│   │   └── 03-convergencia.md
-│   ├── ALC_CONTEXT.md
+│   │   └── 01-alc-architecture.md
 │   └── config.yaml
 ├── .obsidian/
 │   ├── app.json
@@ -46,10 +45,6 @@ ALC_2.0 - Clone/
 │   ├── docker-compose.override.yml
 │   └── docker-compose.yml
 ├── raw/
-│   ├── daylio/
-│   │   └── daylio_export_2026_07_02.csv
-│   └── openai_exports/
-│       └── TecnoResgate99-OpenAI-export.zip
 ├── scripts/
 │   ├── __init__.py
 │   ├── check_core_db.py
@@ -57,7 +52,9 @@ ALC_2.0 - Clone/
 │   ├── corebaseline.py
 │   ├── export_check_daylio.py
 │   ├── marksourcestable.py
+│   ├── run_phase3_enrichment.py
 │   ├── runpostkeepcloseout.py
+│   ├── test_phase3_integration.py
 │   └── validate.py
 ├── src/
 │   ├── core/
@@ -65,6 +62,7 @@ ALC_2.0 - Clone/
 │   │   ├── consolidation.py
 │   │   ├── db_connection.py
 │   │   ├── db_persister.py
+│   │   ├── enrichment.py
 │   │   ├── model_provider.py
 │   │   └── schema_models.py
 │   ├── parser/
@@ -79,6 +77,7 @@ ALC_2.0 - Clone/
 │   └── ingest_google_keep.py
 ├── tests/
 │   ├── test_daylio_parser.py
+│   ├── test_enrichment.py
 │   ├── test_google_keep_parser.py
 │   └── test_schema.py
 ├── .env
@@ -92,26 +91,27 @@ ALC_2.0 - Clone/
 ├── inspect_conversations.py
 ├── inspect_json.py
 ├── migrate_source_id.py
+├── README - Copia (2).txt
+├── README - Copia.md
 ├── README.md
 └── ROADMAP.md
 ```
 
 ## Estatísticas
 
-- Diretórios: **18**
-- Arquivos: **70**
+- Diretórios: **17**
+- Arquivos: **72**
 
 ### Arquivos por extensão
 
 | Extensão | Quantidade |
 |----------|-----------:|
 | `(sem extensão)` | 2 |
-| `.csv` | 1 |
 | `.json` | 4 |
-| `.md` | 23 |
+| `.md` | 21 |
 | `.md#` | 1 |
-| `.py` | 33 |
+| `.py` | 37 |
 | `.sql` | 1 |
-| `.yaml` | 2 |
+| `.txt` | 1 |
+| `.yaml` | 3 |
 | `.yml` | 2 |
-| `.zip` | 1 |

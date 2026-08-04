@@ -122,7 +122,7 @@ A partir de 2026-07-16, o projeto adota o **Plano Misto**: a IA é dividida por 
 
 - Autocomplete no Continue (dev) — `qwen2.5-coder:1.5b` via Ollama.
 
-- Chat/edição de código no Continue (dev) — `qwen3:7b-instruct-q4\_K\_M` via Ollama (ou `qwen2.5:14b-instruct-q4\_K\_M`/`qwen2.5-coder:7b-instruct-q4\_K\_M` se o teste prático de RAM/latência permitir — ver `.continue/config.yaml`).
+- Autocomplete no Continue continua sendo o único papel do Continue garantido 100% local (ver "Passa a usar API Cloud" abaixo para chat/edição/agente, atualizado em 2026-07-19).
 
 **Passa a usar API Cloud (free tier), a partir desta revisão:**
 
@@ -130,17 +130,29 @@ A partir de 2026-07-16, o projeto adota o **Plano Misto**: a IA é dividida por 
 
 - Formulação de hipóteses (Fase 7) — geração assistida sobre resultados do Motor de Evidências + Query Engine, sempre com **revisão humana obrigatória** antes de aceitar qualquer `Hypothesis` gerada (checklist de `docs/HYPOTHESIS\_AND\_INFERENCE\_FRAMEWORK.md`, inalterado).
 
+- **Chat/edição/agente no Continue (dev), a partir de 2026-07-19** — `qwen3:7b-instruct-q4\_K\_M` local mostrou-se lento demais para uso interativo no editor; migrado para OpenRouter free tier: `tencent/hy3:free`, `poolside/laguna-xs-2.1:free`, `cohere/north-mini-code:free`, `nvidia/nemotron-3-ultra-550b-a55b:free`. Autocomplete permanece `qwen2.5-coder:1.5b` local (latência crítica nesse papel). **Risco**: as 4 entradas compartilham uma única API key da OpenRouter, sujeita ao limite de conta de 50 requisições/dia (1000/dia com US\$10 em créditos) e 20/minuto fixo — ver `ROADMAP.md` ("Uso do Continue por Fase") e `docs/GOVERNANCE\_LOG.md` (2026-07-19).
+
 Essas duas fases passam a chamar a LLM generativa através de um módulo abstrato único, `src/core/model\_provider.py`, em vez de falar diretamente com Ollama. Isso isola o resto do sistema da escolha de provedor: trocar de API Cloud, ou voltar a um modelo local se o hardware mudar (upgrade de RAM, GPU dedicada), é uma mudança de configuração dentro desse módulo — nunca uma mudança de arquitetura ou de contrato de dados (`Evidence`/`Hypothesis` continuam Pydantic e validados do mesmo jeito, independente de quem gerou o texto que os originou).
 
 **Por que isso não viola o Princípio 4.7 (Local-first) do `BLUEPRINT.md`:** o princípio afirma que serviços externos nunca são dependência estrutural. O Core continua íntegro, consultável e reconstruível 100% offline mesmo que a API Cloud fique permanentemente indisponível — as Fases 3 e 7 simplesmente pausam; nenhum dado já persistido depende da API para continuar existindo. A LLM cloud é uma ferramenta de processamento substituível, não o banco de dados nem a fonte de verdade.
 
 **O que o Local-first *não* cobre — risco em aberto:** enviar texto do corpus a uma API externa durante as Fases 3 e 7 é uma mudança real de superfície de exposição de dados, independente de a arquitetura permanecer local-first em termos de armazenamento. O corpus inclui registros de humor (Daylio) e conversas pessoais (ChatGPT), e o roadmap de fontes prevê WhatsApp, Facebook e diários OCR — dado potencialmente sensível, inclusive de teor psicofarmacológico e de saúde mental, dado o escopo do ALC. Antes de rodar a Fase 3/7 contra o corpus completo, ficam em aberto: (1) qual provedor free tier será usado e sua política de retenção/treinamento sobre dados recebidos via API; (2) se algum tipo de dado (ex.: entidades `MEDICATION`, conteúdo de fontes de relacionamento) deve ser excluído ou redigido antes do envio. Nenhuma dessas duas decisões está tomada nesta revisão — ver `docs/GOVERNANCE\_LOG.md` (2026-07-16).
 
+**Estado real de implementação (atualização 2026-07-18):** `src/core/model\_provider.py` deixou de ser um placeholder — `CloudLLMProvider` já executa a chamada HTTP real via SDK `openai`, e `src/core/enrichment.py` (`EnrichmentEngine`) já implementa a extração de entidades/relações com `confidence`/`evidence\_text`/`is\_inference` e gravação transacional no Neo4j, validados por `tests/test\_enrichment.py` e por um teste de integração real de 1 registro (`scripts/test\_phase3\_integration.py`). O orquestrador de execução em massa (`scripts/run\_phase3\_enrichment.py`) está configurado, no código, para **Groq** (múltiplas chaves via `LLM\_API\_KEYS`, threading) — resultado da jornada relatada OpenRouter (limite ~50 req/dia) → Groq (limite de 100k tokens/dia por conta). A migração planejada para **Google Gemini 1.5 Flash + Batching** (agrupar ~30 registros por chamada) é uma decisão registrada, mas **ainda não confirmada nos arquivos de código desta revisão** — nenhuma lógica de agrupamento de registros foi encontrada em `src/core/enrichment.py` nem em `scripts/run\_phase3\_enrichment.py`. A execução completa da Fase 3 contra os ~7.984 registros do Postgres **não está confirmada** nesta revisão — tratar como pendente até que exista evidência de execução (log, contagem de nós no Neo4j pós-execução, ou documento equivalente). Além disso, foi identificada e **não corrigida** uma divergência entre a taxonomia de tipos usada no prompt de extração de `src/core/enrichment.py` e a Ontologia oficial (`docs/ONTOLOGY.md` §2/§4) — ver `docs/GOVERNANCE\_LOG.md` (2026-07-18) para o detalhamento.
+
+**Dependências Python e variáveis de ambiente da Fase 3 (conforme lido no código, 2026-07-18):**
+
+- Dependências adicionais: `openai` (SDK usado por `src/core/model\_provider.py`) e `python-dotenv` (carrega o `.env` em `scripts/run\_phase3\_enrichment.py` e `scripts/test\_phase3\_integration.py`), além de `psycopg2` e `neo4j` (driver oficial), já usadas no restante do Core.
+- `LLM\_API\_KEY` — chave única, lida por `CloudLLMProvider` quando instanciado sem argumentos (usada por `scripts/test\_phase3\_integration.py`).
+- `LLM\_API\_KEYS` — **plural**, lida apenas por `scripts/run\_phase3\_enrichment.py` (orquestrador em massa): lista de chaves separadas por vírgula, uma por worker/thread.
+- `LLM\_BASE\_URL` — default `https://openrouter.ai/api/v1` em `CloudLLMProvider`; o orquestrador de massa usa `https://api.groq.com/openai/v1` como default próprio.
+- `LLM\_MODEL` — default `gpt-3.5-turbo` em `CloudLLMProvider`; o orquestrador de massa usa `llama-3.1-70b-versatile` como default próprio (Groq).
+
 Papéis de modelo, todos organizados por fase e ferramenta:
 
 - **Autocomplete no Continue** → `qwen2.5-coder:1.5b`, local via Ollama — latência importa mais que qualidade aqui.
 
-- **Chat/edição de código no Continue** → `qwen3:7b-instruct-q4\_K\_M`, local via Ollama — ferramenta de desenvolvimento, não faz parte do runtime do ALC.
+- **Chat/edição/agente no Continue** → API Cloud free tier via OpenRouter (`tencent/hy3:free`, `poolside/laguna-xs-2.1:free`, `cohere/north-mini-code:free`, `nvidia/nemotron-3-ultra-550b-a55b:free`), desde 2026-07-19 — ferramenta de desenvolvimento, não faz parte do runtime do ALC, mas deixou de ser 100% local (ver "Hardware e escolha de modelos" acima). Autocomplete continua `qwen2.5-coder:1.5b` local.
 
 - **Enriquecimento em runtime (Fase 3)** → API Cloud (free tier) via `src/core/model\_provider.py` — ver Plano Misto acima.
 
@@ -148,7 +160,7 @@ Papéis de modelo, todos organizados por fase e ferramenta:
 
 - **Compensação de limitações do modelo (local ou cloud)** → em vez de depender do julgamento livre do modelo para regras críticas (tipos de ontologia válidos, `rival\_hypothesis` obrigatório, `system\_status` válido), essas regras são impostas por validação automática via Pydantic (`src/core/schema\_models.py`) e testes (`tests/`). O pipeline rejeita saída inválida automaticamente — o modelo não precisa "lembrar" da regra sozinho, o sistema barra o que estiver errado.
 
-Essas são funções distintas do sistema (Continue = ferramenta de desenvolvimento, sempre local; agente de runtime = parte do próprio ALC, ver `BLUEPRINT.md` §21, agora misto) e podem usar modelos/provedores diferentes sem contradição arquitetural.
+Essas são funções distintas do sistema (Continue = ferramenta de desenvolvimento, agora também misto desde 2026-07-19; agente de runtime = parte do próprio ALC, ver `BLUEPRINT.md` §21, misto desde 2026-07-16) e podem usar modelos/provedores diferentes sem contradição arquitetural — nenhuma das duas funções depende da outra.
 
 
 ## Obsidian — visualização local (não-canônica)
@@ -190,7 +202,7 @@ Isso é visível tanto via query direta ao Query Engine quanto nos produtos Mark
 
 ## Privacidade e Segurança
 
-Sistema local-first: nada sai da máquina do usuário por padrão. `raw/` e `.env` nunca são versionados (`.gitignore`). O sistema não possui nenhuma dependência estrutural de serviços externos — inclusive os modelos de linguagem usados em desenvolvimento (Continue) e em runtime (enriquecimento, hipóteses) rodam localmente via Ollama. O Core permanece íntegro e consultável offline em qualquer cenário. Um cenário futuro de API exposta/múltiplos usuários está especificado à parte em `docs/SECURITY\_AND\_API\_SPECIFICATION.md`, mas **não faz parte do escopo atual**.
+Sistema local-first: nada sai da máquina do usuário por padrão, exceto pela ressalva explícita abaixo. `raw/` e `.env` nunca são versionados (`.gitignore`). O sistema não possui nenhuma dependência estrutural de serviços externos para *existir* ou ser consultado — o Core (PostgreSQL + Neo4j) roda 100% local em qualquer cenário. **Ressalva vigente desde o Plano Misto (2026-07-16, estendida em 2026-07-19, ver seção "Hardware e escolha de modelos" acima):** os modelos de linguagem usados em **runtime** para enriquecimento (Fase 3) e hipóteses (Fase 7) rodam via **API Cloud** (confirmado em código, 2026-07-18: `src/core/model\_provider.py`/`src/core/enrichment.py`, provedor efetivamente configurado no orquestrador de massa é o Groq) — texto do corpus é enviado a um provedor externo nessas duas fases, risco aberto e não mitigado (ver `docs/GOVERNANCE\_LOG.md`, 2026-07-16 e 2026-07-18). **Desde 2026-07-19, os modelos de chat/edição/agente usados em desenvolvimento (Continue) também passaram de 100% locais (Ollama) para API Cloud free tier (OpenRouter)** — risco de exposição menor e de natureza diferente do runtime (o conteúdo trafegado é majoritariamente código-fonte e documentação de arquitetura, não o corpus pessoal bruto), mas ainda assim uma mudança real de superfície de exposição de dados que não existia antes desta data; autocomplete permanece 100% local (`qwen2.5-coder:1.5b`). Ver `docs/GOVERNANCE\_LOG.md` (2026-07-19). Um cenário futuro de API exposta/múltiplos usuários está especificado à parte em `docs/SECURITY\_AND\_API\_SPECIFICATION.md`, mas **não faz parte do escopo atual**.
 
 ## Papel da Inteligência Artificial
 
