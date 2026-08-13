@@ -17,6 +17,7 @@ class DBPersister:
         neo4j_session = self.neo4j.session()
         inserted_count = 0
         skipped_count = 0
+        inserted_records: List[CoreRecord] = []
 
         try:
             # 1. Insere no PostgreSQL com ON CONFLICT
@@ -57,23 +58,12 @@ class DBPersister:
 
                 if postgres_cursor.rowcount == 1:
                     inserted_count += 1
+                    inserted_records.append(rec)
                 else:
                     skipped_count += 1
 
-            # 2. Busca source_ids já existentes
-            source_ids = [rec.source_id for rec in records]
-            placeholders = ",".join(["%s"] * len(source_ids))
-            postgres_cursor.execute(
-                f"SELECT source_id FROM core_records WHERE source_id IN ({placeholders})",
-                source_ids,
-            )
-            existing_source_ids = {row[0] for row in postgres_cursor.fetchall()}
-
-            # 3. Insere no Neo4j (MERGE)
-            for rec in records:
-                if rec.source_id not in existing_source_ids:
-                    continue  # não foi inserido no Postgres
-
+            # 2. Projeta no Neo4j somente o que foi inserido nesta operação
+            for rec in inserted_records:
                 neo4j_session.run(
                     """
                     MERGE (cr:CoreRecord {id: $id})
