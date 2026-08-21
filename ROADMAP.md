@@ -59,7 +59,7 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 - [x] Docker: Postgres + pgvector rodando, saudável (`infra/docker-compose.yml`)
 - [x] Docker: Neo4j rodando, autenticado, com plugin APOC (`infra/docker-compose.yml`)
 - [x] Schema Pydantic (`CoreRecord`, `Entity`, `Event`, `Relation`, `Provenance`) validado (`src/core/schema_models.py`)
-- [x] Tabela `core_records` criada com triggers append-only (`infra/init/postgres_init.sql`)
+- [x] Tabela `core_records` criada com triggers append-only (`infra/migrations/V1__initial_core_schema.sql`)
 - [x] **Estrutura `src/core/` já existe** (gap fechado — antes constava como pendência)
 - [x] **Ontologia oficial definida** (`docs/ONTOLOGY.md`)
 - [x] Pastas `src/parser/`, `src/products/`, `src/query/` já escafoldadas (vazias, aguardando Fases 1/6/8)
@@ -70,9 +70,13 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 - [x] Parser Daylio mínimo em `src/parser/daylio_parser.py`, já implementando a interface `BaseParser` (não criar solto, migrar depois é retrabalho)
 - [ ] Demonstrar atomicidade PostgreSQL↔Neo4j — existem transações e rollback locais, mas não há rollback distribuído comprovado entre os dois bancos
 - [x] Checkpoint: mesmos 5 registros nos dois bancos, a partir de `raw/daylio/daylio_export_2026_07_02.csv` — **Checkpoint cumprido em 16/07/2026: 1806 registros no Postgres, 1808 nós CoreRecord e 6798 nós Entity no Neo4j.**
-- [x] Constraint `UNIQUE (source_id)` adicionada à tabela `core_records` (`infra/init/postgres_init.sql`) — necessária para que o `ON CONFLICT` de `src/core/db_persister.py` funcione corretamente na deduplicação por `source_id`
+- [x] Constraint `UNIQUE (source_id)` adicionada à tabela `core_records` (`infra/migrations/V2__add_source_id_unique.sql`) — necessária para que o `ON CONFLICT` de `src/core/db_persister.py` funcione corretamente na deduplicação por `source_id`
 - [x] Atualizar `docs/CORPUS_INGESTION_STATUS.md`: Daylio de `not_started` para `stable` — refletido no arquivo em 2026-07-16
 - [x] Configurar `.continue/config.yaml` e `.continue/rules/01-alc-architecture.md` — **entregues em 2026-07-08** (antes só referenciados, nunca criados de fato)
+
+### Remediação F-0032 — evolução versionada do schema PostgreSQL
+
+Remediação de infraestrutura derivada de incrementalidade, idempotência e reprodutibilidade; **não é fase nova nem gate do próximo MVP**. O DDL permanente passa a ser versionado pelo Flyway Open Source em `infra/migrations/`: V1 cria o baseline estrutural e V2 adiciona/garante `UNIQUE(source_id)`, sem alteração de Neo4j. `baselineOnMigrate=false` impede auto-adoção de banco não vazio; a adoção requer preflight, `baseline`, `migrate` e `validate` explícitos. A validação A–D deve ocorrer apenas em volume Docker descartável com dados sintéticos; até essa evidência, a remediação não deve ser marcada como concluída.
 
 **Critério de saída:** pipeline ponta a ponta rodando com dados reais do Daylio, ontologia unificada em um único documento, `Evidence`/`Hypothesis` existindo como contratos Pydantic, e o Continue já configurado para carregar as regras do projeto automaticamente.
 

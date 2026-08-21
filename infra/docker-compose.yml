@@ -4,19 +4,37 @@ services:
     container_name: alc20_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: alc_admin
+      POSTGRES_USER: ${POSTGRES_USER:-alc_admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: alc_core
+      POSTGRES_DB: ${POSTGRES_DB:-alc_core}
     ports:
       - "5432:5432"
     volumes:
       - alc20_postgres_data:/var/lib/postgresql/data
-      - ./init:/docker-entrypoint-initdb.d
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U alc_admin -d alc_core"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 10s
       timeout: 5s
       retries: 5
+
+  flyway:
+    image: flyway/flyway:13.1.0
+    profiles: ["migrations"]
+    restart: "no"
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-alc_core}
+      FLYWAY_USER: ${POSTGRES_USER:-alc_admin}
+      FLYWAY_PASSWORD: ${POSTGRES_PASSWORD}
+      FLYWAY_LOCATIONS: filesystem:/flyway/sql
+      FLYWAY_BASELINE_ON_MIGRATE: "false"
+      FLYWAY_CLEAN_DISABLED: "true"
+      FLYWAY_OUT_OF_ORDER: "false"
+    volumes:
+      - ./migrations:/flyway/sql:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["migrate"]
 
   neo4j:
     image: neo4j:5.24-community

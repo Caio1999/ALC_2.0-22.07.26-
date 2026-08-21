@@ -47,7 +47,7 @@ Consulta baseada em conexões no grafo. Exemplo: "como X se conecta com Y"; "qua
 Combinação de múltiplas dimensões. Exemplo: "como o uso de substância X evoluiu em períodos de estresse social".
 
 ### 3.6 Semantic Query — `QueryEngine.semantic_search(...)` *(antes ausente desta especificação)*
-Consulta por similaridade de significado, não por menção literal de entidade/tempo/relação. Usa os embeddings gerados no Motor Semântico (Blueprint §10.6) e armazenados na coluna `embedding` (`pgvector`, `infra/init/postgres_init.sql`).
+Consulta por similaridade de significado, não por menção literal de entidade/tempo/relação. Usa os embeddings gerados no Motor Semântico (Blueprint §10.6) e armazenados na coluna `embedding` (`pgvector`, `infra/migrations/V1__initial_core_schema.sql`).
 
 - Entrada: texto livre ou vetor de consulta.
 - Execução: `similarity search` (`ivfflat`/`hnsw`, a definir na Fase 5 do `ROADMAP.md`) sobre `content.normalized_text`.

@@ -155,7 +155,7 @@ Toda informação armazenada deve indicar: origem, momento, transformação, ver
         Vault Obsidian (visualização local, não-canônica)
 ```
 
-Cada camada conhece apenas a camada imediatamente inferior. Core e Infraestrutura são camadas logicamente distintas, mesmo que fisicamente coexistam na mesma instância PostgreSQL (a coluna `embedding` vive na mesma tabela `core\\\_records` por eficiência — ver `infra/init/postgres\\\_init.sql`).
+Cada camada conhece apenas a camada imediatamente inferior. Core e Infraestrutura são camadas logicamente distintas, mesmo que fisicamente coexistam na mesma instância PostgreSQL (a coluna `embedding` vive na mesma tabela `core\\\_records` por eficiência — ver `infra/migrations/V1__initial_core_schema.sql`).
 
 # 7. Estado Canônico (Core)
 
@@ -177,7 +177,7 @@ Cada camada conhece apenas a camada imediatamente inferior. Core e Infraestrutur
 
 # 8. Infraestrutura (camada separada do Core)
 
-- **Embeddings** — `pgvector`, coluna `embedding VECTOR(1536)` (já em `infra/init/postgres\\\_init.sql`).
+- **Embeddings** — `pgvector`, coluna `embedding VECTOR(1536)` (definida em `infra/migrations/V1__initial_core_schema.sql`).
 
 - **Índices** — `idx\\\_core\\\_records\\\_timestamp`, `idx\\\_core\\\_records\\\_source`, `idx\\\_core\\\_records\\\_type` (já criados) + futuro índice vetorial (`ivfflat`/`hnsw`) e full-text (`tsvector`).
 
@@ -340,14 +340,14 @@ Toda nova fonte segue a ingestão pelo Parser até o Core. Consolidação e Enri
 | Seção do Blueprint | Arquivo(s) reais | Status |
 | - | - | - |
 | Core / Contratos base | `src/core/schema\\\_models.py`, `src/core/db\\\_persister.py` | OK (inclui `src/core/db\\\_persister.py`) |
-| Append-only | `infra/init/postgres\\\_init.sql`; `src/core/schema\\\_models.py` | Suporte parcial por triggers e campos; fluxo real de novas versões ainda incompleto |
+| Append-only | `infra/migrations/V1__initial_core_schema.sql`; `src/core/schema\\\_models.py` | Suporte parcial por triggers e campos; fluxo real de novas versões ainda incompleto |
 | Ontologia | `docs/ONTOLOGY.md` | OK (após correção do `DATA\\\_DICTIONARY.md`) |
 | Motor de Ingestão | `docs/PARSER\\\_SPECIFICATION.md`; `src/parser/` (`base.py`, `daylio\\\_parser.py`, `chatgpt\\\_parser.py`, `google\\\_keep\\\_parser.py`); `src/ingest\\\_daylio.py` | Implementado (`src/parser/`, `src/ingest\\\_daylio.py`) |
 | Motor de Consolidação | `src/core/consolidation.py` (implementação); `docs/CORE\\\_ENGINE\\\_SPECIFICATION.md` §5 (especificação original) | Implementado (`src/core/consolidation.py`); validado ponta a ponta com APOC no Neo4j (29.281 fusões, nós `Entity` reduzidos de 19.154 para 2.229) — nota: cobre apenas o caminho `merge`, por correspondência exata de nome normalizado + tipo, sem score de confiança nem os caminhos `separate`/`quarantine` previstos na especificação original (ver `ROADMAP.md` Fase 2 e `docs/GOVERNANCE\\\_LOG.md`, 2026-07-17) |
 | Motor de Enriquecimento | `src/core/model\\\_provider.py`, `src/core/enrichment.py`; `scripts/run\\\_phase3\\\_enrichment.py`; `docs/ONTOLOGY.md` §2/§4 | Prompt alinhado à Ontologia; implementação e testes parciais existem, mas falta enforcement pós-resposta dos tipos ontológicos e não há confirmação de execução completa contra o corpus real |
 | Motor de Evidências | `src/core/schema\\\_models.py` (`Evidence`) | Contrato existe; motor ausente |
 | Motor Temporal | `docs/CORE\\\_ENGINE\\\_SPECIFICATION.md` §7 | Especificado |
-| Motor Semântico | Coluna `embedding` em `postgres\\\_init.sql` | Infra pronta; motor não implementado |
+| Motor Semântico | Coluna `embedding` em `infra/migrations/V1__initial_core_schema.sql` | Infra pronta; motor não implementado |
 | Query Engine | `docs/QUERY\\\_ENGINE\\\_SPECIFICATION.md` | Especificado; `src/query/` vazio |
 | Motor de Hipóteses | `src/core/schema\\\_models.py` (`Hypothesis`); `docs/HYPOTHESIS\\\_AND\\\_INFERENCE\\\_FRAMEWORK.md` | Contrato existe; motor ausente |
 | Product Engine | `docs/PRODUCT\\\_LAYER\\\_SPECIFICATION.md`, `docs/PRODUCT\\\_GENERATION\\\_ENGINE.md` | Especificado; `src/products/` vazio |

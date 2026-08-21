@@ -48,7 +48,7 @@ Um cenário multiusuário suportaria grupos de permissão:
 ========================================================
 ## 4. PREVENÇÃO DE CORRUPÇÃO DE DADOS (esta parte já é válida hoje)
 ========================================================
-- **Proteção ampla contra mutação**: permanece como requisito que PostgreSQL e Neo4j sejam protegidos contra alterações destrutivas. Hoje, os triggers `trg_block_update` e `trg_block_delete` de `infra/init/postgres_init.sql` cobrem somente `UPDATE` e `DELETE` em `core_records`. Não há prova de bloqueio de `DROP` nem de proteção equivalente no Neo4j.
+- **Proteção ampla contra mutação**: permanece como requisito que PostgreSQL e Neo4j sejam protegidos contra alterações destrutivas. Hoje, os triggers `trg_block_update` e `trg_block_delete` de `infra/migrations/V1__initial_core_schema.sql` cobrem somente `UPDATE` e `DELETE` em `core_records`. Não há prova de bloqueio de `DROP` nem de proteção equivalente no Neo4j.
 - **Imutabilidade e versionamento real do Core**: qualquer correção deve gerar um novo `CoreRecord` e apontar para a versão anterior (`previous_version_id`), preservando os dados originais. Os campos e o suporte estrutural existem em `src/core/schema_models.py` e no schema PostgreSQL, mas o fluxo real de criação de nova versão continua pendente.
 
 ========================================================
