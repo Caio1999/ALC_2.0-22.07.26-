@@ -3,11 +3,13 @@
 > Companion de `BLUEPRINT.md` (v2.2). Este roadmap assume que o Blueprint é a fonte de verdade arquitetural; nenhuma fase aqui pode contradizer uma decisão lá registrada. Se isso acontecer, o Blueprint vence e este arquivo deve ser corrigido.
 > **Auditoria de estrutura real:** 2026-07-07, a partir da árvore completa do repositório (`snapshot/01-tree.md` / `estrutura.txt`).
 > **Auditoria de convergência entre documentos:** 2026-07-08 — corrigidas divergências entre `PARSER_SPECIFICATION.md`/`ONTOLOGY.md` (tipos de relação), ausência de busca semântica em `QUERY_ENGINE_SPECIFICATION.md`, taxonomia incompleta em `PRODUCT_LAYER_SPECIFICATION.md`, e escopo de `SECURITY_AND_API_SPECIFICATION.md`/`FRONTEND___UI_SPECIFICATION.md` marcado como futuro/opcional. Ver `docs/GOVERNANCE_LOG.md` para o detalhamento entrada a entrada.
-> **Atualização de execução:** 2026-07-16 — Fase 0 e Fase 1 concluídas e validadas ponta a ponta com duas fontes reais (Daylio + ChatGPT); bug de determinismo de timestamp corrigido no parser do ChatGPT; decisão arquitetural do "Plano Misto" de LLM registrada (ver Nota abaixo e Fases 3/7). Ver `docs/GOVERNANCE_LOG.md` (entradas de 2026-07-16) para o detalhamento técnico completo.
-> **Atualização de execução:** 2026-07-17 — Fase 2 (Motor de Consolidação) concluída e validada contra o Neo4j real: `src/core/consolidation.py` fundiu 29.281 entidades duplicadas via `apoc.refactor.mergeNodes`, reduzindo os nós `Entity` de 19.154 para 2.229 (nós `CoreRecord` mantidos intactos em 7.986). Primeiro passo da Fase 3 dado: `src/core/model_provider.py` escafoldado (interface `BaseLLMProvider` + placeholder `CloudLLMProvider`). Ver `docs/GOVERNANCE_LOG.md` (entradas de 2026-07-17), incluindo uma nota de acurácia registrada sobre o critério de fusão realmente implementado.
+> **Registro de execução de 2026-07-16:** Fases 0 e 1 foram então declaradas concluídas após validação com Daylio e ChatGPT. A reconciliação atual corrige ambas para **parciais**: falta demonstrar atomicidade PostgreSQL↔Neo4j na Fase 0 e implementar versionamento real e linhagem automática na Fase 1. Ver `docs/GOVERNANCE_LOG.md` para o registro histórico.
+> **Registro de execução de 2026-07-17:** a implementação simplificada da Fase 2 fundiu 29.281 entidades duplicadas por nome normalizado + tipo. A reconciliação atual classifica a Fase 2 como **parcial**, preservando como pendentes score, aliases, contexto, `merge`/`separate`/`quarantine` e rastreabilidade completa. Naquela data, `CloudLLMProvider` era placeholder; hoje a chamada HTTP real existe.
 > **Atualização de execução:** 2026-07-18 — Fase 3 (Motor de Enriquecimento): `src/core/model_provider.py` (chamada HTTP real, deixou de ser placeholder) e `src/core/enrichment.py` (`EnrichmentEngine`) implementados por completo, com confidence/`evidence_text`/`is_inference` por item e transação Neo4j com rollback; testes unitários (`tests/test_enrichment.py`) e um teste de integração real de 1 registro (`scripts/test_phase3_integration.py`) validados. Orquestrador de execução em massa `scripts/run_phase3_enrichment.py` criado; jornada de provedores relatada — OpenRouter (limite ~50 req/dia) → Groq (confirmado no código: múltiplas chaves `LLM_API_KEYS`, threading; limite de 100k TPD por conta) → decisão por Google Gemini 1.5 Flash + Batching, **ainda não confirmada nos arquivos de código anexados nesta revisão**. Execução em massa contra o corpus completo (~7.984 registros) **não confirmada**. **Divergência crítica identificada e não corrigida:** a taxonomia de tipos de entidade/relação usada em `src/core/enrichment.py` diverge substancialmente de `docs/ONTOLOGY.md` §2/§4. Ver `docs/GOVERNANCE_LOG.md` (2026-07-18) para o detalhamento completo.
 
-> **Atualização de execução:** 2026-07-19 — a divergência de taxonomia acima foi **resolvida ao nível de especificação**: `docs/ONTOLOGY.md` ganhou §6 (Convenção de Aplicação), mapeando todo o conteúdo que a taxonomia divergente tentava capturar para `CONCEPT`(`domain`)/evento `TRANSFORMATION`/atributo de `OBSERVATION`/objeto `Hypothesis` — sem adicionar nenhum tipo novo a §2/§4, e proibindo explicitamente `HYPOTHESIS_ENTITY`/`EVIDENCE_ENTITY`. A **correção do código** de `src/core/enrichment.py` para respeitar essa convenção continua pendente (os dois itens de checklist abaixo permanecem não marcados). Confirmado também: o projeto DPC é tratado como abandonado — o escopo de padrões emocionais/comportamentais do ALC 2.0 é definido apenas pelo `README.md` ("Objetivos Expandidos"/"10 Eixos") e por `BLUEPRINT.md` §19.1, sem ontologia própria do DPC. Ver `docs/GOVERNANCE_LOG.md` (2026-07-19).
+> **Atualização de execução:** 2026-07-19 — a Ontologia ganhou §6 (Convenção de Aplicação), sem adicionar tipos novos a §2/§4. O prompt de `src/core/enrichment.py` está hoje alinhado aos tipos canônicos; permanece pendente o enforcement pós-resposta que rejeite tipos ou ranges inválidos antes da persistência. Confirmado também: o projeto DPC é tratado como abandonado — o escopo de padrões emocionais/comportamentais do ALC 2.0 é definido apenas pelo `README.md` ("Objetivos Expandidos"/"10 Eixos") e por `BLUEPRINT.md` §19.1, sem ontologia própria do DPC. Ver `docs/GOVERNANCE_LOG.md` (2026-07-19).
+
+> **Próximo MVP — fatia vertical mínima:** ingestão determinística, persistência no Core, proveniência rastreável, idempotência demonstrada e pelo menos uma consulta auditável reconstruível até sua fonte. Enrichment pode ser demonstrado, mas não é gate obrigatório. Motores de hipóteses e produtos permanecem no objetivo de longo prazo, mas não são gates deste MVP.
 
 ## Regra de Ouro
 Antes de qualquer nova etapa, pergunte:
@@ -30,6 +32,8 @@ A partir desta revisão, o ALC 2.0 adota o **Plano Misto** para modelos de lingu
 
 > **Extensão (2026-07-19):** o Plano Misto passou a cobrir também o **Continue** (ferramenta de desenvolvimento, antes 100% local): chat/edição/agente migraram de `qwen3:7b-instruct-q4_K_M` (Ollama local) para modelos gratuitos via OpenRouter (`tencent/hy3:free`, `poolside/laguna-xs-2.1:free`, `cohere/north-mini-code:free`, `nvidia/nemotron-3-ultra-550b-a55b:free`), pelo mesmo motivo de hardware — inferência local de 7B estava lenta demais para uso interativo no editor. Autocomplete permanece local (`qwen2.5-coder:1.5b`), pois latência é crítica nesse papel. **Risco adicional:** as 4 entradas de modelo cloud do Continue compartilham a mesma API key da OpenRouter — sujeitas ao limite de conta (não por modelo) de 50 requisições/dia (1000/dia com US$10 em créditos, não expira) e 20 requisições/minuto fixo. Ver `docs/GOVERNANCE_LOG.md` (2026-07-19).
 
+> **Política provisória de cloud:** enquanto não houver protocolo específico aprovado, bloquear somente o processamento em massa de dados pessoais reais por LLM cloud ou outro serviço externo. Permanecem permitidos leitura e análise local, testes unitários, mocks, fixtures sintéticas, inspeção estática e exemplos anonimizados expressamente aprovados. Essas permissões não autorizam processamento do corpus pessoal real; este roadmap não escolhe provedor nem cria protocolo cloud.
+
 ---
 
 ## FASE -1 — Limpeza estrutural (nova — bloqueia a Fase 0)
@@ -50,7 +54,7 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 ---
 
 ## FASE 0 — Infraestrutura local + Ontologia oficial
-**Status real: 100% concluída e validada com dados reais.**
+**Status real: Parcial.** A infraestrutura e o checkpoint existem, mas a atomicidade PostgreSQL↔Neo4j não está demonstrada; falha após escrita no Neo4j não possui rollback distribuído comprovado.
 
 - [x] Docker: Postgres + pgvector rodando, saudável (`infra/docker-compose.yml`)
 - [x] Docker: Neo4j rodando, autenticado, com plugin APOC (`infra/docker-compose.yml`)
@@ -64,7 +68,7 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 - [x] Adicionar contratos `Evidence`, `RivalHypothesis`, `RevisionEntry` e `Hypothesis` a `src/core/schema_models.py` (Blueprint §11.5–11.6) — **entregue em 2026-07-08**, junto com `tests/test_schema.py` cobrindo a regra dura de `rival_hypothesis` obrigatório
 - [x] Mover `scripts/test_schema.py` para `tests/test_schema.py`, reescrito com `assert` reais — **entregue em 2026-07-08**
 - [x] Parser Daylio mínimo em `src/parser/daylio_parser.py`, já implementando a interface `BaseParser` (não criar solto, migrar depois é retrabalho)
-- [x] Persistência dupla Postgres + Neo4j com rollback (`docs/PARSER_SPECIFICATION.md` §19)
+- [ ] Demonstrar atomicidade PostgreSQL↔Neo4j — existem transações e rollback locais, mas não há rollback distribuído comprovado entre os dois bancos
 - [x] Checkpoint: mesmos 5 registros nos dois bancos, a partir de `raw/daylio/daylio_export_2026_07_02.csv` — **Checkpoint cumprido em 16/07/2026: 1806 registros no Postgres, 1808 nós CoreRecord e 6798 nós Entity no Neo4j.**
 - [x] Constraint `UNIQUE (source_id)` adicionada à tabela `core_records` (`infra/init/postgres_init.sql`) — necessária para que o `ON CONFLICT` de `src/core/db_persister.py` funcione corretamente na deduplicação por `source_id`
 - [x] Atualizar `docs/CORPUS_INGESTION_STATUS.md`: Daylio de `not_started` para `stable` — refletido no arquivo em 2026-07-16
@@ -72,20 +76,20 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 
 **Critério de saída:** pipeline ponta a ponta rodando com dados reais do Daylio, ontologia unificada em um único documento, `Evidence`/`Hypothesis` existindo como contratos Pydantic, e o Continue já configurado para carregar as regras do projeto automaticamente.
 
-> ✅ **Cumprido — confirmado e reforçado em 2026-07-16.** O checkpoint original de 16/07 (1806/1808 registros, só Daylio) foi reconfirmado nesta sessão ao receber uma segunda fonte estruturalmente diferente (ChatGPT, JSON aninhado em ZIP) sem exigir nenhuma mudança na infraestrutura de Fase 0 — evidência de que a arquitetura é de fato estável a novas fontes (Princípio 4 do Blueprint), não apenas no papel.
+> **Validação histórica preservada:** o checkpoint de 16/07 e a segunda fonte demonstram a infraestrutura básica. A Fase 0 permanece parcial até que a atomicidade PostgreSQL↔Neo4j seja demonstrada.
 
 ---
 
 ## FASE 1 — Motor de Ingestão generalizado
 
-**Status: Concluída.**
+**Status: Parcial.** `BaseParser` e parsers reais existem, mas versionamento real e linhagem automática ainda não estão implementados ponta a ponta.
 
 > **Nota de arquitetura (2026-07-16):** qualquer uso futuro de LLM dentro de um parser (hoje não há) segue o Plano Misto — ver nota nas Regras Iniciais. O parser em si continua proibido de usar LLM ou `datetime.now()` para `source_id`/timestamp (Regra do Determinismo em Parsers).
 
 - [x] Criar interface abstrata `BaseParser` em `src/parser/base.py` — todo parser implementa `parse(path: str) -> List[CoreRecord]`
 - [x] Adaptar `src/parser/daylio_parser.py` (criado na Fase 0) para essa interface, se ainda não estiver
 - [x] Implementar detecção de duplicatas (hash de conteúdo + `source_id` via `ON CONFLICT`)
-- [x] Implementar versionamento append-only real (`previous_version_id` preenchido corretamente em atualizações)
+- [ ] Implementar versionamento append-only real (`previous_version_id` preenchido corretamente em atualizações) — campos e testes estruturais existem, mas não há fluxo automático de criação de nova versão
 - [x] Adicionar 2ª fonte real: **ChatGPT (OpenAI export)** — raw já presente em `raw/openai_exports/TecnoResgate99-OpenAI-export.zip`, prioridade Alta em `docs/CORPUS_INGESTION_STATUS.md`. **Concluído em 2026-07-16:** 6178 registros ingeridos após (a) correção do bug de timestamp (Unix epoch → UTC, ver `docs/PARSER_SPECIFICATION.md` §20) e (b) formalização do tratamento nativo de ZIPs aninhados com múltiplos `conversations-*.json`.
 - [x] Testes automatizados de ingestão em `tests/` (`pytest` rodando verde)
 - [x] Atualizar `docs/CORPUS_INGESTION_STATUS.md`: ChatGPT → `parser_dev` — refletido no arquivo em 2026-07-16
@@ -93,39 +97,39 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 
 **Critério de saída:** duas fontes diferentes ingeridas sem código duplicado entre parsers.
 
-> ✅ **Cumprido em 2026-07-16.** Daylio (1806 registros Postgres / 1808 CoreRecord Neo4j) e ChatGPT (6178 registros Postgres / 6178 CoreRecord Neo4j) ingeridos pela mesma interface `BaseParser`, sem duplicação de lógica de persistência, deduplicação ou proveniência entre os dois parsers. **Total agregado do Core após esta sessão: 7984 registros no PostgreSQL; 7986 CoreRecords, 19154 Entities e 6178 Events no Neo4j** (ver `docs/CORPUS_INGESTION_STATUS.md` para o detalhamento).
+> **Critério de ingestão generalizada demonstrado em 2026-07-16:** Daylio e ChatGPT foram ingeridos pela mesma interface `BaseParser`. Isso não conclui o requisito separado de versionamento real e linhagem automática, que mantém a Fase 1 parcial.
 
 ---
 
 ## FASE 2 — Motor de Consolidação (módulo próprio — antes só implícito)
 
-**Status: Concluída.**
+**Status: Parcial.** A implementação atual cobre fusão exata por nome normalizado + tipo; score, aliases, contexto, `separate`, `quarantine` e rastreabilidade completa das decisões permanecem pendentes e sujeitos a revalidação por casos reais.
 
-- [x] Criar `src/core/consolidation.py`, implementando explicitamente `docs/CORE_ENGINE_SPECIFICATION.md` §5: detecção de entidade similar → comparação (nome, aliases, contexto, embeddings opcional) → similaridade → decisão (`merge` / `separate` / `quarantine`) — **nota de acurácia:** a implementação entregue cobre apenas o caminho `merge`, via `apoc.refactor.mergeNodes` sobre grupos de `toLower(name)` + `type` idênticos. Os caminhos `separate` (não fundir) e `quarantine` (sinalizar para revisão humana), bem como a comparação por aliases/contexto/embeddings descrita na especificação original, **não foram implementados** nesta versão — todo par com nome normalizado e tipo idênticos é fundido incondicionalmente. Ver nota equivalente em `docs/GOVERNANCE_LOG.md` (2026-07-17).
-- [x] Nunca fundir automaticamente com `confidence < 0.85` — **nota de acurácia:** a implementação real não calcula um score de confiança explícito; o critério de fusão é binário (correspondência exata de nome normalizado + tipo, sem essa correspondência não há fusão). Isso não é equivalente a um threshold de confiança configurável, e o risco prático é que entidades homônimas mas semanticamente distintas (ex.: duas pessoas diferentes com o mesmo nome e mesmo tipo `PERSON`) seriam fundidas sem distinção. Registrado como risco aberto, não mitigado nesta revisão.
-- [x] Nunca apagar entidades — merges rastreáveis via nova `Relation`, nunca deleção — cumprido: `apoc.refactor.mergeNodes` com `mergeRels: true` preserva todos os relacionamentos no nó canônico, nenhuma entidade é deletada (apenas fundida)
-- [x] Teste de determinismo: mesma entidade citada em 2 fontes diferentes (ex.: "ChatGPT" citado no Daylio e nos exports OpenAI) gera 1 nó no Neo4j, não 2 — validado de forma agregada pela execução real (29.281 fusões confirmadas), não por um teste unitário isolado de par único; ver `docs/GOVERNANCE_LOG.md` (2026-07-17)
+- [ ] Completar `src/core/consolidation.py` conforme `docs/CORE_ENGINE_SPECIFICATION.md` §5: comparação por nome, aliases e contexto; score explícito; decisões `merge`, `separate` e `quarantine`; rastreabilidade completa. A implementação atual cobre somente `merge` por igualdade de `toLower(name)` + `type`.
+- [ ] Nunca fundir automaticamente com `confidence < 0.85` — a implementação atual não calcula score de confiança, portanto o requisito permanece pendente.
+- [ ] Nunca apagar entidades; registrar merges de forma rastreável via `Relation` — o comportamento atual de `apoc.refactor.mergeNodes` não demonstra a trilha completa de decisão exigida.
+- [ ] Teste reproduzível de determinismo e segurança de identidade entre fontes, incluindo homônimos e decisões `separate`/`quarantine`.
+
+Os requisitos completos permanecem documentados, mas não são gates automáticos do próximo MVP antes de validação por casos reais. O próximo MVP fica limitado a identidade segura, determinística e auditável. É proibida expansão em massa que dependa da consolidação heurística incompleta atual.
 
 **Critério de saída:** entidades repetidas entre fontes não duplicam nós no grafo; teste de determinismo passa de forma reproduzível.
 
-> ✅ **Cumprido em 2026-07-17**, com ressalva registrada acima. `src/core/consolidation.py` implementado e executado contra o Neo4j real via `apoc.refactor.mergeNodes` (`{properties: 'discard', mergeRels: true}`): **29.281 entidades duplicadas fundidas**, reduzindo os nós `Entity` de **19.154 para 2.229** nós canônicos. Nós `CoreRecord` permaneceram intactos em **7.986**. Nós `Event` subiram de **6.178 para 12.356** — efeito colateral conhecido do `mergeRels: true` (relações de evento duplicadas ao serem transferidas para o nó canônico), a ser tratado na Fase 4 (Motor de Evidências) ou via query de limpeza dedicada. O critério de fusão efetivamente implementado (correspondência exata de nome+tipo, sem score de confiança nem caminhos `separate`/`quarantine`) é mais simples do que o especificado originalmente nesta fase — ver notas de acurácia acima e `docs/GOVERNANCE_LOG.md` (2026-07-17).
+> **Execução histórica preservada:** em 2026-07-17, a implementação simplificada fundiu 29.281 entidades por nome+tipo. Essa execução não satisfaz os requisitos completos acima e não conclui a Fase 2.
 
-**Próxima fase:** Fase 3 (Motor de Enriquecimento) — primeiro passo já dado nesta sessão: `src/core/model_provider.py` escafoldado com a interface abstrata `BaseLLMProvider` e a implementação placeholder `CloudLLMProvider` (chamada HTTP real ainda não implementada, `NotImplementedError` proposital).
+**Fase seguinte no planejamento:** Fase 3 (Motor de Enriquecimento). `src/core/model_provider.py` e `CloudLLMProvider` já executam chamada HTTP real; `src/core/enrichment.py` também existe, com as pendências descritas abaixo.
 
 ---
 
 ## FASE 3 — Motor de Enriquecimento (extração de entidades e relações)
 
-**Status: Em execução — arquitetura, persistência transacional e testes implementados e validados; execução em massa contra o corpus real (~7.984 registros do Postgres) não confirmada nesta revisão.**
+**Status: Parcial — prompt alinhado à Ontologia, mas enforcement pós-resposta e execução em massa permanecem pendentes. Enrichment não é gate obrigatório do próximo MVP.**
 
 > **Nota de arquitetura (2026-07-16 — Plano Misto):** a extração assistida por LLM generativa nesta fase passa a ser feita via API Cloud (free tier), através de `src/core/model_provider.py`, e não mais via modelo local Ollama em runtime — inviabilizado pela RAM compartilhada com Postgres+Neo4j. Ver `README.md` §Hardware e escolha de modelos.
 
-> **Atualização de execução (2026-07-18):** `src/core/model_provider.py` deixou de ser placeholder — `CloudLLMProvider` executa a chamada HTTP real via SDK `openai` (compatível com qualquer endpoint estilo OpenAI/OpenRouter/Groq/Gemini), com `temperature=0.0` para determinismo na extração e suporte a `response_format="json"`. `src/core/enrichment.py` (`EnrichmentEngine`) foi implementado por completo: prompt estruturado de extração, descarte de itens com `confidence < 0.5` (`docs/PARSER_SPECIFICATION.md` §13), gravação de `evidence_text`/`is_inference` por item, e transação explícita no Neo4j com `commit`/`rollback` (`docs/PARSER_SPECIFICATION.md` §19). Testes unitários (`tests/test_enrichment.py`, mockando provider e sessão Neo4j) e um teste de integração real contra um único registro no Neo4j local (`scripts/test_phase3_integration.py`) foram criados e validados nesta sessão.
->
-> **Divergência crítica encontrada e NÃO corrigida:** o `ENRICHMENT_SYSTEM_PROMPT` em `src/core/enrichment.py` define sua própria taxonomia de tipos de entidade e relação, divergente de `docs/ONTOLOGY.md` §2/§4 — inclui dezenas de tipos ausentes da Ontologia (ex.: `HEALTH_CONDITION`, `SYMPTOM`, `SHADOW`, `ARCHETYPE`, `TRAUMA`, `HEALS`, `WOUNDS`, `TRANSCENDS`) e omite tipos oficiais (`HARDWARE_COMPONENT`, `PLACE`, `OBJECT`). Isso repete, em uma nova camada, o mesmo padrão de "segunda fonte de verdade divergente" já corrigido em `ONTOLOGY.md`/`PARSER_SPECIFICATION.md` em 2026-07-08. Por esse motivo os dois itens de checklist abaixo permanecem **não marcados**, mesmo com a extração em si implementada e funcional. Ver `docs/GOVERNANCE_LOG.md` (2026-07-18).
+> **Estado atual:** `CloudLLMProvider` executa chamada HTTP real e `EnrichmentEngine` possui prompt estruturado, persistência transacional e testes. O `ENRICHMENT_SYSTEM_PROMPT` está alinhado aos tipos canônicos de `docs/ONTOLOGY.md` §2/§4. Contudo, os conjuntos canônicos declarados no módulo não são usados para validar a resposta antes da persistência; tipos fora da Ontologia e ranges inválidos ainda não têm enforcement completo.
 
-- [ ] Implementar extração de entidades restrita aos tipos de `docs/ONTOLOGY.md` §2 — **implementado, porém não restrito**: `src/core/enrichment.py` extrai com uma taxonomia própria, divergente da Ontologia (ver nota acima)
-- [ ] Implementar extração de relações restrita aos tipos de `docs/ONTOLOGY.md` §4 — mesma ressalva, aplicada a relações
+- [ ] Aplicar enforcement pós-resposta que restrinja entidades aos tipos de `docs/ONTOLOGY.md` §2 — o prompt está alinhado, mas a resposta ainda não é validada contra `CANONICAL_ENTITY_TYPES`
+- [ ] Aplicar enforcement pós-resposta que restrinja relações aos tipos de `docs/ONTOLOGY.md` §4 — a resposta ainda não é validada contra `CANONICAL_RELATION_TYPES`
 - [x] Gravar entidades/relações no Neo4j como nós e arestas reais — `EnrichmentEngine._persist_to_neo4j` grava via `MERGE`, dentro de transação explícita (`tx.commit()`/`tx.rollback()`)
 - [x] Sempre gravar `confidence` e distinguir observação de inferência — `confidence` e `is_inference` gravados por item; itens com `confidence < 0.5` são descartados antes da gravação
 
@@ -139,7 +143,7 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 
 **Critério de saída:** consulta no Neo4j retorna entidades e relações reais extraídas do corpus, com proveniência, nunca nós vazios.
 
-> ⚠️ **Parcialmente cumprido em 2026-07-18.** O critério técnico já é satisfeito para o registro de teste de integração (`test-integration-001`) e, presumivelmente, para os registros processados durante as execuções via Groq relatadas. **Não confirmado nos arquivos anexados:** que os ~7.984 registros do corpus foram efetivamente processados em sua totalidade, contra qualquer um dos três provedores. Enquanto essa confirmação não existir (log de execução, contagem de nós no Neo4j pós-execução, ou documento equivalente), a Fase 3 deve ser tratada como **arquitetura e testes concluídos, execução em massa pendente de confirmação** — nunca como "concluída" ou "validada em massa". A divergência de taxonomia (nota acima) também permanece uma pendência aberta desta fase, independentemente do estado de execução.
+> **Parcial:** existe evidência de integração de um registro, mas não de processamento completo do corpus. O alinhamento do prompt não substitui enforcement pós-resposta. Essas pendências permanecem no horizonte da Fase 3 sem tornar Enrichment gate do próximo MVP.
 
 ---
 
@@ -190,9 +194,11 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 
 ## FASE 7 — Motor de Hipóteses
 
+Esta fase permanece no horizonte de longo prazo; o Motor de Hipóteses não é gate do próximo MVP.
+
 > **Nota de arquitetura (2026-07-16 — Plano Misto):** a geração assistida por LLM nesta fase passa a usar API Cloud (free tier) via `src/core/model_provider.py`. A revisão humana obrigatória antes de aceitar qualquer `Hypothesis` (checklist de `docs/HYPOTHESIS_AND_INFERENCE_FRAMEWORK.md`) permanece **inalterada e reforçada**: além da nuance metodológica exigida (rival hypothesis, confidence auditável), a revisão humana passa a ser também o ponto de controle sobre o que de fato foi enviado à API externa.
 
-- [ ] Adicionar `Hypothesis`, `RivalHypothesis`, `RevisionEntry` a `src/core/schema_models.py`, se ainda não feito na Fase 0
+- [x] Adicionar `Hypothesis`, `RivalHypothesis`, `RevisionEntry` a `src/core/schema_models.py` — contratos existentes
 - [ ] Implementar geração assistida por LLM sobre resultados do Motor de Evidências + Query Engine
 - [ ] Toda hipótese referencia `CoreRecord.id` via `Evidence.core_record_id`
 - [ ] **Nunca** permitir hipótese sem `rival_hypothesis` preenchido
@@ -203,6 +209,8 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 ---
 
 ## FASE 8 — Product Engine + Integração Obsidian
+
+Esta fase e o catálogo de produtos permanecem no horizonte de longo prazo; produtos não são gates do próximo MVP.
 
 - [ ] Implementar pipeline conforme `docs/PRODUCT_GENERATION_ENGINE.md` §3 em `src/products/`
 - [ ] Criar os primeiros `ProductTemplate` YAML: `atlas_v1`, `dossie_tematico_v1`, `timeline_v1`, `matriz_padroes_v1`, `mapa_autorregulacao_v1`
@@ -224,6 +232,8 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 - [ ] Registrar decisão de cada fonte em `docs/CORPUS_INGESTION_STATUS.md`: `converges_to_alc20_core` / `bridge_document` / `legacy_or_ephemeral`
 
 **Marco inicial:** pelo menos 3 fontes reais ingeridas via pipeline padrão (Daylio, ChatGPT, e uma terceira).
+
+Este marco permanece como planejamento de ingestão contínua e não é condição automática do próximo MVP.
 
 > Status em 2026-07-16: **2/3 cumprido** (Daylio, ChatGPT). Terceira fonte ainda pendente — candidatas priorizadas em `docs/CORPUS_INGESTION_STATUS.md`: Google Keep ou WhatsApp (Relacionamento), ambas prioridade Alta, raw ainda não staged em `raw/`.
 

@@ -18,7 +18,7 @@ O projeto não existe para produzir documentos. Existe para construir uma infrae
 
 ## 1.1 Objetivos Expandidos herdados (V8.1) — mantidos como horizonte
 
-O ALC 2.0 não descarta a ambição do objetivo expandido do legado V8.1; ele apenas muda **como** ela é alcançada (infraestrutura reconsultável em vez de documentos fixos). Os 10 Eixos de Descoberta e os 10 Produtos Finais definidos em `02\\\_ALC\\\_OBJETIVO\\\_FINAL\\\_EXPANDIDO\\\_V8\\\_1\\\_MEMORIA\\\_SEMANTICA.txt` continuam sendo o critério de sucesso de longo prazo do projeto, e cada um deve ser alcançável como uma combinação de Query Engine + Motor de Hipóteses + Product Engine (ver Seção 19 para o mapeamento completo eixo-a-eixo e produto-a-produto).
+O ALC 2.0 não descarta a ambição do objetivo expandido do legado V8.1; ele apenas muda **como** ela é alcançada (infraestrutura reconsultável em vez de documentos fixos). Os 10 Eixos de Descoberta e os 10 Produtos Finais definidos em `02\\\_ALC\\\_OBJETIVO\\\_FINAL\\\_EXPANDIDO\\\_V8\\\_1\\\_MEMORIA\\\_SEMANTICA.txt` permanecem como horizonte e catálogo de capacidades de longo prazo (ver Seção 19). Não representam dez entregas simultâneas nem gates do próximo MVP: sua validação deve ocorrer incrementalmente por produtos representativos, preservando a possibilidade futura de reproduzir os demais produtos a partir do Core.
 
 # 2. Escopo
 
@@ -103,11 +103,11 @@ Executar novamente qualquer etapa da ingestão não deve: duplicar registros, pe
 
 ## 5.4 Append-only
 
-O histórico nunca é destruído. Correções produzem novas versões via `previous\\\_version\\\_id`. **Já implementado** em `infra/init/postgres\\\_init.sql` via triggers `trg\\\_block\\\_update` / `trg\\\_block\\\_delete`.
+O histórico nunca é destruído. Correções devem produzir novas versões via `previous\\\_version\\\_id`. Triggers de `UPDATE`/`DELETE` em `core_records` e campos de versionamento oferecem suporte parcial, mas o fluxo real de criação de novas versões ainda não está implementado ponta a ponta.
 
 ## 5.5 Proveniência obrigatória
 
-Toda informação armazenada indica: origem, momento, transformação, versão, responsável. **Já implementado** na classe `Provenance` de `src/core/schema\\\_models.py`.
+Toda informação armazenada deve indicar: origem, momento, transformação, versão, responsável. A classe `Provenance` e campos correlatos oferecem suporte estrutural parcial; a cobertura automática e ponta a ponta de todas as transformações e decisões ainda está incompleta.
 
 # 6. Camadas da Arquitetura
 
@@ -207,7 +207,7 @@ Motores transformam dados (produzem novo estado no Core). Serviços Centrais orq
 
 ## 10.1 Motor de Ingestão
 
-Importa fontes de `raw/`, normaliza, versiona. Especificado em `docs/PARSER\\\_SPECIFICATION.md`. Toda fonte implementa `BaseParser.parse(path) -\\\> List\\\[CoreRecord\\\]` (a criar em `src/parser/base.py`).
+Importa fontes de `raw/` e normaliza registros. Especificado em `docs/PARSER\\\_SPECIFICATION.md`. `BaseParser` existe em `src/parser/base.py`, com parsers para Daylio, ChatGPT e Google Keep; o versionamento real de registros permanece incompleto.
 
 ## 10.2 Motor de Consolidação
 
@@ -215,11 +215,11 @@ Resolve identidade entre fontes diferentes antes do enriquecimento. Especificado
 
 ## 10.3 Motor de Enriquecimento
 
-Extrai entidades/eventos usando `docs/ONTOLOGY.md`; separa observação de inferência (`docs/PARSER\\\_SPECIFICATION.md` §8–10, `docs/CORE\\\_ENGINE\\\_SPECIFICATION.md` §12).
+Extrai entidades/eventos usando `docs/ONTOLOGY.md`; separa observação de inferência (`docs/PARSER\\\_SPECIFICATION.md` §8–10, `docs/CORE\\\_ENGINE\\\_SPECIFICATION.md` §12). O prompt canônico está alinhado à Ontologia, mas o enforcement pós-resposta dos tipos e ranges ainda está pendente.
 
 ## 10.4 Motor de Evidências
 
-Ponte obrigatória entre dados brutos e hipóteses. Contrato formal: `Evidence` (Seção 12.5). Módulo alvo: `src/core/evidence\\\_engine.py`.
+Ponte obrigatória entre dados brutos e hipóteses. O contrato Pydantic `Evidence` existe em `src/core/schema\\\_models.py`; o Motor de Evidências em `src/core/evidence\\\_engine.py` ainda não existe.
 
 ## 10.5 Motor Temporal
 
@@ -231,7 +231,7 @@ Embeddings, busca híbrida, recuperação contextual — consome a Infraestrutur
 
 ## 10.7 Motor de Hipóteses
 
-Formula hipótese + rival + confiança, sempre a partir do Motor de Evidências. Contrato já especificado em `docs/HYPOTHESIS\\\_AND\\\_INFERENCE\\\_FRAMEWORK.md`; falta o modelo Pydantic (Seção 12.6).
+Formula hipótese + rival + confiança, sempre a partir do Motor de Evidências. O contrato Pydantic `Hypothesis` existe em `src/core/schema\\\_models.py`; o Motor de Hipóteses ainda não está implementado.
 
 ## 10.8 Product Engine (antes "Motor de Geração")
 
@@ -247,7 +247,7 @@ Unifica PostgreSQL + Neo4j + busca semântica (`by\\\_entity`, `by\\\_time`, `by
 
 Em `src/core/schema\\\_models.py`.
 
-## 11.5 `Evidence` — falta implementar
+## 11.5 `Evidence` — contrato Pydantic implementado
 
 ```
 class Evidence(BaseModel):    
@@ -262,7 +262,7 @@ class Evidence(BaseModel):
     generated\\\_at: datetime
 ```
 
-## 11.6 `Hypothesis` — especificado em Markdown, falta Pydantic
+## 11.6 `Hypothesis` — contrato Pydantic implementado
 
 ```
 class RivalHypothesis(BaseModel):    
@@ -303,7 +303,7 @@ Rastreabilidade completa; Auditabilidade; Separação evidência/inferência; Hi
 
 # 14. Ingestão de novas fontes = comportamento contínuo
 
-Toda nova fonte segue: **Ingestão → Consolidação → Enriquecimento → Core**. Ver `docs/CORPUS\\\_INGESTION\\\_STATUS.md` (mantido sincronizado com o estado real do código a cada mudança).
+Toda nova fonte segue a ingestão pelo Parser até o Core. Consolidação e Enrichment são camadas separadas, acionadas conforme o fluxo e os gates aplicáveis; não são etapas automáticas de toda ingestão. Ver `docs/CORPUS\\\_INGESTION\\\_STATUS.md` (mantido sincronizado com o estado real do código a cada mudança).
 
 # 15. Stack Técnico Decidido
 
@@ -311,12 +311,12 @@ Toda nova fonte segue: **Ingestão → Consolidação → Enriquecimento → Cor
 | - | - | - |
 | Metadados relacionais | PostgreSQL + pgvector | Rodando via `infra/docker-compose.yml` |
 | Grafo de conhecimento | Neo4j Community + APOC | Rodando |
-| Contrato de dados | Pydantic v2 | `CoreRecord`/`Entity`/`Event`/`Relation` OK; `Evidence`/`Hypothesis` faltam |
+| Contrato de dados | Pydantic v2 | `CoreRecord`/`Entity`/`Event`/`Relation`/`Evidence`/`Hypothesis` existem; tipos ontológicos e ranges ainda não têm enforcement completo |
 | Ontologia | Documento formal | `docs/ONTOLOGY.md` — única fonte após correção da Seção 12 |
-| Parser | Python + Pydantic | Apenas exploratório (`scripts/export\_check\_daylio.py`); `BaseParser` não existe em `src/parser/` (pasta vazia) |
+| Parser | Python + Pydantic | `BaseParser` e parsers de Daylio, ChatGPT e Google Keep existem; o adaptador do Keep ainda evidencia lacunas contratuais antes de promoção de status |
 | Embeddings/busca híbrida | pgvector + índice futuro | Não iniciado |
 | Agentes/IA (dev) | Continue (VS Code) | Instalado — nota: projeto adquirido pela Cursor em jun/2026, v2.0.0 é release final, mas 100% funcional e local-first |
-| Agentes/IA (runtime) | `src/core/model\_provider.py` (`CloudLLMProvider` — chamada HTTP real via SDK `openai`); `src/core/enrichment.py` (`EnrichmentEngine`); orquestrador de execução em massa `scripts/run\_phase3\_enrichment.py` — decisão registrada na Seção 21 | Implementado e testado nesta revisão (2026-07-18): chamada real à API Cloud, extração com confidence/`evidence\_text`/`is\_inference`, persistência transacional. Provedor efetivamente configurado no orquestrador de massa, conforme o código: **Groq** (`LLM\_API\_KEYS` múltiplas, `base\_url` padrão `https://api.groq.com/openai/v1`, `model` padrão `llama-3.1-70b-versatile`, threading). Jornada relatada: OpenRouter (free tier, ~50 req/dia — limite atingido, não verificável em código anexado) → Groq (100k TPD por conta — limite atingido) → decisão por Google Gemini 1.5 Flash + Batching (~30 registros/chamada), **ainda não implementada nos arquivos anexados** (nenhuma lógica de batching ou endpoint Gemini encontrada). Execução em massa contra os ~7.984 registros do Postgres **não confirmada** nesta revisão |
+| Agentes/IA (runtime) | `src/core/model\_provider.py`; `src/core/enrichment.py`; `scripts/run\_phase3\_enrichment.py` | Chamada HTTP, Enrichment e testes parciais existem; prompt alinhado à Ontologia, enforcement pós-resposta e confirmação de execução em massa pendentes. Sem protocolo específico, processamento cloud em massa de dados pessoais reais permanece bloqueado |
 | Vault de visualização | Obsidian | Instalado — vault duplicado encontrado, ver Seção 20.1 |
 | Governança de mudanças | `docs/GOVERNANCE\_LOG.md` | Existe, agora com entradas atualizadas |
 
@@ -340,16 +340,16 @@ Toda nova fonte segue: **Ingestão → Consolidação → Enriquecimento → Cor
 | Seção do Blueprint | Arquivo(s) reais | Status |
 | - | - | - |
 | Core / Contratos base | `src/core/schema\\\_models.py`, `src/core/db\\\_persister.py` | OK (inclui `src/core/db\\\_persister.py`) |
-| Append-only | `infra/init/postgres\\\_init.sql` | OK |
+| Append-only | `infra/init/postgres\\\_init.sql`; `src/core/schema\\\_models.py` | Suporte parcial por triggers e campos; fluxo real de novas versões ainda incompleto |
 | Ontologia | `docs/ONTOLOGY.md` | OK (após correção do `DATA\\\_DICTIONARY.md`) |
 | Motor de Ingestão | `docs/PARSER\\\_SPECIFICATION.md`; `src/parser/` (`base.py`, `daylio\\\_parser.py`, `chatgpt\\\_parser.py`, `google\\\_keep\\\_parser.py`); `src/ingest\\\_daylio.py` | Implementado (`src/parser/`, `src/ingest\\\_daylio.py`) |
 | Motor de Consolidação | `src/core/consolidation.py` (implementação); `docs/CORE\\\_ENGINE\\\_SPECIFICATION.md` §5 (especificação original) | Implementado (`src/core/consolidation.py`); validado ponta a ponta com APOC no Neo4j (29.281 fusões, nós `Entity` reduzidos de 19.154 para 2.229) — nota: cobre apenas o caminho `merge`, por correspondência exata de nome normalizado + tipo, sem score de confiança nem os caminhos `separate`/`quarantine` previstos na especificação original (ver `ROADMAP.md` Fase 2 e `docs/GOVERNANCE\\\_LOG.md`, 2026-07-17) |
-| Motor de Enriquecimento | `src/core/model\\\_provider.py`, `src/core/enrichment.py` (implementação); `scripts/run\\\_phase3\\\_enrichment.py` (orquestração em massa); `docs/PARSER\\\_SPECIFICATION.md` §8–10, `docs/ONTOLOGY.md` §2/§4 (especificação original) | Implementado (`src/core/enrichment.py`) e testado (`tests/test\\\_enrichment.py`, `scripts/test\\\_phase3\\\_integration.py`); orquestração em massa implementada (Groq, múltiplas chaves) — execução completa contra o corpus real **não confirmada** nesta revisão; **divergência resolvida ao nível de especificação em 2026-07-19** (`docs/ONTOLOGY.md` §6 — ver `docs/GOVERNANCE\\\_LOG.md`); **correção de código ainda pendente**: `src/core/enrichment.py` continua usando a taxonomia divergente até a execução do prompt de correção dedicado (ver `ROADMAP.md`, checklist da Fase 3) |
-| Motor de Evidências | — | Ausente (nem contrato, nem código) |
+| Motor de Enriquecimento | `src/core/model\\\_provider.py`, `src/core/enrichment.py`; `scripts/run\\\_phase3\\\_enrichment.py`; `docs/ONTOLOGY.md` §2/§4 | Prompt alinhado à Ontologia; implementação e testes parciais existem, mas falta enforcement pós-resposta dos tipos ontológicos e não há confirmação de execução completa contra o corpus real |
+| Motor de Evidências | `src/core/schema\\\_models.py` (`Evidence`) | Contrato existe; motor ausente |
 | Motor Temporal | `docs/CORE\\\_ENGINE\\\_SPECIFICATION.md` §7 | Especificado |
 | Motor Semântico | Coluna `embedding` em `postgres\\\_init.sql` | Infra pronta; motor não implementado |
 | Query Engine | `docs/QUERY\\\_ENGINE\\\_SPECIFICATION.md` | Especificado; `src/query/` vazio |
-| Motor de Hipóteses | `docs/HYPOTHESIS\\\_AND\\\_INFERENCE\\\_FRAMEWORK.md` | Especificado; falta Pydantic |
+| Motor de Hipóteses | `src/core/schema\\\_models.py` (`Hypothesis`); `docs/HYPOTHESIS\\\_AND\\\_INFERENCE\\\_FRAMEWORK.md` | Contrato existe; motor ausente |
 | Product Engine | `docs/PRODUCT\\\_LAYER\\\_SPECIFICATION.md`, `docs/PRODUCT\\\_GENERATION\\\_ENGINE.md` | Especificado; `src/products/` vazio |
 | Governança | `docs/GOVERNANCE\\\_LOG.md` | Atualizado nesta revisão |
 | Status de ingestão | `docs/CORPUS\\\_INGESTION\\\_STATUS.md` | Atualizado nesta revisão |
@@ -359,7 +359,7 @@ Toda nova fonte segue: **Ingestão → Consolidação → Enriquecimento → Cor
 
 # 18. Estrutura Real do Repositório (auditada em 2026-07-07)
 
-> **Nota (2026-07-19):** a árvore abaixo é o snapshot manual de 2026-07-07 e não é mais atualizada à mão. A árvore real e corrente do repositório é gerada automaticamente por `generate_project_map.py` em `project_map.md` — consultar esse arquivo para o estado atual de `src/`, `scripts/`, `tests/` e `docs/`; não editar esta seção manualmente novamente.
+> **Nota:** a árvore abaixo é um snapshot manual histórico de 2026-07-07. `project_map.md` é um inventário gerado por `generate_project_map.py` e pode estar defasado; não é fonte normativa nem foi regenerado nesta reconciliação.
 
 ```
 ALC 2.0/    
@@ -392,7 +392,9 @@ ALC 2.0/
 └── venv/               ← nunca commitar
 ```
 
-## 18.1 Itens de limpeza obrigatórios (ver ROADMAP.md Fase 0)
+## 18.1 Registro histórico da limpeza estrutural — já cumprida
+
+Os itens abaixo registram a limpeza identificada em 2026-07-07 e já executada; não constituem tarefas pendentes.
 
 1. **Apagar** `ALC 2.0/ALC 2.0/` inteira (vault Obsidian duplicado, criado por engano).
 

@@ -38,35 +38,15 @@ Nunca: `Entrada bruta → inferência → decisão`
 
 ## 3. PIPELINE OBRIGATÓRIO DO PARSER
 
-======================================================== Todo parser deve executar exatamente as seguintes etapas:
+======================================================== O pipeline end-to-end distribui responsabilidades entre camadas:
 
-1. Ingestão
+**Parser:** leitura da fonte, extração estrutural, normalização, construção de `CoreRecord`, atribuição de proveniência e confiança, validação e output.
 
-2. Detecção de tipo
+**Consolidação:** resolução de identidade em camada separada, acionada conforme o fluxo e o escopo aprovados.
 
-3. Extração bruta
+**Enrichment:** extração de entidades, eventos e relações semânticas quando acionado.
 
-4. Normalização textual
-
-5. Segmentação semântica
-
-6. Extração de entidades
-
-7. Extração de eventos
-
-8. Identificação de relações
-
-9. Construção de Core Records
-
-10. Atribuição de proveniência
-
-11. Cálculo de confidence
-
-12. Validação de schema
-
-13. Output
-
-Nenhuma etapa pode ser removida.
+Enrichment não é obrigação automática de toda ingestão. A lista acima preserva as capacidades do pipeline completo, e §§8–10 permanecem requisitos do enriquecimento semântico sem exigir sua execução em cada ingestão. Nenhuma dessas definições autoriza uso de LLM para gerar identidade ou tempo canônico do Parser.
 
 ========================================================
 
