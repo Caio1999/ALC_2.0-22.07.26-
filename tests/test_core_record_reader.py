@@ -8,8 +8,10 @@ from src.query.core_record_reader import CoreRecordReader
 
 
 class FakeCursor:
-    def __init__(self, row):
+    def __init__(self, row=None, rows=None, fetchall_error=None):
         self.row = row
+        self.rows = rows if rows is not None else ([] if row is None else [row])
+        self.fetchall_error = fetchall_error
         self.execute_calls = []
         self.closed = False
 
@@ -19,13 +21,18 @@ class FakeCursor:
     def fetchone(self):
         return self.row
 
+    def fetchall(self):
+        if self.fetchall_error is not None:
+            raise self.fetchall_error
+        return self.rows
+
     def close(self):
         self.closed = True
 
 
 class FakePostgresConnection:
-    def __init__(self, row):
-        self.cursor_instance = FakeCursor(row)
+    def __init__(self, row=None, rows=None, fetchall_error=None):
+        self.cursor_instance = FakeCursor(row, rows, fetchall_error)
 
     def cursor(self):
         return self.cursor_instance
@@ -109,3 +116,98 @@ def test_invalid_persisted_contract_raises_validation_error_without_fallback():
 
     with pytest.raises(ValidationError):
         CoreRecordReader(connection).get_by_id(row["id"])
+
+
+def test_get_by_time_reconstructs_records_with_parameterized_half_open_query_and_order():
+    first = valid_row()
+    first["id"] = "00000000-0000-0000-0000-000000000002"
+    first["timestamp"] = datetime(2026, 1, 2, 12, 0, tzinfo=timezone.utc)
+    second = valid_row()
+    second["timestamp"] = datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc)
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    end = datetime(2026, 1, 3, tzinfo=timezone.utc)
+    connection = FakePostgresConnection(rows=[first, second])
+
+    records = CoreRecordReader(connection).get_by_time(start, end)
+
+    assert isinstance(records, list)
+    assert [record.id for record in records] == [first["id"], second["id"]]
+    query, params = connection.cursor_instance.execute_calls[0]
+    assert "timestamp >= %s AND timestamp < %s" in query
+    assert "ORDER BY timestamp ASC, id ASC" in query
+    assert params == (start, end)
+    assert "2026-01-01" not in query
+    assert connection.cursor_instance.closed is True
+
+
+def test_get_by_time_empty_result_returns_empty_list_and_closes_cursor():
+    connection = FakePostgresConnection(rows=[])
+
+    assert CoreRecordReader(connection).get_by_time(
+        datetime(2026, 1, 1, tzinfo=timezone.utc),
+        datetime(2026, 1, 2, tzinfo=timezone.utc),
+    ) == []
+    assert connection.cursor_instance.closed is True
+
+
+@pytest.mark.parametrize(
+    "start,end",
+    [
+        (datetime(2026, 1, 1), datetime(2026, 1, 2, tzinfo=timezone.utc)),
+        (datetime(2026, 1, 1, tzinfo=timezone.utc), datetime(2026, 1, 2)),
+        (
+            datetime(2026, 1, 1, tzinfo=timezone.utc),
+            datetime(2026, 1, 1, tzinfo=timezone.utc),
+        ),
+        (
+            datetime(2026, 1, 2, tzinfo=timezone.utc),
+            datetime(2026, 1, 1, tzinfo=timezone.utc),
+        ),
+    ],
+)
+def test_get_by_time_rejects_invalid_bounds(start, end):
+    with pytest.raises((TypeError, ValueError)):
+        CoreRecordReader(FakePostgresConnection(rows=[])).get_by_time(start, end)
+
+
+def test_get_by_time_rejects_invalid_persisted_contract_and_closes_cursor():
+    row = valid_row()
+    row["content"] = {"raw_text": "missing normalized text"}
+    connection = FakePostgresConnection(rows=[row])
+
+    with pytest.raises(ValidationError):
+        CoreRecordReader(connection).get_by_time(
+            datetime(2026, 1, 1, tzinfo=timezone.utc),
+            datetime(2026, 1, 2, tzinfo=timezone.utc),
+        )
+    assert connection.cursor_instance.closed is True
+
+
+def test_get_by_time_closes_cursor_when_query_fails():
+    class QueryFailingCursor(FakeCursor):
+        def execute(self, query, params):
+            super().execute(query, params)
+            raise RuntimeError("synthetic query failure")
+
+    connection = FakePostgresConnection(rows=[])
+    connection.cursor_instance = QueryFailingCursor(rows=[])
+
+    with pytest.raises(RuntimeError, match="synthetic query failure"):
+        CoreRecordReader(connection).get_by_time(
+            datetime(2026, 1, 1, tzinfo=timezone.utc),
+            datetime(2026, 1, 2, tzinfo=timezone.utc),
+        )
+    assert connection.cursor_instance.closed is True
+
+
+def test_get_by_time_closes_cursor_when_fetch_fails():
+    connection = FakePostgresConnection(
+        rows=[], fetchall_error=RuntimeError("synthetic fetch failure")
+    )
+
+    with pytest.raises(RuntimeError, match="synthetic fetch failure"):
+        CoreRecordReader(connection).get_by_time(
+            datetime(2026, 1, 1, tzinfo=timezone.utc),
+            datetime(2026, 1, 2, tzinfo=timezone.utc),
+        )
+    assert connection.cursor_instance.closed is True

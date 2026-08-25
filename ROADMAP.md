@@ -11,7 +11,9 @@
 
 > **Próximo MVP — fatia vertical mínima:** ingestão determinística, persistência no Core, proveniência rastreável, idempotência demonstrada e pelo menos uma consulta auditável reconstruível até sua fonte. Enrichment pode ser demonstrado, mas não é gate obrigatório. Motores de hipóteses e produtos permanecem no objetivo de longo prazo, mas não são gates deste MVP.
 
-> **Atualização de execução: 2026-08-25 — G-MVP-READ:** a primitiva PostgreSQL-only `CoreRecordReader` foi implementada e validada por `id` e `source_id`. G-MVP-READ-01B demonstrou operacionalmente uma consulta factual reconstruível até a fonte Daylio histórica recuperada; portanto, a exigência de pelo menos uma consulta auditável reconstruível até sua fonte foi demonstrada para este MVP. Isso não conclui a Fase 6 nem o Query Engine completo.
+> **Atualização de execução: 2026-08-25 — G-MVP-READ:** a primitiva factual PostgreSQL-only `CoreRecordReader` foi implementada e validada por `id`, `source_id` e intervalo temporal factual. G-MVP-READ-01B demonstrou operacionalmente uma consulta factual reconstruível até a fonte Daylio histórica recuperada; portanto, a exigência de pelo menos uma consulta auditável reconstruível até sua fonte foi demonstrada para este MVP. Isso não conclui a Fase 6 nem o Query Engine completo.
+
+> **Atualização de execução: 2026-08-25 — G-MVP-TIME-01/01B:** `get_by_time(start, end)` foi implementado com intervalo semiaberto `[start,end)`, ordenação determinística por `timestamp, id` e limites de consulta timezone-aware. A validação sintética aprovou 13 testes direcionados e 27 testes no conjunto proporcional. A prova operacional read-only contra PostgreSQL real confirmou concordância entre reader e SQL direto em quantidade e ordem, todos os registros dentro da janela e todos os objetos como `CoreRecord` válidos; os timestamps retornados foram observados como aware, sem mutações e sem exposição de conteúdo pessoal ou segredo. A dívida de timezone histórico permanece aberta.
 
 ## Regra de Ouro
 Antes de qualquer nova etapa, pergunte:
@@ -189,7 +191,7 @@ Os requisitos completos permanecem documentados, mas não são gates automático
 
 ## FASE 6 — Serviços Centrais: Query Engine (orquestrador, não motor)
 
-> **Estado atual:** `src/query/core_record_reader.py` fornece um read path factual PostgreSQL-only por `id` e `source_id`, validado operacionalmente para a consulta auditável mínima do MVP. Não implementa nem substitui o Query Engine desta fase.
+> **Estado atual:** `src/query/core_record_reader.py` fornece um read path factual PostgreSQL-only por `id`, `source_id` e intervalo temporal, validado operacionalmente para a consulta auditável mínima do MVP. Não implementa nem substitui o Query Engine desta fase.
 
 - [ ] Implementar `QueryEngine` em `src/query/` com métodos: `by_entity`, `by_time`, `by_relation`, `semantic_search`
 - [ ] Query Engine nunca inventa dados
