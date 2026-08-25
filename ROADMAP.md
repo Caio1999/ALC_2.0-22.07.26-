@@ -11,6 +11,8 @@
 
 > **Próximo MVP — fatia vertical mínima:** ingestão determinística, persistência no Core, proveniência rastreável, idempotência demonstrada e pelo menos uma consulta auditável reconstruível até sua fonte. Enrichment pode ser demonstrado, mas não é gate obrigatório. Motores de hipóteses e produtos permanecem no objetivo de longo prazo, mas não são gates deste MVP.
 
+> **Atualização de execução: 2026-08-25 — G-MVP-READ:** a primitiva PostgreSQL-only `CoreRecordReader` foi implementada e validada por `id` e `source_id`. G-MVP-READ-01B demonstrou operacionalmente uma consulta factual reconstruível até a fonte Daylio histórica recuperada; portanto, a exigência de pelo menos uma consulta auditável reconstruível até sua fonte foi demonstrada para este MVP. Isso não conclui a Fase 6 nem o Query Engine completo.
+
 ## Regra de Ouro
 Antes de qualquer nova etapa, pergunte:
 1. Isso precisa existir permanentemente?
@@ -62,14 +64,14 @@ Encontrada na auditoria de 2026-07-07. **Fazer antes de qualquer código novo.**
 - [x] Tabela `core_records` criada com triggers append-only (`infra/migrations/V1__initial_core_schema.sql`)
 - [x] **Estrutura `src/core/` já existe** (gap fechado — antes constava como pendência)
 - [x] **Ontologia oficial definida** (`docs/ONTOLOGY.md`)
-- [x] Pastas `src/parser/`, `src/products/`, `src/query/` já escafoldadas (vazias, aguardando Fases 1/6/8)
-- [x] `raw/` já criado com subpastas por fonte; `raw/daylio/` e `raw/openai_exports/` já têm dados reais
+- [x] Pastas `src/parser/`, `src/products/`, `src/query/` já escafoldadas; `src/query/` contém a primitiva factual mínima `CoreRecordReader`, sem concluir a Fase 6
+- [x] `raw/` já criado com subpastas por fonte; o checkpoint histórico Daylio usou `raw/daylio/daylio_export_2026_07_02.csv`, hoje ausente do checkout principal; `raw/openai_exports/` mantém o status histórico registrado
 - [x] **Corrigir divergência de ontologia**: `docs/DATA_DICTIONARY.md` reduzido a índice-ponteiro para `docs/ONTOLOGY.md` — **arquivo corrigido entregue na revisão de 2026-07-08, só copiar por cima do atual**
 - [x] Adicionar contratos `Evidence`, `RivalHypothesis`, `RevisionEntry` e `Hypothesis` a `src/core/schema_models.py` (Blueprint §11.5–11.6) — **entregue em 2026-07-08**, junto com `tests/test_schema.py` cobrindo a regra dura de `rival_hypothesis` obrigatório
 - [x] Mover `scripts/test_schema.py` para `tests/test_schema.py`, reescrito com `assert` reais — **entregue em 2026-07-08**
 - [x] Parser Daylio mínimo em `src/parser/daylio_parser.py`, já implementando a interface `BaseParser` (não criar solto, migrar depois é retrabalho)
 - [ ] Demonstrar atomicidade PostgreSQL↔Neo4j — existem transações e rollback locais, mas não há rollback distribuído comprovado entre os dois bancos
-- [x] Checkpoint: mesmos 5 registros nos dois bancos, a partir de `raw/daylio/daylio_export_2026_07_02.csv` — **Checkpoint cumprido em 16/07/2026: 1806 registros no Postgres, 1808 nós CoreRecord e 6798 nós Entity no Neo4j.**
+- [x] Checkpoint: mesmos 5 registros nos dois bancos, a partir de `raw/daylio/daylio_export_2026_07_02.csv` — **Checkpoint cumprido em 16/07/2026: 1806 registros no Postgres, 1808 nós CoreRecord e 6798 nós Entity no Neo4j.** O locator histórico esperado permanece esse, mas o arquivo está atualmente ausente do checkout principal.
 - [x] Constraint `UNIQUE (source_id)` adicionada à tabela `core_records` (`infra/migrations/V2__add_source_id_unique.sql`) — necessária para que o `ON CONFLICT` de `src/core/db_persister.py` funcione corretamente na deduplicação por `source_id`
 - [x] Atualizar `docs/CORPUS_INGESTION_STATUS.md`: Daylio de `not_started` para `stable` — refletido no arquivo em 2026-07-16
 - [x] Configurar `.continue/config.yaml` e `.continue/rules/01-alc-architecture.md` — **entregues em 2026-07-08** (antes só referenciados, nunca criados de fato)
@@ -187,6 +189,8 @@ Os requisitos completos permanecem documentados, mas não são gates automático
 
 ## FASE 6 — Serviços Centrais: Query Engine (orquestrador, não motor)
 
+> **Estado atual:** `src/query/core_record_reader.py` fornece um read path factual PostgreSQL-only por `id` e `source_id`, validado operacionalmente para a consulta auditável mínima do MVP. Não implementa nem substitui o Query Engine desta fase.
+
 - [ ] Implementar `QueryEngine` em `src/query/` com métodos: `by_entity`, `by_time`, `by_relation`, `semantic_search`
 - [ ] Query Engine nunca inventa dados
 - [ ] Formato de resposta em 3 camadas: Factual / Structural / Derived
@@ -230,7 +234,7 @@ Esta fase e o catálogo de produtos permanecem no horizonte de longo prazo; prod
 
 ## Ingestão contínua de fontes (comportamento permanente, não fase final)
 
-- [ ] Priorizar Daylio e ChatGPT (raw já presente) antes de Keep/WhatsApp/Facebook/Diários OCR (raw ainda vazio nessas pastas)
+- [ ] Priorizar Daylio (ingestão histórica concluída; locator `raw/daylio/daylio_export_2026_07_02.csv` atualmente ausente do checkout principal) e ChatGPT antes de Keep/WhatsApp/Facebook/Diários OCR (raw ainda vazio nessas pastas)
 - [ ] Avaliar cada RIS/Matriz antigo do legado: promover apenas dados estruturados para o Core via parser dedicado
 - [ ] Não importar documentos narrativos do legado como corpus — só como referência metodológica
 - [ ] Registrar decisão de cada fonte em `docs/CORPUS_INGESTION_STATUS.md`: `converges_to_alc20_core` / `bridge_document` / `legacy_or_ephemeral`

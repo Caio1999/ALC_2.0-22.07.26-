@@ -4,13 +4,13 @@
 
 Rastreia o status real de ingestão de cada fonte listada em "Documentação de Fontes do ALC 2.0.md", já que aquele documento descreve o catálogo mas não o progresso. Este arquivo é o único lugar onde o status de ingestão deve ser atualizado — evita que o status fique disperso em conversas ou documentos de arquitetura.
 
-> Atualizado em 2026-07-16 a partir da ingestão real de Daylio e ChatGPT (ver `docs/GOVERNANCE_LOG.md`) e da auditoria original da pasta `raw/` (ver `BLUEPRINT.md` §18).
+> Atualizado em 2026-07-16 a partir da ingestão real de Daylio e ChatGPT (ver `docs/GOVERNANCE_LOG.md`) e da auditoria original da pasta `raw/` (ver `BLUEPRINT.md` §18). A disponibilidade física do raw é registrada conforme o checkout atual.
 
 ## 2. Tabela de Status
 
 | Fonte | Status | Parser Existe? | Raw presente? | Volume Estimado | Prioridade | Observações |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Daylio | `stable` | **Sim** — `src/parser/daylio_parser.py` (implementa `BaseParser`) | **Sim** — `raw/daylio/daylio_export_2026_07_02.csv` | Médio | **Alta** | Primeira fonte com ingestão real concluída (ROADMAP Fase 0 → Fase 1). Formato tabular já aprovado como patrimônio técnico no legado. Ver nota de atualização de 2026-07-16 logo após a tabela. |
+| Daylio | `stable` | **Sim** — `src/parser/daylio_parser.py` (implementa `BaseParser`) | **Não no checkout atual** — locator histórico esperado: `raw/daylio/daylio_export_2026_07_02.csv` | Médio | **Alta** | Primeira fonte com ingestão real concluída (ROADMAP Fase 0 → Fase 1). O histórico foi confirmado em cópia externa por `source_id` e hashes na prova G-MVP-READ-01B, sem restaurar o raw. |
 | ChatGPT (multi-conta) | `stable` | **Sim** — `src/parser/chatgpt_parser.py` (implementa `BaseParser`); corrigido nesta revisão para conversão correta de timestamp e tratamento nativo de ZIPs aninhados (ver `docs/PARSER_SPECIFICATION.md` §20) | **Sim** — `raw/openai_exports/TecnoResgate99-OpenAI-export.zip` | Muito Alto | Alta | Segunda fonte com ingestão real concluída em 2026-07-16 — ver nota abaixo da tabela e `docs/GOVERNANCE_LOG.md`. |
 | WhatsApp (Relacionamento, 2022-atual) | `not_started` | Não | Não — `raw/whatsapp/` vazio | Alto | Alta | Fonte contínua, deve suportar ingestão incremental. Exportar antes de priorizar. |
 | Google Keep | `parser_dev` | **Sim** — `src/parser/google_keep_parser.py`; adaptador `src/ingest_google_keep.py`; testes em `tests/test_google_keep_parser.py` | Não — `raw/google_keep/` vazio | Médio | Alta | O parser retorna `SimpleKeepRecord` e depende do adaptador para construir `CoreRecord`; a aderência contratual ponta a ponta e a persistência com raw real não foram demonstradas. Não promover para `parser_ready` ou `stable` antes de fechar essas lacunas. |
@@ -22,6 +22,8 @@ Rastreia o status real de ingestão de cada fonte listada em "Documentação de 
 | Histórico de Navegadores | `not_started` | Não | Não — `raw/browsers/` vazio | Alto | Baixa | Alto ruído, baixo sinal direto. |
 
 > **Atualização de ingestão em 2026-07-16 (Daylio):** ingestão real do Daylio concluída com sucesso — 1806 registros persistidos no PostgreSQL (2 duplicados corretamente ignorados via `ON CONFLICT` apoiado na constraint `UNIQUE (source_id)` de `infra/init/postgres_init.sql`), e 1808 nós `CoreRecord` + 6798 nós `Entity` criados no Neo4j. Ver `docs/GOVERNANCE_LOG.md` (entradas de 2026-07-16) para o detalhamento técnico completo.
+>
+> **Disponibilidade atual do raw Daylio:** o arquivo histórico acima é preservado como fato de ingestão; o locator esperado `raw/daylio/daylio_export_2026_07_02.csv` não existe no checkout principal atual. A cópia histórica usada na validação G-MVP-READ-01B foi apenas confirmada externamente e não foi restaurada.
 >
 > **Atualização de ingestão em 2026-07-16 (ChatGPT):** ingestão real do ChatGPT concluída com sucesso — 6178 registros persistidos no PostgreSQL, sem nenhum registro rejeitado por duplicidade nesta primeira carga; a idempotência via `ON CONFLICT (source_id)` foi revalidada, agora contra uma segunda fonte estruturalmente diferente do Daylio. No Neo4j, a ingestão gerou 6178 novos nós `CoreRecord`, além de novos nós `Entity` e `Event`. A ingestão só foi possível após a correção de um bug de determinismo de timestamp (`create_time` Unix epoch sendo lido como string ISO e caindo em fallback `datetime.now()`), documentado em `docs/PARSER_SPECIFICATION.md` §20 e `docs/GOVERNANCE_LOG.md`.
 >
@@ -44,7 +46,7 @@ Rastreia o status real de ingestão de cada fonte listada em "Documentação de 
 
 ## 4. Regra de Priorização
 
-Prioridade alta = fontes estruturadas, contínuas, com alta densidade semântica **e com raw já disponível em `raw/`** (Daylio, ChatGPT). Isso reduz retrabalho e valida o pipeline (Parser → Core → Query) antes de enfrentar fontes de alto custo de engenharia (OCR, crypto15.db, Messenger legado) ou que ainda exigem exportação manual (WhatsApp, Keep, Facebook). Com Daylio e ChatGPT agora `stable`, Google Keep permanece `parser_dev` e, assim como WhatsApp Relacionamento, exige exportação manual antes de ingestão real — ver coluna Observações acima.
+Prioridade alta = fontes estruturadas, contínuas, com alta densidade semântica e raw disponível no checkout quando uma nova ingestão for necessária. Daylio permanece `stable` pelo histórico de ingestão e pela prova auditável G-MVP-READ-01B, mas seu locator histórico não está presente no checkout atual; isso não é gate para a consulta factual já demonstrada e passa a ser requisito operacional antes de qualquer nova ingestão Daylio. ChatGPT, Google Keep e as demais fontes seguem a disponibilidade indicada na tabela.
 
 ## 5. Classificação para o legado V8.x (ver `BLUEPRINT.md` §16)
 

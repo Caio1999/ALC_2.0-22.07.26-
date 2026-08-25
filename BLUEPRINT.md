@@ -239,6 +239,8 @@ Especificado em `docs/PRODUCT\\\_LAYER\\\_SPECIFICATION.md` e `docs/PRODUCT\\\_G
 
 ## 10.9 Serviços Centrais — Query Engine (orquestrador, não motor)
 
+Existe uma primitiva factual PostgreSQL-only em `src/query/core_record_reader.py`, validada para recuperar um `CoreRecord` por `id` ou `source_id`; ela satisfaz a consulta auditável mínima demonstrada do MVP, mas não implementa este orquestrador nem seus quatro métodos especificados.
+
 Unifica PostgreSQL + Neo4j + busca semântica (`by\\\_entity`, `by\\\_time`, `by\\\_relation`, `semantic\\\_search`). Responde em 3 camadas: Factual / Structural / Derived. Módulo alvo: `src/query/`. Especificado em `docs/QUERY\\\_ENGINE\\\_SPECIFICATION.md` e `docs/ALC 2.0 BOOTSTRAP PROMPT.md`.
 
 # 11. Contratos (cidadãos de primeira classe da arquitetura)
@@ -329,7 +331,7 @@ Toda nova fonte segue a ingestão pelo Parser até o Core. Consolidação e Enri
 
 - **legacy\_or\_ephemeral**: binários, bibliotecas → descartar.
 
-- **Daylio**: já aprovado tecnicamente no legado, raw já presente em `raw/daylio/daylio\\\_export\\\_2026\\\_07\\\_02.csv` → primeira fonte real a ingerir.
+- **Daylio**: aprovado tecnicamente no legado; a ingestão histórica permanece evidenciada, mas o locator `raw/daylio/daylio_export_2026_07_02.csv` está ausente do checkout principal atual. Uma cópia histórica correspondente foi confirmada externamente para a prova G-MVP-READ-01B.
 
 - **ChatGPT (OpenAI export)**: raw já presente em `raw/openai\\\_exports/TecnoResgate99-OpenAI-export.zip` → alta prioridade conforme `docs/CORPUS\\\_INGESTION\\\_STATUS.md`.
 
@@ -348,7 +350,7 @@ Toda nova fonte segue a ingestão pelo Parser até o Core. Consolidação e Enri
 | Motor de Evidências | `src/core/schema\\\_models.py` (`Evidence`) | Contrato existe; motor ausente |
 | Motor Temporal | `docs/CORE\\\_ENGINE\\\_SPECIFICATION.md` §7 | Especificado |
 | Motor Semântico | Coluna `embedding` em `infra/migrations/V1__initial_core_schema.sql` | Infra pronta; motor não implementado |
-| Query Engine | `docs/QUERY\\\_ENGINE\\\_SPECIFICATION.md` | Especificado; `src/query/` vazio |
+| Query Engine | `docs/QUERY\\\_ENGINE\\\_SPECIFICATION.md` | Primitiva factual PostgreSQL-only em `src/query/core_record_reader.py` validada por `id`/`source_id`; o Query Engine/orquestrador completo permanece não implementado |
 | Motor de Hipóteses | `src/core/schema\\\_models.py` (`Hypothesis`); `docs/HYPOTHESIS\\\_AND\\\_INFERENCE\\\_FRAMEWORK.md` | Contrato existe; motor ausente |
 | Product Engine | `docs/PRODUCT\\\_LAYER\\\_SPECIFICATION.md`, `docs/PRODUCT\\\_GENERATION\\\_ENGINE.md` | Especificado; `src/products/` vazio |
 | Governança | `docs/GOVERNANCE\\\_LOG.md` | Atualizado nesta revisão |
@@ -360,6 +362,8 @@ Toda nova fonte segue a ingestão pelo Parser até o Core. Consolidação e Enri
 # 18. Estrutura Real do Repositório (auditada em 2026-07-07)
 
 > **Nota:** a árvore abaixo é um snapshot manual histórico de 2026-07-07. `project_map.md` é um inventário gerado por `generate_project_map.py` e pode estar defasado; não é fonte normativa nem foi regenerado nesta reconciliação.
+
+> **Delta atual relevante:** a Tabela de Convergência registra o estado posterior: `src/query/` contém `CoreRecordReader`; o locator histórico Daylio `raw/daylio/daylio_export_2026_07_02.csv` está ausente do checkout principal, embora uma cópia histórica correspondente tenha sido confirmada fora dele. A árvore histórica abaixo não foi reescrita.
 
 ```
 ALC 2.0/    
