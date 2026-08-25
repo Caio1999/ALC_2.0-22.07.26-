@@ -239,7 +239,7 @@ Especificado em `docs/PRODUCT\\\_LAYER\\\_SPECIFICATION.md` e `docs/PRODUCT\\\_G
 
 ## 10.9 Serviços Centrais — Query Engine (orquestrador, não motor)
 
-Existe uma primitiva factual PostgreSQL-only em `src/query/core_record_reader.py`, validada para recuperar `CoreRecords` por `id`, `source_id` ou intervalo temporal factual `[start,end)`; ela satisfaz a consulta auditável mínima demonstrada do MVP, mas não implementa este orquestrador nem seus quatro métodos especificados. A primitiva não agrega períodos, não fornece camada Structural/Derived e não resolve política histórica de timezone.
+Existe uma primitiva factual PostgreSQL-only em `src/query/core_record_reader.py`, validada para recuperar `CoreRecords` por `id`, `source_id`, intervalo temporal factual `[start,end)` ou substring textual literal case-insensitive em `content.normalized_text`; ela satisfaz a consulta auditável mínima demonstrada do MVP, mas não implementa este orquestrador nem seus quatro métodos especificados. A primitiva não agrega períodos, não fornece camada Structural/Derived, não implementa Full Text Search e não resolve política histórica de timezone.
 
 Unifica PostgreSQL + Neo4j + busca semântica (`by\\\_entity`, `by\\\_time`, `by\\\_relation`, `semantic\\\_search`). Responde em 3 camadas: Factual / Structural / Derived. Módulo alvo: `src/query/`. Especificado em `docs/QUERY\\\_ENGINE\\\_SPECIFICATION.md` e `docs/ALC 2.0 BOOTSTRAP PROMPT.md`.
 
@@ -350,7 +350,7 @@ Toda nova fonte segue a ingestão pelo Parser até o Core. Consolidação e Enri
 | Motor de Evidências | `src/core/schema\\\_models.py` (`Evidence`) | Contrato existe; motor ausente |
 | Motor Temporal | `docs/CORE\\\_ENGINE\\\_SPECIFICATION.md` §7 | Especificado |
 | Motor Semântico | Coluna `embedding` em `infra/migrations/V1__initial_core_schema.sql` | Infra pronta; motor não implementado |
-| Query Engine | `docs/QUERY\\\_ENGINE\\\_SPECIFICATION.md` | Primitiva factual PostgreSQL-only em `src/query/core_record_reader.py` validada por `id`, `source_id` e intervalo temporal `[start,end)`; não agrega períodos nem fornece camada Structural/Derived; o Query Engine/orquestrador completo permanece não implementado |
+| Query Engine | `docs/QUERY\\\_ENGINE\\\_SPECIFICATION.md` | Primitiva factual PostgreSQL-only em `src/query/core_record_reader.py` validada por `id`, `source_id`, intervalo temporal `[start,end)` e substring textual literal case-insensitive em `content.normalized_text`; não implementa Full Text Search, não agrega períodos nem fornece camada Structural/Derived; o Query Engine/orquestrador completo permanece não implementado |
 | Motor de Hipóteses | `src/core/schema\\\_models.py` (`Hypothesis`); `docs/HYPOTHESIS\\\_AND\\\_INFERENCE\\\_FRAMEWORK.md` | Contrato existe; motor ausente |
 | Product Engine | `docs/PRODUCT\\\_LAYER\\\_SPECIFICATION.md`, `docs/PRODUCT\\\_GENERATION\\\_ENGINE.md` | Especificado; `src/products/` vazio |
 | Governança | `docs/GOVERNANCE\\\_LOG.md` | Atualizado nesta revisão |

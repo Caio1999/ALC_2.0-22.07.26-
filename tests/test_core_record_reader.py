@@ -211,3 +211,103 @@ def test_get_by_time_closes_cursor_when_fetch_fails():
             datetime(2026, 1, 2, tzinfo=timezone.utc),
         )
     assert connection.cursor_instance.closed is True
+
+
+def test_get_by_text_reconstructs_multiple_records_with_parameterized_literal_search():
+    first = valid_row()
+    first["id"] = "00000000-0000-0000-0000-000000000002"
+    first["content"]["normalized_text"] = "alpha first"
+    second = valid_row()
+    second["id"] = "00000000-0000-0000-0000-000000000003"
+    second["content"]["normalized_text"] = "alpha second"
+    connection = FakePostgresConnection(rows=[first, second])
+
+    records = CoreRecordReader(connection).get_by_text("  Alpha  ", limit=2)
+
+    assert isinstance(records, list)
+    assert all(isinstance(record, CoreRecord) for record in records)
+    assert [record.id for record in records] == [first["id"], second["id"]]
+    query, params = connection.cursor_instance.execute_calls[0]
+    assert "content ->> 'normalized_text' ILIKE %s" in query
+    assert "ESCAPE E'\\\\'" in query
+    assert "ORDER BY timestamp ASC, id ASC" in query
+    assert "LIMIT %s" in query
+    assert params == ("%Alpha%", 2)
+    assert "Alpha" not in query
+    assert connection.cursor_instance.closed is True
+
+
+def test_get_by_text_escapes_like_wildcards_and_preserves_semicolon_as_parameter():
+    connection = FakePostgresConnection(rows=[])
+
+    CoreRecordReader(connection).get_by_text(r"  100%_ready;\path  ")
+
+    query, params = connection.cursor_instance.execute_calls[0]
+    assert "100%_ready" not in query
+    assert params == (r"%100\%\_ready;\\path%", 100)
+    assert connection.cursor_instance.closed is True
+
+
+def test_get_by_text_empty_result_returns_empty_list_and_closes_cursor():
+    connection = FakePostgresConnection(rows=[])
+
+    assert CoreRecordReader(connection).get_by_text("missing") == []
+    assert connection.cursor_instance.closed is True
+
+
+@pytest.mark.parametrize("query", [None, 1, [], {}])
+def test_get_by_text_rejects_non_string_query(query):
+    with pytest.raises(TypeError):
+        CoreRecordReader(FakePostgresConnection(rows=[])).get_by_text(query)
+
+
+@pytest.mark.parametrize("query", ["", "   ", "\t\n"])
+def test_get_by_text_rejects_empty_query_after_stripping(query):
+    with pytest.raises(ValueError):
+        CoreRecordReader(FakePostgresConnection(rows=[])).get_by_text(query)
+
+
+@pytest.mark.parametrize("limit", [True, False, 1.0, "1", None])
+def test_get_by_text_rejects_non_integer_or_boolean_limit(limit):
+    with pytest.raises(TypeError):
+        CoreRecordReader(FakePostgresConnection(rows=[])).get_by_text("term", limit)
+
+
+@pytest.mark.parametrize("limit", [0, -1, 101])
+def test_get_by_text_rejects_limit_outside_allowed_range(limit):
+    with pytest.raises(ValueError):
+        CoreRecordReader(FakePostgresConnection(rows=[])).get_by_text("term", limit)
+
+
+def test_get_by_text_rejects_invalid_persisted_contract_and_closes_cursor():
+    row = valid_row()
+    row["content"] = {"raw_text": "missing normalized text"}
+    connection = FakePostgresConnection(rows=[row])
+
+    with pytest.raises(ValidationError):
+        CoreRecordReader(connection).get_by_text("term")
+    assert connection.cursor_instance.closed is True
+
+
+def test_get_by_text_closes_cursor_when_query_fails():
+    class QueryFailingCursor(FakeCursor):
+        def execute(self, query, params):
+            super().execute(query, params)
+            raise RuntimeError("synthetic query failure")
+
+    connection = FakePostgresConnection(rows=[])
+    connection.cursor_instance = QueryFailingCursor(rows=[])
+
+    with pytest.raises(RuntimeError, match="synthetic query failure"):
+        CoreRecordReader(connection).get_by_text("term")
+    assert connection.cursor_instance.closed is True
+
+
+def test_get_by_text_closes_cursor_when_fetch_fails():
+    connection = FakePostgresConnection(
+        rows=[], fetchall_error=RuntimeError("synthetic fetch failure")
+    )
+
+    with pytest.raises(RuntimeError, match="synthetic fetch failure"):
+        CoreRecordReader(connection).get_by_text("term")
+    assert connection.cursor_instance.closed is True

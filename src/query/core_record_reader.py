@@ -40,6 +40,12 @@ class CoreRecordReader:
         + " WHERE timestamp >= %s AND timestamp < %s"
         + " ORDER BY timestamp ASC, id ASC"
     )
+    _SELECT_BY_TEXT = (
+        _SELECT
+        + " WHERE content ->> 'normalized_text' ILIKE %s ESCAPE E'\\\\'"
+        + " ORDER BY timestamp ASC, id ASC LIMIT %s"
+    )
+    _MAX_TEXT_LIMIT = 100
 
     def __init__(self, postgres_connection: Any):
         self.postgres_connection = postgres_connection
@@ -62,6 +68,33 @@ class CoreRecordReader:
             cursor.close()
 
         return [CoreRecord.model_validate(self._row_to_data(row)) for row in rows]
+
+    def get_by_text(self, query: str, limit: int = 100) -> list[CoreRecord]:
+        """Busca literalmente em normalized_text, sem alterar o Core."""
+        if not isinstance(query, str):
+            raise TypeError("query must be a string")
+        query = query.strip()
+        if not query:
+            raise ValueError("query must not be empty")
+        self._validate_text_limit(limit)
+
+        escaped_query = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        pattern = f"%{escaped_query}%"
+
+        cursor = self.postgres_connection.cursor()
+        try:
+            cursor.execute(self._SELECT_BY_TEXT, (pattern, limit))
+            rows = cursor.fetchall()
+            return [CoreRecord.model_validate(self._row_to_data(row)) for row in rows]
+        finally:
+            cursor.close()
+
+    @classmethod
+    def _validate_text_limit(cls, limit: int) -> None:
+        if isinstance(limit, bool) or not isinstance(limit, int):
+            raise TypeError("limit must be an integer")
+        if not 1 <= limit <= cls._MAX_TEXT_LIMIT:
+            raise ValueError(f"limit must be between 1 and {cls._MAX_TEXT_LIMIT}")
 
     @staticmethod
     def _validate_time_bounds(start: datetime, end: datetime) -> None:
