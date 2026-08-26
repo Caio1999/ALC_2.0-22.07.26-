@@ -17,6 +17,8 @@
 
 > **Atualização de execução: 2026-08-25 — G-MVP-QUERY-TEXT-01/01B:** `get_by_text(query, limit)` foi implementado como busca PostgreSQL-only, literal, case-insensitive e por substring em `content.normalized_text`, com escape de barra invertida, percentual e sublinhado, SQL/LIMIT parametrizados e ordenação determinística por `timestamp, id`. A validação sintética aprovou 34 testes direcionados e 48 testes no conjunto proporcional. A prova operacional read-only confirmou concordância entre reader e SQL direto em quantidade e ordem, respeito ao limite, validade dos `CoreRecords`, correspondência literal e ordenação, sem mutações ou exposição de conteúdo pessoal/segredos. Esta capacidade não é Full Text Search, `semantic_search` nem Query Engine completo.
 
+> **Atualização de execução: 2026-08-25 — G-MVP-SEMANTIC-01A:** a migration Flyway V3 criou somente infraestrutura derivada PostgreSQL para `embedding_specs` imutáveis e `core_record_embeddings` versionados por spec/chunk, sem alterar `core_records.embedding VECTOR(1536)` histórico de V1. Não há embedding real, `embedding_spec` cadastrada, modelo adquirido, ingestão, backfill, reader semântico, `semantic_search`, HNSW ou IVFFlat por causa deste gate. A prova descartável confirmou fresh/adoption, `pgcrypto` e invariantes de hash, dimensão, offsets, texto vazio e imutabilidade. G-MVP-INGEST-REPEAT-01 confirmou reingestão idêntica/cumulativa, mas mantém abertas edição de item existente e linhagem append-only; essa dívida não altera V3 e será tratada antes de geração semântica/backfill.
+
 ## Regra de Ouro
 Antes de qualquer nova etapa, pergunte:
 1. Isso precisa existir permanentemente?
@@ -181,9 +183,9 @@ Os requisitos completos permanecem documentados, mas não são gates automático
 > Nota (2026-07-16): o primeiro item acima já está **parcialmente antecipado** pela correção do bug de timestamp no `chatgpt_parser.py` (Fase 1) — os timestamps das duas fontes já ingeridas estão corretamente normalizados em UTC. O Motor Temporal como módulo formal (reconstrução de período por densidade, confirmação de plano de consulta do índice) continua não implementado.
 
 **Semântico:**
-- [ ] Escolher modelo de embedding leve, compatível com Ryzen 5 5600G / 16GB RAM sem GPU dedicada (priorizar família MiniLM/BGE-small rodando via `sentence-transformers` em CPU, ou via Ollama se preferir um único runtime local)
+- [x] Criar infraestrutura derivada versionada de embeddings em PostgreSQL (`embedding_specs` e `core_record_embeddings`, Flyway V3), regenerável e separada do Core canônico; nenhuma spec ou vetor real foi inserido
+- [ ] Registrar a primeira `embedding_spec` local reprodutível e adquirir seus artefatos sob gate próprio
 - [ ] Gerar embeddings para `content.normalized_text` de cada `CoreRecord`
-- [ ] Armazenar vetores na coluna `embedding` (pgvector, já prevista)
 - [ ] Criar índice vetorial (`ivfflat` ou `hnsw`)
 - [ ] Implementar busca híbrida (full-text + vetorial)
 

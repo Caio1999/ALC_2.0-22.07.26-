@@ -27,6 +27,19 @@ function Assert-Equal {
     if ($Actual -ne $Expected) { throw "$Message. Esperado: $Expected. Obtido: $Actual" }
 }
 
+function Assert-PsqlRejected {
+    param([string]$Project, [string]$Sql, [string]$Message)
+
+    try {
+        Invoke-Psql -Project $Project -Sql $Sql | Out-Null
+    }
+    catch {
+        return
+    }
+
+    throw "${Message}: comando foi aceito"
+}
+
 function Initialize-LegacyV1 {
     param([string]$Project)
     Invoke-Psql -Project $Project -Sql '\i /migrations/V1__initial_core_schema.sql' | Out-Null
@@ -89,12 +102,247 @@ WHERE tgrelid = 'public.core_records'::regclass
   AND tgname IN ('trg_block_update', 'trg_block_delete')
   AND NOT tgisinternal;
 SELECT COUNT(*) FROM public.flyway_schema_history
-WHERE success AND version IN ('1', '2');
+WHERE success AND version IN ('1', '2', '3');
+SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pgcrypto');
+SELECT to_regclass('public.embedding_specs') IS NOT NULL;
+SELECT to_regclass('public.core_record_embeddings') IS NOT NULL;
+SELECT pg_catalog.format_type(attribute.atttypid, attribute.atttypmod) = 'vector(1536)'
+FROM pg_attribute attribute
+WHERE attribute.attrelid = 'public.core_records'::regclass
+  AND attribute.attname = 'embedding'
+  AND NOT attribute.attisdropped;
 '@
     Assert-Equal -Actual $actual[0] -Expected 't' -Message 'Fresh DB nao criou core_records'
     Assert-Equal -Actual $actual[1] -Expected 't' -Message 'Fresh DB nao criou UNIQUE(source_id)'
     Assert-Equal -Actual $actual[2] -Expected 't' -Message 'Fresh DB nao preservou triggers append-only'
-    Assert-Equal -Actual $actual[3] -Expected '2' -Message 'Fresh DB nao registrou V1 e V2 no Flyway history'
+    Assert-Equal -Actual $actual[3] -Expected '3' -Message 'Fresh DB nao registrou V1, V2 e V3 no Flyway history'
+    Assert-Equal -Actual $actual[4] -Expected 't' -Message 'Fresh DB nao instalou pgcrypto'
+    Assert-Equal -Actual $actual[5] -Expected 't' -Message 'Fresh DB nao criou embedding_specs'
+    Assert-Equal -Actual $actual[6] -Expected 't' -Message 'Fresh DB nao criou core_record_embeddings'
+    Assert-Equal -Actual $actual[7] -Expected 't' -Message 'V3 alterou core_records.embedding historico'
+
+    Invoke-Psql -Project $project -Sql @'
+INSERT INTO public.core_records (
+    id, schema_version, type, source, source_id, timestamp, content, provenance
+)
+VALUES (
+    '00000000-0000-0000-0000-000000000101',
+    '1.1.0',
+    'observation',
+    'synthetic',
+    'semantic-v3-core',
+    now(),
+    '{"raw_text":"synthetic","normalized_text":"synthetic"}'::jsonb,
+    '{"origin_system":"synthetic"}'::jsonb
+);
+
+WITH spec_input AS (
+    SELECT
+        1::smallint AS spec_format_version,
+        'synthetic/model'::text AS model_id,
+        'synthetic-revision'::text AS model_revision,
+        repeat('a', 64)::text AS model_artifact_manifest_sha256,
+        'synthetic/tokenizer'::text AS tokenizer_id,
+        'synthetic-tokenizer-revision'::text AS tokenizer_revision,
+        3::integer AS dimension,
+        4::integer AS chunk_size_tokens,
+        1::integer AS overlap_tokens,
+        'query: '::text AS query_prefix,
+        'passage: '::text AS passage_prefix,
+        true AS normalize_embeddings,
+        8::integer AS max_sequence_length,
+        'mean'::text AS pooling_method,
+        'sentence-transformers'::text AS encoder_implementation,
+        'synthetic-version'::text AS encoder_implementation_version,
+        '3.12.10'::text AS python_version,
+        '5.6.0'::text AS sentence_transformers_version,
+        '4.52.3'::text AS transformers_version,
+        '2.7.0+cpu'::text AS torch_version,
+        'cpu'::text AS inference_device,
+        'float32'::text AS inference_dtype,
+        true AS deterministic_algorithms,
+        'torch.use_deterministic_algorithms=true;warn_only=false'::text AS determinism_config,
+        'encode-v1'::text AS embedding_algorithm_version,
+        'window-v1'::text AS chunking_algorithm_version
+)
+INSERT INTO public.embedding_specs (
+    embedding_spec_id, spec_format_version, model_id, model_revision,
+    model_artifact_manifest_sha256, tokenizer_id, tokenizer_revision,
+    dimension, chunk_size_tokens, overlap_tokens, query_prefix, passage_prefix,
+    normalize_embeddings, max_sequence_length, pooling_method,
+    encoder_implementation, encoder_implementation_version, python_version,
+    sentence_transformers_version, transformers_version, torch_version,
+    inference_device, inference_dtype, deterministic_algorithms,
+    determinism_config, embedding_algorithm_version, chunking_algorithm_version
+)
+SELECT
+    encode(digest(convert_to(public.embedding_spec_canonical_payload_v1(
+        spec_format_version, model_id, model_revision, model_artifact_manifest_sha256,
+        tokenizer_id, tokenizer_revision, dimension, chunk_size_tokens,
+        overlap_tokens, query_prefix, passage_prefix, normalize_embeddings,
+        max_sequence_length, pooling_method, encoder_implementation,
+        encoder_implementation_version, python_version,
+        sentence_transformers_version, transformers_version, torch_version,
+        inference_device, inference_dtype, deterministic_algorithms,
+        determinism_config, embedding_algorithm_version, chunking_algorithm_version
+    ), 'UTF8'), 'sha256'), 'hex'),
+    spec_format_version, model_id, model_revision, model_artifact_manifest_sha256,
+    tokenizer_id, tokenizer_revision, dimension, chunk_size_tokens,
+    overlap_tokens, query_prefix, passage_prefix, normalize_embeddings,
+    max_sequence_length, pooling_method, encoder_implementation,
+    encoder_implementation_version, python_version,
+    sentence_transformers_version, transformers_version, torch_version,
+    inference_device, inference_dtype, deterministic_algorithms,
+    determinism_config, embedding_algorithm_version, chunking_algorithm_version
+FROM spec_input;
+
+INSERT INTO public.core_record_embeddings (
+    core_record_id, embedding_spec_id, chunk_index, token_start, token_end,
+    normalized_text_sha256, embedding
+)
+SELECT
+    '00000000-0000-0000-0000-000000000101',
+    embedding_spec_id,
+    0,
+    0,
+    4,
+    encode(digest(convert_to('synthetic', 'UTF8'), 'sha256'), 'hex'),
+    '[0.1,0.2,0.3]'::vector
+FROM public.embedding_specs;
+
+INSERT INTO public.core_record_embeddings (
+    core_record_id, embedding_spec_id, chunk_index, token_start, token_end,
+    normalized_text_sha256, embedding
+)
+SELECT
+    '00000000-0000-0000-0000-000000000101',
+    embedding_spec_id,
+    0,
+    0,
+    4,
+    encode(digest(convert_to('synthetic', 'UTF8'), 'sha256'), 'hex'),
+    '[0.3,0.2,0.1]'::vector
+FROM public.embedding_specs
+ON CONFLICT (core_record_id, embedding_spec_id, chunk_index) DO NOTHING;
+'@ | Out-Null
+
+    $invariants = Invoke-Psql -Project $project -Sql @'
+SELECT COUNT(*) = 1 FROM public.core_record_embeddings;
+SELECT embedding = '[0.1,0.2,0.3]'::vector FROM public.core_record_embeddings;
+'@
+    Assert-Equal -Actual $invariants[0] -Expected 't' -Message 'Reexecucao idempotente inseriu segundo chunk'
+    Assert-Equal -Actual $invariants[1] -Expected 't' -Message 'Reexecucao idempotente substituiu vetor persistido'
+
+    $specMutationGuard = Invoke-Psql -Project $project -Sql @'
+SELECT EXISTS (
+    SELECT 1
+    FROM pg_trigger
+    WHERE tgrelid = 'public.embedding_specs'::regclass
+      AND tgname = 'trg_block_embedding_specs_mutation'
+      AND NOT tgisinternal
+      AND tgenabled = 'O'
+);
+'@
+    Assert-Equal -Actual $specMutationGuard[0] -Expected 't' -Message 'V3 nao criou trigger de imutabilidade de spec'
+    Assert-PsqlRejected -Project $project -Message 'V3 aceitou hash divergente' -Sql @'
+INSERT INTO public.core_record_embeddings (core_record_id, embedding_spec_id, chunk_index, token_start, token_end, normalized_text_sha256, embedding)
+VALUES ('00000000-0000-0000-0000-000000000101', (SELECT embedding_spec_id FROM public.embedding_specs), 1, 3, 4, repeat('b', 64), '[0.1,0.2,0.3]'::vector);
+'@
+    Assert-PsqlRejected -Project $project -Message 'V3 aceitou dimensao divergente' -Sql @'
+INSERT INTO public.core_record_embeddings (core_record_id, embedding_spec_id, chunk_index, token_start, token_end, normalized_text_sha256, embedding)
+VALUES ('00000000-0000-0000-0000-000000000101', (SELECT embedding_spec_id FROM public.embedding_specs), 1, 3, 4, encode(digest(convert_to('synthetic', 'UTF8'), 'sha256'), 'hex'), '[0.1,0.2]'::vector);
+'@
+    Assert-PsqlRejected -Project $project -Message 'V3 aceitou offsets divergentes' -Sql @'
+INSERT INTO public.core_record_embeddings (core_record_id, embedding_spec_id, chunk_index, token_start, token_end, normalized_text_sha256, embedding)
+VALUES ('00000000-0000-0000-0000-000000000101', (SELECT embedding_spec_id FROM public.embedding_specs), 1, 1, 4, encode(digest(convert_to('synthetic', 'UTF8'), 'sha256'), 'hex'), '[0.1,0.2,0.3]'::vector);
+'@
+    Assert-PsqlRejected -Project $project -Message 'V3 aceitou metadados divergentes na mesma PK' -Sql @'
+INSERT INTO public.core_record_embeddings (core_record_id, embedding_spec_id, chunk_index, token_start, token_end, normalized_text_sha256, embedding)
+VALUES ('00000000-0000-0000-0000-000000000101', (SELECT embedding_spec_id FROM public.embedding_specs), 0, 0, 3, encode(digest(convert_to('synthetic', 'UTF8'), 'sha256'), 'hex'), '[0.3,0.2,0.1]'::vector)
+ON CONFLICT (core_record_id, embedding_spec_id, chunk_index) DO NOTHING;
+'@
+    Invoke-Psql -Project $project -Sql @'
+INSERT INTO public.core_records (
+    id, schema_version, type, source, source_id, timestamp, content, provenance
+)
+VALUES (
+    '00000000-0000-0000-0000-000000000102',
+    '1.1.0',
+    'observation',
+    'synthetic',
+    'semantic-v3-empty',
+    now(),
+    '{"raw_text":"","normalized_text":""}'::jsonb,
+    '{"origin_system":"synthetic"}'::jsonb
+);
+'@ | Out-Null
+    Invoke-Psql -Project $project -Sql @'
+INSERT INTO public.core_records (
+    id, schema_version, type, source, source_id, timestamp, content, provenance
+)
+VALUES (
+    '00000000-0000-0000-0000-000000000103',
+    '1.1.0',
+    'observation',
+    'synthetic',
+    'semantic-v3-missing-normalized-text',
+    now(),
+    '{"raw_text":"synthetic"}'::jsonb,
+    '{"origin_system":"synthetic"}'::jsonb
+);
+'@ | Out-Null
+    Assert-PsqlRejected -Project $project -Message 'V3 aceitou embedding sem normalized_text' -Sql @'
+INSERT INTO public.core_record_embeddings (core_record_id, embedding_spec_id, chunk_index, token_start, token_end, normalized_text_sha256, embedding)
+VALUES ('00000000-0000-0000-0000-000000000103', (SELECT embedding_spec_id FROM public.embedding_specs), 0, 0, 1, repeat('a', 64), '[0.1,0.2,0.3]'::vector);
+'@
+    Invoke-Psql -Project $project -Sql @'
+INSERT INTO public.core_records (
+    id, schema_version, type, source, source_id, timestamp, content, provenance
+)
+VALUES (
+    '00000000-0000-0000-0000-000000000104',
+    '1.1.0',
+    'observation',
+    'synthetic',
+    'semantic-v3-nonstring-normalized-text',
+    now(),
+    '{"raw_text":"synthetic","normalized_text":123}'::jsonb,
+    '{"origin_system":"synthetic"}'::jsonb
+);
+'@ | Out-Null
+    Assert-PsqlRejected -Project $project -Message 'V3 aceitou normalized_text nao-string' -Sql @'
+INSERT INTO public.core_record_embeddings (core_record_id, embedding_spec_id, chunk_index, token_start, token_end, normalized_text_sha256, embedding)
+VALUES ('00000000-0000-0000-0000-000000000104', (SELECT embedding_spec_id FROM public.embedding_specs), 0, 0, 1, repeat('a', 64), '[0.1,0.2,0.3]'::vector);
+'@
+    Assert-PsqlRejected -Project $project -Message 'V3 aceitou embedding para normalized_text vazio' -Sql @'
+INSERT INTO public.core_record_embeddings (core_record_id, embedding_spec_id, chunk_index, token_start, token_end, normalized_text_sha256, embedding)
+VALUES ('00000000-0000-0000-0000-000000000102', (SELECT embedding_spec_id FROM public.embedding_specs), 0, 0, 1, encode(digest(convert_to('', 'UTF8'), 'sha256'), 'hex'), '[0.1,0.2,0.3]'::vector);
+'@
+    Assert-PsqlRejected -Project $project -Message 'V3 aceitou core_record_id inexistente' -Sql @'
+INSERT INTO public.core_record_embeddings (core_record_id, embedding_spec_id, chunk_index, token_start, token_end, normalized_text_sha256, embedding)
+VALUES ('00000000-0000-0000-0000-000000000199', (SELECT embedding_spec_id FROM public.embedding_specs), 0, 0, 1, repeat('a', 64), '[0.1,0.2,0.3]'::vector);
+'@
+    Assert-PsqlRejected -Project $project -Message 'V3 aceitou embedding_spec_id inexistente' -Sql @'
+INSERT INTO public.core_record_embeddings (core_record_id, embedding_spec_id, chunk_index, token_start, token_end, normalized_text_sha256, embedding)
+VALUES ('00000000-0000-0000-0000-000000000101', 'missing-embedding-spec', 0, 0, 1, encode(digest(convert_to('synthetic', 'UTF8'), 'sha256'), 'hex'), '[0.1,0.2,0.3]'::vector);
+'@
+    Assert-PsqlRejected -Project $project -Message 'V3 aceitou UPDATE de spec' -Sql @'
+UPDATE public.embedding_specs SET model_id = 'changed';
+'@
+    Assert-PsqlRejected -Project $project -Message 'V3 aceitou DELETE de spec' -Sql @'
+DELETE FROM public.embedding_specs;
+'@
+    Assert-PsqlRejected -Project $project -Message 'V3 aceitou UPDATE de embedding' -Sql @"
+UPDATE public.core_record_embeddings SET embedding = '[0.3,0.2,0.1]'::vector WHERE core_record_id = '00000000-0000-0000-0000-000000000101';
+"@
+
+    Invoke-Psql -Project $project -Sql @'
+DELETE FROM public.core_record_embeddings
+WHERE core_record_id = '00000000-0000-0000-0000-000000000101'
+  AND embedding_spec_id = (SELECT embedding_spec_id FROM public.embedding_specs);
+'@ | Out-Null
+    $deleteAllowed = Invoke-Psql -Project $project -Sql 'SELECT COUNT(*) = 0 FROM public.core_record_embeddings;'
+    Assert-Equal -Actual $deleteAllowed[0] -Expected 't' -Message 'V3 bloqueou DELETE deliberado de infraestrutura derivada'
 }
 
 Invoke-Case -Name 'idempotency' -Body {
@@ -102,8 +350,8 @@ Invoke-Case -Name 'idempotency' -Body {
     Invoke-Compose -Project $project -CommandArguments @('run', '--rm', 'flyway', 'migrate')
     Invoke-Compose -Project $project -CommandArguments @('run', '--rm', 'flyway', 'migrate')
     Invoke-Compose -Project $project -CommandArguments @('run', '--rm', 'flyway', 'validate')
-    $actual = Invoke-Psql -Project $project -Sql "SELECT COUNT(*) FROM public.flyway_schema_history WHERE success AND version IN ('1', '2');"
-    Assert-Equal -Actual $actual[0] -Expected '2' -Message 'Segundo migrate registrou nova migration'
+    $actual = Invoke-Psql -Project $project -Sql "SELECT COUNT(*) FROM public.flyway_schema_history WHERE success AND version IN ('1', '2', '3');"
+    Assert-Equal -Actual $actual[0] -Expected '3' -Message 'Segundo migrate registrou nova migration'
 }
 
 Invoke-Case -Name 'adoption_without_unique' -Body {
@@ -128,9 +376,16 @@ SELECT EXISTS (
       AND attribute.attname = 'source_id'
 );
 SELECT COUNT(*) FROM public.flyway_schema_history WHERE success AND version = '2';
+SELECT COUNT(*) FROM public.flyway_schema_history WHERE success AND version = '3';
+SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pgcrypto');
+SELECT to_regclass('public.embedding_specs') IS NOT NULL
+   AND to_regclass('public.core_record_embeddings') IS NOT NULL;
 '@
     Assert-Equal -Actual $actual[0] -Expected 't' -Message 'Adoção nao criou UNIQUE(source_id)'
     Assert-Equal -Actual $actual[1] -Expected '1' -Message 'Adoção nao aplicou V2'
+    Assert-Equal -Actual $actual[2] -Expected '1' -Message 'Adoção nao aplicou V3'
+    Assert-Equal -Actual $actual[3] -Expected 't' -Message 'Adoção nao instalou pgcrypto'
+    Assert-Equal -Actual $actual[4] -Expected 't' -Message 'Adoção nao criou infraestrutura derivada V3'
 }
 
 Invoke-Case -Name 'adoption_existing_unique' -Body {

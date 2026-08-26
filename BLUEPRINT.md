@@ -155,7 +155,7 @@ Toda informação armazenada deve indicar: origem, momento, transformação, ver
         Vault Obsidian (visualização local, não-canônica)
 ```
 
-Cada camada conhece apenas a camada imediatamente inferior. Core e Infraestrutura são camadas logicamente distintas, mesmo que fisicamente coexistam na mesma instância PostgreSQL (a coluna `embedding` vive na mesma tabela `core\\\_records` por eficiência — ver `infra/migrations/V1__initial_core_schema.sql`).
+Cada camada conhece apenas a camada imediatamente inferior. Core e Infraestrutura são camadas logicamente distintas, mesmo que fisicamente coexistam na mesma instância PostgreSQL. A coluna histórica `core_records.embedding VECTOR(1536)` de V1 permanece intocada; a infraestrutura operacional de embeddings derivadas passa a usar as tabelas separadas `embedding_specs` e `core_record_embeddings` da V3.
 
 # 7. Estado Canônico (Core)
 
@@ -177,7 +177,7 @@ Cada camada conhece apenas a camada imediatamente inferior. Core e Infraestrutur
 
 # 8. Infraestrutura (camada separada do Core)
 
-- **Embeddings** — `pgvector`, coluna `embedding VECTOR(1536)` (definida em `infra/migrations/V1__initial_core_schema.sql`).
+- **Embeddings** — infraestrutura derivada em `embedding_specs` (configuração/modelo/runtime imutáveis e identificados) e `core_record_embeddings` (vetores `VECTOR` sem dimensão fixa por CoreRecord/spec/chunk), criada em `infra/migrations/V3__add_derived_embedding_infrastructure.sql`. A coluna histórica `core_records.embedding VECTOR(1536)` permanece sem uso operacional e sem alteração. V3 não cadastra spec nem vetor real.
 
 - **Índices** — `idx\\\_core\\\_records\\\_timestamp`, `idx\\\_core\\\_records\\\_source`, `idx\\\_core\\\_records\\\_type` (já criados) + futuro índice vetorial (`ivfflat`/`hnsw`) e full-text (`tsvector`).
 
@@ -316,7 +316,7 @@ Toda nova fonte segue a ingestão pelo Parser até o Core. Consolidação e Enri
 | Contrato de dados | Pydantic v2 | `CoreRecord`/`Entity`/`Event`/`Relation`/`Evidence`/`Hypothesis` existem; tipos ontológicos e ranges ainda não têm enforcement completo |
 | Ontologia | Documento formal | `docs/ONTOLOGY.md` — única fonte após correção da Seção 12 |
 | Parser | Python + Pydantic | `BaseParser` e parsers de Daylio, ChatGPT e Google Keep existem; o adaptador do Keep ainda evidencia lacunas contratuais antes de promoção de status |
-| Embeddings/busca híbrida | pgvector + índice futuro | Não iniciado |
+| Embeddings/busca híbrida | pgvector; `embedding_specs` + `core_record_embeddings` | Infraestrutura derivada V3 validada em banco descartável; nenhuma spec, embedding real, reader semântico, busca híbrida ou índice vetorial existe |
 | Agentes/IA (dev) | Continue (VS Code) | Instalado — nota: projeto adquirido pela Cursor em jun/2026, v2.0.0 é release final, mas 100% funcional e local-first |
 | Agentes/IA (runtime) | `src/core/model\_provider.py`; `src/core/enrichment.py`; `scripts/run\_phase3\_enrichment.py` | Chamada HTTP, Enrichment e testes parciais existem; prompt alinhado à Ontologia, enforcement pós-resposta e confirmação de execução em massa pendentes. Sem protocolo específico, processamento cloud em massa de dados pessoais reais permanece bloqueado |
 | Vault de visualização | Obsidian | Instalado — vault duplicado encontrado, ver Seção 20.1 |
@@ -349,7 +349,7 @@ Toda nova fonte segue a ingestão pelo Parser até o Core. Consolidação e Enri
 | Motor de Enriquecimento | `src/core/model\\\_provider.py`, `src/core/enrichment.py`; `scripts/run\\\_phase3\\\_enrichment.py`; `docs/ONTOLOGY.md` §2/§4 | Prompt alinhado à Ontologia; implementação e testes parciais existem, mas falta enforcement pós-resposta dos tipos ontológicos e não há confirmação de execução completa contra o corpus real |
 | Motor de Evidências | `src/core/schema\\\_models.py` (`Evidence`) | Contrato existe; motor ausente |
 | Motor Temporal | `docs/CORE\\\_ENGINE\\\_SPECIFICATION.md` §7 | Especificado |
-| Motor Semântico | Coluna `embedding` em `infra/migrations/V1__initial_core_schema.sql` | Infra pronta; motor não implementado |
+| Motor Semântico | `infra/migrations/V3__add_derived_embedding_infrastructure.sql` | Infraestrutura derivada versionada existe, sem spec/vetor real; geração, reader semântico, `semantic_search`, HNSW/IVFFlat e Motor Semântico permanecem não implementados. A dívida de versionamento/reingestão permanece aberta antes de backfill semântico |
 | Query Engine | `docs/QUERY\\\_ENGINE\\\_SPECIFICATION.md` | Primitiva factual PostgreSQL-only em `src/query/core_record_reader.py` validada por `id`, `source_id`, intervalo temporal `[start,end)` e substring textual literal case-insensitive em `content.normalized_text`; não implementa Full Text Search, não agrega períodos nem fornece camada Structural/Derived; o Query Engine/orquestrador completo permanece não implementado |
 | Motor de Hipóteses | `src/core/schema\\\_models.py` (`Hypothesis`); `docs/HYPOTHESIS\\\_AND\\\_INFERENCE\\\_FRAMEWORK.md` | Contrato existe; motor ausente |
 | Product Engine | `docs/PRODUCT\\\_LAYER\\\_SPECIFICATION.md`, `docs/PRODUCT\\\_GENERATION\\\_ENGINE.md` | Especificado; `src/products/` vazio |
