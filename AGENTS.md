@@ -69,6 +69,44 @@ Documentos de status, checkpoints e relatos históricos não são prova
 suficiente do estado atual. Confrontar alegações com o repositório e, quando
 aplicável, com testes ou evidência operacional.
 
+## Decisões, rationale e continuidade
+
+Mudança de chat, agente ou executor não reinicia a linha decisória do ALC.
+Antes de recomendar reversão, substituição ou reinterpretação de uma decisão
+arquitetural, contratual, operacional, de segurança, identidade, persistência ou
+escopo já registrada, consultar `docs/GOVERNANCE_LOG.md` e recuperar a rationale
+pertinente.
+
+Para decisões materiais, preservar quando aplicável:
+
+* decisão e status;
+* problema que a motivou;
+* evidências usadas;
+* rationale da escolha;
+* alternativas relevantes rejeitadas e por quê;
+* invariantes/propriedades preservados;
+* trade-offs aceitos;
+* condição objetiva para reabertura;
+* commit/checkpoint ou fonte que ancora a decisão.
+
+Ausência de rationale em um handoff não prova que ela nunca existiu. Se uma
+decisão anterior parecer estranha ou subótima e sua reversão puder afetar o Core,
+contratos, arquitetura ou compatibilidade histórica, fazer investigação read-only
+dirigida da governança e do histórico pertinente antes de alterá-la.
+
+Uma decisão encerrada só deve ser reaberta por nova evidência material, mudança
+de objetivo/MVP ou contradição canônica demonstrada. Ao reabrir, comparar
+explicitamente **rationale anterior × evidência nova**.
+
+`docs/GOVERNANCE_LOG.md` é a fonte permanente preferencial para a rationale de
+decisões materiais. README/BLUEPRINT/ROADMAP devem registrar propósito,
+arquitetura vigente e planejamento sem virar cópia completa da história
+argumentativa.
+
+Se uma rationale material existir apenas em conversa, ela deve ser promovida à
+governança no próximo checkpoint documental aprovado ou marcada explicitamente
+como `RATIONALE SYNC PENDING` no handoff.
+
 ## Requisitos antigos e MVP
 
 Um requisito antigo não se torna bloqueador permanente apenas por existir.
@@ -145,6 +183,10 @@ de corpus pessoal real.
 * Não transformar inventários gerados em fonte normativa.
 * Preservar entradas históricas do Governance Log; correções posteriores
   devem ser novas entradas.
+* Não reverter decisão material registrada sem confrontar a rationale anterior
+  com a nova evidência que justificaria a reversão.
+* Toda nova decisão material deve registrar rationale suficiente para que outro
+  chat/agente consiga entender por que ela foi tomada sem reconstruir a conversa.
 * Não marcar conclusão sem evidência correspondente.
 * Não transformar implementação simplificada em novo requisito arquitetural.
 * Não transformar dívida técnica em gate do MVP sem avaliação explícita.
@@ -152,6 +194,31 @@ de corpus pessoal real.
   arquiteturais, contratuais ou de escopo.
 * Preservar alterações preexistentes do proprietário que estejam fora do
   escopo autorizado.
+
+
+## Handoffs e sincronização decisória
+
+Ao preparar handoff canônico, não transportar apenas estado técnico. Executar um
+**Rationale Preservation Gate** e incluir:
+
+* `SOURCE SYNC STATUS`;
+* `DECISION SYNC STATUS`;
+* `DECISION CONTINUITY`;
+* decisões ativas que não devem ser reabertas sem nova evidência;
+* decisões provisórias e o que falta para fechá-las;
+* alternativas relevantes rejeitadas e por quê;
+* condições objetivas de reabertura;
+* divergências conhecidas entre decisão, documentação e implementação;
+* `RATIONALE SYNC PENDING` para qualquer rationale material ainda existente
+  apenas em conversa.
+
+Antes de finalizar o handoff, perguntar se alguma conclusão tomada desde o
+checkpoint anterior poderia alterar uma decisão futura e ainda não está
+representada na governança ou no próprio handoff. Se estiver faltando, não
+omiti-la: canonicalizar quando autorizado ou registrar a pendência explicitamente.
+
+`SOURCE SYNC STATUS` e `DECISION SYNC STATUS` são independentes. Um conjunto de
+snapshots pode estar atual enquanto a rationale decisória está incompleta.
 
 ## Validação
 
@@ -176,9 +243,12 @@ Quando documentos divergirem:
 1. identificar literalmente as afirmações;
 2. separar propósito, princípio, requisito, estado e planejamento;
 3. verificar o código apenas como evidência de implementação;
-4. avaliar impacto sobre objetivo final e MVP;
-5. aplicar somente correções factuais autorizadas;
-6. encaminhar decisões materiais ao proprietário.
+4. consultar a rationale pertinente no Governance Log quando houver decisão
+   material anterior envolvida;
+5. avaliar impacto sobre objetivo final e MVP;
+6. comparar rationale anterior com qualquer evidência nova que proponha reversão;
+7. aplicar somente correções factuais autorizadas;
+8. encaminhar decisões materiais ao proprietário.
 
 Nenhum documento de status ou implementação corrente pode, isoladamente,
 alterar o propósito do ALC 2.0.
