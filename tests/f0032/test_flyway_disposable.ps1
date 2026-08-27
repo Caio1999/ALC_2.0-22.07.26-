@@ -28,12 +28,20 @@ function Assert-Equal {
 }
 
 function Assert-PsqlRejected {
-    param([string]$Project, [string]$Sql, [string]$Message)
+    param(
+        [string]$Project,
+        [string]$Sql,
+        [string]$Message,
+        [string]$ExpectedConstraint
+    )
 
     try {
         Invoke-Psql -Project $Project -Sql $Sql | Out-Null
     }
     catch {
+        if ($ExpectedConstraint -and -not $_.Exception.Message.Contains($ExpectedConstraint)) {
+            throw "${Message}: rejeicao sem a constraint esperada $ExpectedConstraint. Erro: $($_.Exception.Message)"
+        }
         return
     }
 
@@ -102,7 +110,7 @@ WHERE tgrelid = 'public.core_records'::regclass
   AND tgname IN ('trg_block_update', 'trg_block_delete')
   AND NOT tgisinternal;
 SELECT COUNT(*) FROM public.flyway_schema_history
-WHERE success AND version IN ('1', '2', '3');
+WHERE success AND version IN ('1', '2', '3', '4');
 SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pgcrypto');
 SELECT to_regclass('public.embedding_specs') IS NOT NULL;
 SELECT to_regclass('public.core_record_embeddings') IS NOT NULL;
@@ -115,11 +123,107 @@ WHERE attribute.attrelid = 'public.core_records'::regclass
     Assert-Equal -Actual $actual[0] -Expected 't' -Message 'Fresh DB nao criou core_records'
     Assert-Equal -Actual $actual[1] -Expected 't' -Message 'Fresh DB nao criou UNIQUE(source_id)'
     Assert-Equal -Actual $actual[2] -Expected 't' -Message 'Fresh DB nao preservou triggers append-only'
-    Assert-Equal -Actual $actual[3] -Expected '3' -Message 'Fresh DB nao registrou V1, V2 e V3 no Flyway history'
+    Assert-Equal -Actual $actual[3] -Expected '4' -Message 'Fresh DB nao registrou V1, V2, V3 e V4 no Flyway history'
     Assert-Equal -Actual $actual[4] -Expected 't' -Message 'Fresh DB nao instalou pgcrypto'
     Assert-Equal -Actual $actual[5] -Expected 't' -Message 'Fresh DB nao criou embedding_specs'
     Assert-Equal -Actual $actual[6] -Expected 't' -Message 'Fresh DB nao criou core_record_embeddings'
     Assert-Equal -Actual $actual[7] -Expected 't' -Message 'V3 alterou core_records.embedding historico'
+
+    $v4Columns = Invoke-Psql -Project $project -Sql @'
+SELECT COUNT(*) FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'core_records'
+  AND column_name IN ('source_item_id', 'source_occurrence_key', 'source_state_sha256', 'record_state_sha256', 'version_reason')
+  AND is_nullable = 'YES';
+SELECT EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = 'core_records_source_item_version_key');
+SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'core_records_previous_version_id_key');
+'@
+    Assert-Equal -Actual $v4Columns[0] -Expected '5' -Message 'V4 nao criou as cinco colunas nullable'
+    Assert-Equal -Actual $v4Columns[1] -Expected 't' -Message 'V4 nao criou unicidade logica parcial'
+    Assert-Equal -Actual $v4Columns[2] -Expected 't' -Message 'V4 nao criou unicidade de predecessor'
+
+    $stateA = 'a' * 64
+    $stateB = 'b' * 64
+    $occurrence = 'c' * 64
+    $idD = 'alc:v1:' + ('d' * 64)
+    $idE = 'alc:v1:' + ('e' * 64)
+    $idF = 'alc:v1:' + ('f' * 64)
+    $id1 = 'alc:v1:' + ('1' * 64)
+    $id2 = 'alc:v1:' + ('2' * 64)
+    $id3 = 'alc:v1:' + ('3' * 64)
+    $id4 = 'alc:v1:' + ('4' * 64)
+    $id5 = 'alc:v1:' + ('5' * 64)
+    $id6 = 'alc:v1:' + ('6' * 64)
+    $id7 = 'alc:v1:' + ('7' * 64)
+    $id8 = 'alc:v1:' + ('8' * 64)
+    $id9 = 'alc:v1:' + ('9' * 64)
+    Invoke-Psql -Project $project -Sql @"
+INSERT INTO public.core_records (
+    id, schema_version, type, source, source_id, timestamp, content, provenance,
+    source_item_id, source_occurrence_key, source_state_sha256, record_state_sha256
+) VALUES
+    ('00000000-0000-0000-0000-000000000201', '1.1.0', 'observation', 'synthetic', '$idD', now(), '{}'::jsonb, '{}'::jsonb, 'item-1', NULL, '$stateA', '$stateA'),
+    ('00000000-0000-0000-0000-000000000202', '1.1.0', 'observation', 'synthetic', '$idE', now(), '{}'::jsonb, '{}'::jsonb, NULL, '$occurrence', '$stateA', '$stateA');
+"@ | Out-Null
+    Invoke-Psql -Project $project -Sql @"
+INSERT INTO public.core_records (
+    id, schema_version, type, source, source_id, timestamp, content, provenance,
+    source_item_id, source_state_sha256, record_state_sha256
+) VALUES (
+    '00000000-0000-0000-0000-000000000213', '1.1.0', 'observation', 'synthetic', '$id8', now(), '{}'::jsonb, '{}'::jsonb,
+    'item-null-reason', '$stateA', '$stateA'
+);
+"@ | Out-Null
+    Assert-PsqlRejected -Project $project -Message 'V4 aceitou version logica sem version_reason' -ExpectedConstraint 'core_records_v4_shape_check' -Sql @"
+INSERT INTO public.core_records (
+    id, schema_version, type, source, source_id, timestamp, content, provenance,
+    previous_version_id, source_item_id, source_state_sha256, record_state_sha256,
+    version, version_reason
+) VALUES (
+    '00000000-0000-0000-0000-000000000214', '1.1.0', 'observation', 'synthetic', '$id9', now(), '{}'::jsonb, '{}'::jsonb,
+    '00000000-0000-0000-0000-000000000213', 'item-null-reason', '$stateB', '$stateB',
+    2, NULL
+);
+"@
+    Assert-PsqlRejected -Project $project -Message 'V4 aceitou source_id invalido' -Sql @"
+INSERT INTO public.core_records (id, schema_version, type, source, source_id, timestamp, content, provenance, source_item_id, source_state_sha256, record_state_sha256)
+VALUES ('00000000-0000-0000-0000-000000000203', '1.1.0', 'observation', 'synthetic', 'bad-id', now(), '{}'::jsonb, '{}'::jsonb, 'item-2', '$stateA', '$stateA');
+"@
+    Assert-PsqlRejected -Project $project -Message 'V4 aceitou source_id ausente' -Sql @"
+INSERT INTO public.core_records (id, schema_version, type, source, source_id, timestamp, content, provenance, source_item_id, source_state_sha256, record_state_sha256)
+VALUES ('00000000-0000-0000-0000-000000000212', '1.1.0', 'observation', 'synthetic', NULL, now(), '{}'::jsonb, '{}'::jsonb, 'item-null-id', '$stateA', '$stateA');
+"@
+    Assert-PsqlRejected -Project $project -Message 'V4 aceitou hash uppercase' -Sql @"
+INSERT INTO public.core_records (id, schema_version, type, source, source_id, timestamp, content, provenance, source_item_id, source_state_sha256, record_state_sha256)
+VALUES ('00000000-0000-0000-0000-000000000204', '1.1.0', 'observation', 'synthetic', '$idF', now(), '{}'::jsonb, '{}'::jsonb, 'item-3', 'A$($stateA.Substring(1))', '$stateA');
+"@
+    Assert-PsqlRejected -Project $project -Message 'V4 aceitou version logica sem predecessor' -Sql @"
+INSERT INTO public.core_records (id, schema_version, type, source, source_id, timestamp, content, provenance, source_item_id, source_state_sha256, record_state_sha256, version, version_reason)
+VALUES ('00000000-0000-0000-0000-000000000205', '1.1.0', 'observation', 'synthetic', '$id1', now(), '{}'::jsonb, '{}'::jsonb, 'item-4', '$stateA', '$stateB', 2, 'SOURCE_CHANGE');
+"@
+    Assert-PsqlRejected -Project $project -Message 'V4 aceitou identityless versionada' -Sql @"
+INSERT INTO public.core_records (id, schema_version, type, source, source_id, timestamp, content, provenance, source_item_id, source_occurrence_key, source_state_sha256, record_state_sha256, version)
+VALUES ('00000000-0000-0000-0000-000000000206', '1.1.0', 'observation', 'synthetic', '$id2', now(), '{}'::jsonb, '{}'::jsonb, NULL, '$occurrence', '$stateA', '$stateB', 2);
+"@
+    Assert-PsqlRejected -Project $project -Message 'V4 aceitou version_reason invalido' -Sql @"
+INSERT INTO public.core_records (id, schema_version, type, source, source_id, timestamp, content, provenance, source_item_id, source_state_sha256, record_state_sha256, version_reason)
+VALUES ('00000000-0000-0000-0000-000000000207', '1.1.0', 'observation', 'synthetic', '$id3', now(), '{}'::jsonb, '{}'::jsonb, 'item-5', '$stateA', '$stateA', 'BAD');
+"@
+    Assert-PsqlRejected -Project $project -Message 'V4 aceitou duplicidade logica' -Sql @"
+INSERT INTO public.core_records (id, schema_version, type, source, source_id, timestamp, content, provenance, source_item_id, source_state_sha256, record_state_sha256)
+VALUES ('00000000-0000-0000-0000-000000000208', '1.1.0', 'observation', 'synthetic', '$id4', now(), '{}'::jsonb, '{}'::jsonb, 'item-1', '$stateA', '$stateA');
+"@
+    Invoke-Psql -Project $project -Sql @"
+INSERT INTO public.core_records (id, schema_version, type, source, source_id, timestamp, content, provenance, source_item_id, source_occurrence_key, source_state_sha256, record_state_sha256)
+VALUES ('00000000-0000-0000-0000-000000000209', '1.1.0', 'observation', 'synthetic', '$id5', now(), '{}'::jsonb, '{}'::jsonb, NULL, '$occurrence', '$stateB', '$stateB');
+"@ | Out-Null
+    Invoke-Psql -Project $project -Sql @"
+INSERT INTO public.core_records (id, schema_version, type, source, source_id, timestamp, content, provenance, previous_version_id, source_item_id, source_state_sha256, record_state_sha256, version, version_reason)
+VALUES ('00000000-0000-0000-0000-000000000210', '1.1.0', 'observation', 'synthetic', '$id6', now(), '{}'::jsonb, '{}'::jsonb, '00000000-0000-0000-0000-000000000201', 'item-1', '$stateB', '$stateB', 2, 'SOURCE_CHANGE');
+"@ | Out-Null
+    Assert-PsqlRejected -Project $project -Message 'V4 aceitou predecessor duplicado' -Sql @"
+INSERT INTO public.core_records (id, schema_version, type, source, source_id, timestamp, content, provenance, previous_version_id, source_item_id, source_state_sha256, record_state_sha256, version, version_reason)
+VALUES ('00000000-0000-0000-0000-000000000211', '1.1.0', 'observation', 'synthetic', '$id7', now(), '{}'::jsonb, '{}'::jsonb, '00000000-0000-0000-0000-000000000201', 'item-2', '$stateB', '$stateB', 2, 'SOURCE_CHANGE');
+"@
 
     Invoke-Psql -Project $project -Sql @'
 INSERT INTO public.core_records (
@@ -350,8 +454,8 @@ Invoke-Case -Name 'idempotency' -Body {
     Invoke-Compose -Project $project -CommandArguments @('run', '--rm', 'flyway', 'migrate')
     Invoke-Compose -Project $project -CommandArguments @('run', '--rm', 'flyway', 'migrate')
     Invoke-Compose -Project $project -CommandArguments @('run', '--rm', 'flyway', 'validate')
-    $actual = Invoke-Psql -Project $project -Sql "SELECT COUNT(*) FROM public.flyway_schema_history WHERE success AND version IN ('1', '2', '3');"
-    Assert-Equal -Actual $actual[0] -Expected '3' -Message 'Segundo migrate registrou nova migration'
+    $actual = Invoke-Psql -Project $project -Sql "SELECT COUNT(*) FROM public.flyway_schema_history WHERE success AND version IN ('1', '2', '3', '4');"
+    Assert-Equal -Actual $actual[0] -Expected '4' -Message 'Segundo migrate registrou nova migration'
 }
 
 Invoke-Case -Name 'adoption_without_unique' -Body {
@@ -377,6 +481,7 @@ SELECT EXISTS (
 );
 SELECT COUNT(*) FROM public.flyway_schema_history WHERE success AND version = '2';
 SELECT COUNT(*) FROM public.flyway_schema_history WHERE success AND version = '3';
+SELECT COUNT(*) FROM public.flyway_schema_history WHERE success AND version = '4';
 SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pgcrypto');
 SELECT to_regclass('public.embedding_specs') IS NOT NULL
    AND to_regclass('public.core_record_embeddings') IS NOT NULL;
@@ -384,8 +489,9 @@ SELECT to_regclass('public.embedding_specs') IS NOT NULL
     Assert-Equal -Actual $actual[0] -Expected 't' -Message 'Adoção nao criou UNIQUE(source_id)'
     Assert-Equal -Actual $actual[1] -Expected '1' -Message 'Adoção nao aplicou V2'
     Assert-Equal -Actual $actual[2] -Expected '1' -Message 'Adoção nao aplicou V3'
-    Assert-Equal -Actual $actual[3] -Expected 't' -Message 'Adoção nao instalou pgcrypto'
-    Assert-Equal -Actual $actual[4] -Expected 't' -Message 'Adoção nao criou infraestrutura derivada V3'
+    Assert-Equal -Actual $actual[3] -Expected '1' -Message 'Adoção nao aplicou V4'
+    Assert-Equal -Actual $actual[4] -Expected 't' -Message 'Adoção nao instalou pgcrypto'
+    Assert-Equal -Actual $actual[5] -Expected 't' -Message 'Adoção nao criou infraestrutura derivada V3'
 }
 
 Invoke-Case -Name 'adoption_existing_unique' -Body {
