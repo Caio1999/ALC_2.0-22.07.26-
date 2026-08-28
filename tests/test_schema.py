@@ -44,11 +44,109 @@ def test_core_record_valid_minimal():
     assert record.system_status == "active"
     assert record.version == 1
     assert record.previous_version_id is None
+    assert record.source_item_id is None
+    assert record.source_occurrence_key is None
+    assert record.source_state_sha256 is None
+    assert record.record_state_sha256 is None
+    assert record.version_reason is None
+
+
+def test_core_record_valid_v4_logical():
+    record = make_core_record(
+        source_id=f"alc:v1:{'a' * 64}",
+        source_item_id="item-1",
+        source_state_sha256="b" * 64,
+        record_state_sha256="c" * 64,
+        previous_version_id="00000000-0000-4000-8000-000000000001",
+        version_reason="SOURCE_CHANGE",
+        version=2,
+    )
+
+    assert record.source_item_id == "item-1"
+    assert record.version_reason == "SOURCE_CHANGE"
+    assert record.version == 2
+
+
+def test_core_record_valid_v4_identityless():
+    record = make_core_record(
+        source_id=f"alc:v1:{'a' * 64}",
+        source_occurrence_key="d" * 64,
+        source_state_sha256="b" * 64,
+        record_state_sha256="c" * 64,
+    )
+
+    assert record.source_item_id is None
+    assert record.source_occurrence_key == "d" * 64
+    assert record.version == 1
+    assert record.previous_version_id is None
+    assert record.version_reason is None
 
 
 def test_core_record_rejects_invalid_system_status():
     with pytest.raises(ValidationError):
         make_core_record(system_status="deleted")
+
+
+def test_core_record_rejects_invalid_v4_version_reason():
+    with pytest.raises(ValidationError):
+        make_core_record(
+            source_id=f"alc:v1:{'a' * 64}",
+            source_item_id="item-1",
+            source_state_sha256="b" * 64,
+            record_state_sha256="c" * 64,
+            previous_version_id="00000000-0000-4000-8000-000000000001",
+            version_reason="MANUAL_EDIT",
+            version=2,
+        )
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {
+            "source_id": f"alc:v1:{'a' * 64}",
+            "source_item_id": "item-1",
+            "source_state_sha256": "b" * 64,
+        },
+        {
+            "source_id": f"alc:v1:{'a' * 64}",
+            "source_state_sha256": "b" * 64,
+            "record_state_sha256": "c" * 64,
+        },
+        {
+            "source_id": f"alc:v1:{'a' * 64}",
+            "source_occurrence_key": "d" * 64,
+            "source_state_sha256": "b" * 64,
+            "record_state_sha256": "c" * 64,
+            "version": 2,
+            "previous_version_id": "previous",
+            "version_reason": "SOURCE_CHANGE",
+        },
+        {
+            "source_id": f"alc:v1:{'a' * 64}",
+            "source_item_id": "",
+            "source_state_sha256": "b" * 64,
+            "record_state_sha256": "c" * 64,
+        },
+        {
+            "source_id": f"alc:v1:{'a' * 64}",
+            "source_item_id": "item-1",
+            "source_state_sha256": "b" * 64,
+            "record_state_sha256": "c" * 64,
+            "version_reason": "SOURCE_CHANGE",
+        },
+        {
+            "source_id": f"alc:v1:{'a' * 64}",
+            "source_item_id": "item-1",
+            "source_state_sha256": "b" * 64,
+            "record_state_sha256": "c" * 64,
+            "version": 2,
+        },
+    ],
+)
+def test_core_record_rejects_invalid_v4_shapes(overrides):
+    with pytest.raises(ValidationError):
+        make_core_record(**overrides)
 
 
 def test_core_record_versioning_chain():

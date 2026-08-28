@@ -16,6 +16,11 @@ class CoreRecordReader:
         "type",
         "source",
         "source_id",
+        "source_item_id",
+        "source_occurrence_key",
+        "source_state_sha256",
+        "record_state_sha256",
+        "version_reason",
         "timestamp",
         "content",
         "entities",
@@ -29,8 +34,10 @@ class CoreRecordReader:
     _SELECT = """
         SELECT
             id, schema_version, previous_version_id, system_status,
-            type, source, source_id, timestamp, content, entities,
-            events, relations, provenance, confidence, version
+            type, source, source_id, source_item_id, source_occurrence_key,
+            source_state_sha256, record_state_sha256, version_reason,
+            timestamp, content, entities, events, relations, provenance,
+            confidence, version
         FROM core_records
     """
     _SELECT_BY_ID = _SELECT + " WHERE id = %s"

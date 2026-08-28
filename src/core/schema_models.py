@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 from typing import Optional, List, Dict, Any, Literal
 from datetime import datetime
 
@@ -68,6 +68,11 @@ class CoreRecord(BaseModel):
     type: str
     source: str
     source_id: Optional[str] = None
+    source_item_id: Optional[str] = None
+    source_occurrence_key: Optional[str] = None
+    source_state_sha256: Optional[str] = None
+    record_state_sha256: Optional[str] = None
+    version_reason: Optional[Literal["SOURCE_CHANGE", "PARSER_UPGRADE"]] = None
     timestamp: datetime
     content: Content
     entities: List[Entity] = []
@@ -76,6 +81,57 @@ class CoreRecord(BaseModel):
     provenance: Provenance
     confidence: float
     version: int = 1
+
+    @model_validator(mode="after")
+    def validate_v4_shape(self) -> "CoreRecord":
+        v4_values = (
+            self.source_item_id,
+            self.source_occurrence_key,
+            self.source_state_sha256,
+            self.record_state_sha256,
+            self.version_reason,
+        )
+        if all(value is None for value in v4_values):
+            return self
+
+        if self.source_id is None or not self.source_id.startswith("alc:v1:"):
+            raise ValueError("V4 CoreRecord requires an alc:v1 source_id")
+        self._require_sha256(self.source_id.removeprefix("alc:v1:"), "source_id")
+        self._require_sha256(self.source_state_sha256, "source_state_sha256")
+        self._require_sha256(self.record_state_sha256, "record_state_sha256")
+
+        if self.source_item_id is None:
+            self._require_sha256(self.source_occurrence_key, "source_occurrence_key")
+            if (
+                self.version != 1
+                or self.previous_version_id is not None
+                or self.version_reason is not None
+            ):
+                raise ValueError("identityless V4 CoreRecord must be standalone version 1")
+            return self
+
+        if not self.source_item_id.strip():
+            raise ValueError("source_item_id must be a non-empty string")
+        if self.source_occurrence_key is not None:
+            self._require_sha256(self.source_occurrence_key, "source_occurrence_key")
+        if self.version == 1:
+            if self.previous_version_id is not None or self.version_reason is not None:
+                raise ValueError("logical V4 version 1 must not have lineage metadata")
+        elif self.version >= 2:
+            if self.previous_version_id is None or self.version_reason is None:
+                raise ValueError("logical V4 version 2+ requires predecessor and reason")
+        else:
+            raise ValueError("V4 version must be a positive integer")
+        return self
+
+    @staticmethod
+    def _require_sha256(value: Optional[str], field_name: str) -> None:
+        if (
+            not isinstance(value, str)
+            or len(value) != 64
+            or any(character not in "0123456789abcdef" for character in value)
+        ):
+            raise ValueError(f"{field_name} must be lowercase SHA-256 hex")
 
 
 # ============================================================

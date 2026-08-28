@@ -47,6 +47,11 @@ def valid_row():
         "type": "observation",
         "source": "synthetic",
         "source_id": "synthetic:source-1",
+        "source_item_id": None,
+        "source_occurrence_key": None,
+        "source_state_sha256": None,
+        "record_state_sha256": None,
+        "version_reason": None,
         "timestamp": datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc),
         "content": {"raw_text": "raw evidence", "normalized_text": "raw evidence"},
         "entities": [],
@@ -62,6 +67,17 @@ def valid_row():
         "confidence": 1.0,
         "version": 1,
     }
+
+
+def valid_v4_row():
+    row = valid_row()
+    row.update(
+        source_id=f"alc:v1:{'a' * 64}",
+        source_item_id="item-1",
+        source_state_sha256="b" * 64,
+        record_state_sha256="c" * 64,
+    )
+    return row
 
 
 def test_get_by_source_id_reconstructs_core_record_and_uses_parameters():
@@ -101,6 +117,54 @@ def test_get_by_id_reconstructs_the_same_contract_and_uses_parameters():
     assert "WHERE id = %s" in query
     assert params == ("00000000-0000-0000-0000-000000000001",)
     assert "00000000-0000-0000-0000-000000000001" not in query
+
+
+def test_reader_round_trip_v4_includes_all_v4_columns():
+    row = valid_v4_row()
+    connection = FakePostgresConnection(row)
+
+    record = CoreRecordReader(connection).get_by_id(row["id"])
+
+    assert record is not None
+    assert record.source_item_id == "item-1"
+    assert record.source_occurrence_key is None
+    assert record.source_state_sha256 == "b" * 64
+    assert record.record_state_sha256 == "c" * 64
+    assert record.version_reason is None
+    query, _ = connection.cursor_instance.execute_calls[0]
+    for column in (
+        "source_item_id",
+        "source_occurrence_key",
+        "source_state_sha256",
+        "record_state_sha256",
+        "version_reason",
+    ):
+        assert column in query
+
+
+def test_reader_legacy_row_keeps_v4_fields_null():
+    record = CoreRecordReader(FakePostgresConnection(valid_row())).get_by_source_id(
+        "synthetic:source-1"
+    )
+
+    assert record is not None
+    assert record.source_item_id is None
+    assert record.source_occurrence_key is None
+    assert record.source_state_sha256 is None
+    assert record.record_state_sha256 is None
+    assert record.version_reason is None
+
+
+def test_reader_tuple_round_trip_preserves_v4_column_order():
+    row = valid_v4_row()
+    tuple_row = tuple(row[column] for column in CoreRecordReader._COLUMNS)
+
+    record = CoreRecordReader(FakePostgresConnection(tuple_row)).get_by_id(row["id"])
+
+    assert record is not None
+    assert record.model_dump(mode="json") == CoreRecord.model_validate(row).model_dump(
+        mode="json"
+    )
 
 
 def test_missing_record_returns_none():
