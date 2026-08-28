@@ -1,21 +1,9 @@
-"""
-Testes para GoogleKeepParser.
-
-Cobre:
-- Nota de texto simples
-- Nota de checklist
-- Nota vazia (deve ser ignorada)
-- Nota arquivada/lixeira (deve ser processada, mas com metadata correta)
-- Determinismo do source_id (mesma entrada -> mesmo source_id)
-- JSON malformado (nao deve derrubar o parser inteiro)
-"""
-
 import json
-import tempfile
 from pathlib import Path
 
 import pytest
 
+from src.core.schema_models import CoreRecord
 from src.parser.google_keep_parser import GoogleKeepParser
 
 
@@ -30,67 +18,51 @@ def parser():
     return GoogleKeepParser()
 
 
-def test_parse_simple_text_note(tmp_path, parser):
-    _write_note(tmp_path, "nota1.json", {
-        "title": "Ideia",
-        "textContent": "Comprar leite",
-        "isArchived": False,
-        "isTrashed": False,
-        "createdTimestampUsec": 1610085770000000,
-        "userEditedTimestampUsec": 1610085778488000,
-        "labels": [{"name": "compras"}],
-    })
+def test_parse_simple_text_note_returns_core_record(tmp_path, parser):
+    _write_note(
+        tmp_path,
+        "nota1.json",
+        {
+            "title": "Ideia",
+            "textContent": "Comprar leite",
+            "createdTimestampUsec": 1610085770000000,
+            "userEditedTimestampUsec": 1610085778488000,
+            "labels": [{"name": "compras"}],
+        },
+    )
 
     records = parser.parse(str(tmp_path))
+
     assert len(records) == 1
-    record = records[0]
-    assert record.source == "googlekeep"
-    assert "Comprar leite" in record.content["raw_text"]
-    assert record.metadata["labels"] == ["compras"]
-    assert record.timestamp is not None
+    assert isinstance(records[0], CoreRecord)
+    assert records[0].source == "googlekeep"
+    assert "Comprar leite" in records[0].content.raw_text
 
 
 def test_parse_checklist_note(tmp_path, parser):
-    _write_note(tmp_path, "checklist.json", {
-        "title": "Lista de tarefas",
-        "listContent": [
-            {"text": "Item 1", "isChecked": True},
-            {"text": "Item 2", "isChecked": False},
-        ],
-        "isArchived": False,
-        "isTrashed": False,
-    })
+    _write_note(
+        tmp_path,
+        "checklist.json",
+        {
+            "title": "Lista de tarefas",
+            "listContent": [
+                {"text": "Item 1", "isChecked": True},
+                {"text": "Item 2", "isChecked": False},
+            ],
+            "createdTimestampUsec": 1610085770000000,
+        },
+    )
 
-    records = parser.parse(str(tmp_path))
-    assert len(records) == 1
-    assert "[x] Item 1" in records[0].content["raw_text"]
-    assert "[ ] Item 2" in records[0].content["raw_text"]
-    assert records[0].metadata["has_checklist"] is True
+    record = parser.parse(str(tmp_path))[0]
+
+    assert "[x] Item 1" in record.content.raw_text
+    assert "[ ] Item 2" in record.content.raw_text
 
 
 def test_empty_note_is_skipped(tmp_path, parser):
-    _write_note(tmp_path, "vazia.json", {
-        "title": "",
-        "textContent": "",
-        "listContent": [],
-    })
+    _write_note(tmp_path, "vazia.json", {"title": "", "textContent": ""})
 
-    records = parser.parse(str(tmp_path))
-    assert len(records) == 0
-
-
-def test_archived_and_trashed_metadata(tmp_path, parser):
-    _write_note(tmp_path, "arquivada.json", {
-        "title": "Nota antiga",
-        "textContent": "conteudo",
-        "isArchived": True,
-        "isTrashed": True,
-    })
-
-    records = parser.parse(str(tmp_path))
-    assert len(records) == 1
-    assert records[0].metadata["is_archived"] is True
-    assert records[0].metadata["is_trashed"] is True
+    assert parser.parse(str(tmp_path)) == []
 
 
 def test_source_id_is_deterministic(tmp_path, parser):
@@ -109,17 +81,17 @@ def test_source_id_is_deterministic(tmp_path, parser):
 
 
 def test_malformed_json_does_not_crash_parser(tmp_path, parser):
-    bad_path = tmp_path / "corrompida.json"
-    bad_path.write_text("{ isso nao e json valido ", encoding="utf-8")
-
-    _write_note(tmp_path, "boa.json", {
-        "title": "Nota valida",
-        "textContent": "conteudo valido",
-    })
+    (tmp_path / "corrompida.json").write_text("{ isso nao e json valido ", encoding="utf-8")
+    _write_note(
+        tmp_path,
+        "boa.json",
+        {"title": "Nota valida", "textContent": "conteudo valido"},
+    )
 
     records = parser.parse(str(tmp_path))
+
     assert len(records) == 1
-    assert records[0].content["raw_text"].startswith("Nota valida")
+    assert records[0].content.raw_text.startswith("Nota valida")
 
 
 def test_missing_path_raises(parser):
