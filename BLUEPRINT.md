@@ -208,6 +208,34 @@ os motores existirem; V2 acrescenta hipóteses; V3 acrescenta produtos. Ele não
 substitui os Motores de Evidências, Temporal, Semântico, de Hipóteses, o Query
 Engine ou o Product Engine, e não calcula fato, inferência ou hipótese na UI.
 
+## 9.2 ALC Explorer V0 — arquitetura canônica
+
+`G-MVP-EXPLORER-00 / Slice 0` fixa o Explorer V0 como uma superfície local,
+single-user, factual e read-only. Sua stack é FastAPI + Jinja2 + CSS vanilla;
+não usa React, Vue, Next, Streamlit, Django, Node, framework JavaScript, CDN ou
+runtime externo. HTTP é somente transporte local de apresentação, com bind
+default em `127.0.0.1` e somente métodos GET/HEAD.
+
+O boundary obrigatório é `PostgreSQL -> CoreRecordReader/read primitives ->
+ExplorerReadService -> FastAPI routes -> Jinja templates`. SQL existe somente
+no read layer: routes e templates não consultam banco, e V0 não oferece API JSON
+separada. Cada request abre conexão PostgreSQL em sessão read-only. V0 não usa
+Neo4j, `DBPersister`, parsers, Enrichment, LLM ou cloud.
+
+As primitives requeridas são `count_records()`, `count_by_source()`,
+`get_time_bounds()`, `list_records(...)` e `get_lineage(record_id)`. A listagem
+é ordenada por `timestamp DESC, id DESC` e paginada no servidor por
+keyset/cursor `(timestamp,id)`, com default 50 e máximo 100. A busca permanece
+literal e case-insensitive em `normalized_text`, sem FTS, ranking, embeddings
+ou busca semântica; os filtros V0 são source, período `[start,end)` e texto
+literal. Lineage segue exclusivamente `previous_version_id` persistido e nunca
+é inferido.
+
+As telas são Overview, Browse Records e Record Detail, mostrando lineage apenas
+quando existir. Ausência de resultado deve mostrar “Ausência de evidência no
+Core para esta consulta ou período.” A UI não calcula hipótese, inferência,
+Derived, confidence interpretativo ou lógica factual escondida.
+
 # 10. Motores e Serviços
 
 Motores transformam dados (produzem novo estado no Core). Serviços Centrais orquestram (leem o Core, sem alterá-lo).
@@ -327,7 +355,7 @@ Toda nova fonte segue a ingestão pelo Parser até o Core. Consolidação e Enri
 | Agentes/IA (dev) | Continue (VS Code) | Instalado — nota: projeto adquirido pela Cursor em jun/2026, v2.0.0 é release final, mas 100% funcional e local-first |
 | Agentes/IA (runtime) | `src/core/model\_provider.py`; `src/core/enrichment.py`; `scripts/run\_phase3\_enrichment.py` | Chamada HTTP, Enrichment e testes parciais existem; prompt alinhado à Ontologia, enforcement pós-resposta e confirmação de execução em massa pendentes. Sem protocolo específico, processamento cloud em massa de dados pessoais reais permanece bloqueado |
 | Vault de visualização | Obsidian | Instalado — vault duplicado encontrado, ver Seção 20.1 |
-| Explorer local | A definir no gate de implementação | `G-MVP-EXPLORER-00` aprovado: V0 factual, local e read-only sobre capabilities demonstradas; não é fonte canônica nem antecipa Query Engine completo |
+| Explorer local | FastAPI + Jinja2 + CSS vanilla | `G-MVP-EXPLORER-00 / Slice 0` canonicalizado: V0 factual, local e read-only sobre capabilities demonstradas; PostgreSQL-only, sem API JSON separada, não é fonte canônica nem antecipa Query Engine completo |
 | Governança de mudanças | `docs/GOVERNANCE\_LOG.md` | Existe, agora com entradas atualizadas |
 
 

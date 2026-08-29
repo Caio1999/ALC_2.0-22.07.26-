@@ -9,6 +9,15 @@
 > visualização de produtos regeneráveis. Esta especificação não transforma sua
 > totalidade em requisito imediato.
 
+> **Arquitetura V0 canonicalizada (Slice 0, 2026-08-29):** FastAPI + Jinja2 +
+> CSS vanilla; sem React/Vue/Next/Streamlit/Django/Node, framework JS, CDN ou
+> runtime externo. O boundary é `PostgreSQL -> CoreRecordReader/read primitives
+> -> ExplorerReadService -> FastAPI routes -> Jinja templates`; SQL fica somente
+> no read layer. V0 é PostgreSQL-only, usa conexão read-only por request, bind
+> default `127.0.0.1`, apenas GET/HEAD e nenhuma API JSON separada. As três
+> telas são Overview, Browse Records e Record Detail; lineage só aparece quando
+> `previous_version_id` persistido existir. Isto não cria frontend neste Slice.
+
 Este documento define o contrato evolutivo de interface (UI). V0 é factual e
 read-only; as regras de Structural/Derived e de um front-end completo passam a
 valer somente quando os motores que as sustentam existirem.
@@ -24,7 +33,7 @@ somente aparecem quando os respectivos motores/Query Engine as fornecerem. A
 UI apenas renderiza o que lhe é entregue.
 
 ========================================================
-## 2. CONSUMO DE CAMADAS DE RESPOSTA (API CONTRACT)
+## 2. CONSUMO DE CAMADAS DE RESPOSTA (API CONTRACT FUTURO)
 ========================================================
 O contrato completo do Query Engine prevê três camadas
 (`QUERY_ENGINE_SPECIFICATION.md` §10). A interface deve renderizá-las de forma
@@ -41,7 +50,7 @@ Elementos de navegação, breadcrumbs, tags de relacionamento (ex.: "Associado a
 Painéis secundários, tooltips, áreas de insights, gráficos agregados. Devem SEMPRE carregar um aviso visual (ex.: ícone de lâmpada, cor neutra/desbotada, badge "Gerado") indicando que é uma agregação/`Hypothesis`, não um fato cru.
 
 ========================================================
-## 3. UI GUIADA POR CONFIANÇA (CONFIDENCE MAPPING)
+## 3. UI GUIADA POR CONFIANÇA (CONFIDENCE MAPPING FUTURO)
 ========================================================
 O Core envia um atributo de `confidence` (0.0 a 1.0) para entidades, eventos e relações. A interface é OBRIGADA a refletir essa incerteza na tela.
 
@@ -51,7 +60,7 @@ O Core envia um atributo de `confidence` (0.0 a 1.0) para entidades, eventos e r
 - **Confidence < 0.5** (Incerteza): oculto por padrão sob um botão "Expandir dados de baixa relevância/certeza".
 
 ========================================================
-## 4. ONTOLOGY-DRIVEN COMPONENTS
+## 4. ONTOLOGY-DRIVEN COMPONENTS (FUTURO)
 ========================================================
 O sistema de design do front-end deve mapear os componentes diretamente para a ontologia do ALC 2.0 (`ONTOLOGY.md`). Não construir telas arbitrárias; construir módulos baseados em tipos:
 

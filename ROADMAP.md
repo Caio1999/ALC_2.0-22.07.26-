@@ -115,7 +115,7 @@ Remediação de infraestrutura derivada de incrementalidade, idempotência e rep
 
 ## PRÓXIMO VALUE SLICE — G-MVP-EXPLORER-00
 
-**Status: APPROVED / NEXT_AFTER_VERSION_01.** O ALC Explorer V0 é a próxima
+**Status: ARCHITECTURE_CANONICALIZED / NEXT_SLICE=EXPLORER_READ_MODEL.** O ALC Explorer V0 é a próxima
 fatia de valor, antes de retomar a expansão de backend. É uma superfície local,
 single-user e read-only sobre o Core factual já confiável; não cria uma nova
 fase nem renumera as Fases 2–8.
@@ -129,8 +129,19 @@ fase nem renumera as Fases 2–8.
   analítica escondida na UI. Não muta o Core, não formula hipótese, inferência
   ou confidence interpretativo; ausência de evidência no Core continua sendo
   ausência de dado, não erro.
-- A escolha de framework web/frontend pertence ao gate de implementação e não
-  foi feita neste checkpoint. Derived data espera o motor correspondente.
+- Arquitetura V0 canonicalizada em `G-MVP-EXPLORER-00 / Slice 0`: FastAPI +
+  Jinja2 + CSS vanilla, sem framework JS, Node, CDN ou runtime externo. O
+  boundary é `PostgreSQL -> CoreRecordReader/read primitives ->
+  ExplorerReadService -> FastAPI routes -> Jinja templates`; SQL fica somente
+  no read layer. V0 usa PostgreSQL-only, bind local default `127.0.0.1`,
+  somente GET/HEAD e uma sessão PostgreSQL read-only por request.
+- O browse usa paginação server-side bounded por keyset/cursor
+  `(timestamp,id)`, ordenada por `timestamp DESC, id DESC`, default 50 e máximo
+  100. A busca permanece substring literal case-insensitive em
+  `normalized_text`; não introduz FTS, ranking, embeddings ou busca semântica.
+- Slices planejados: 1. Read Model; 2. ExplorerReadService/read-only lifecycle;
+  3. Web Shell Overview + Browse; 4. Detail + Lineage; 5. Operational
+  Validation. Nenhum frontend é criado neste Slice 0.
 - Evolução planejada: V1 adiciona Evidence e capacidades temporal/semântica/
   estrutural quando seus motores existirem; V2 adiciona hipótese, confidence,
   rival e evidence; V3 adiciona Product Engine, Atlas, dossiês e padrões
