@@ -4,14 +4,18 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from src.core.schema_models import Content, CoreRecord, Provenance
 from src.explorer.service import BrowseRequest, ExplorerReadService
 from src.query.core_record_reader import RecordCursor, RecordPage
 
 
 class FakeReader:
-    def __init__(self, page=None, error=None):
+    def __init__(self, page=None, error=None, by_id=None, by_source_id=None, lineage=None):
         self.page = page or RecordPage(records=[], next_cursor=None)
         self.error = error
+        self.by_id = by_id
+        self.by_source_id = by_source_id
+        self.lineage = lineage or []
         self.calls = []
 
     def count_records(self):
@@ -28,6 +32,30 @@ class FakeReader:
         if self.error:
             raise self.error
         return self.page
+
+    def get_by_id(self, record_id):
+        self.calls.append(("get_by_id", record_id))
+        return self.by_id
+
+    def get_by_source_id(self, source_id):
+        self.calls.append(("get_by_source_id", source_id))
+        return self.by_source_id
+
+    def get_lineage(self, record_id):
+        self.calls.append(("get_lineage", record_id))
+        if self.error:
+            raise self.error
+        return self.lineage
+
+
+def _record(record_id="record-1", source_id="source-1", version=1):
+    return CoreRecord(
+        id=record_id, type="observation", source="daylio", source_id=source_id,
+        timestamp=datetime(2026, 1, 1, tzinfo=timezone.utc),
+        content=Content(raw_text="raw", normalized_text="normalized"),
+        provenance=Provenance(origin_system="daylio", ingestion_method="test", ingestion_timestamp=datetime(2026, 1, 1, tzinfo=timezone.utc), parser_version="test"),
+        confidence=1.0, version=version,
+    )
 
 
 def test_overview_composes_factual_reader_results_and_empty_core():
@@ -80,3 +108,39 @@ def test_cursor_rejects_invalid_base64_json_version_shape_timestamp_and_id():
 def test_reader_error_propagates_without_fallback():
     with pytest.raises(RuntimeError, match="reader failed"):
         ExplorerReadService(FakeReader(error=RuntimeError("reader failed"))).browse_records(BrowseRequest())
+
+
+def test_detail_lookups_use_reader_authority_and_standalone_has_no_lineage():
+    record = _record()
+    reader = FakeReader(by_id=record, by_source_id=record, lineage=[record])
+    service = ExplorerReadService(reader)
+
+    by_id = service.get_record_detail("requested-id")
+    by_source_id = service.get_record_detail_by_source_id("requested-source")
+
+    assert by_id is not None and by_id.record is record and by_id.lineage == ()
+    assert by_source_id is not None and by_source_id.record is record and by_source_id.lineage == ()
+    assert reader.calls[-2:] == [("get_by_source_id", "requested-source"), ("get_lineage", record.id)]
+
+
+def test_detail_preserves_reader_lineage_order_from_intermediate_lookup_without_heuristics():
+    oldest, middle, newest = _record("oldest", version=1), _record("middle", version=2), _record("newest", version=3)
+    reader = FakeReader(by_id=middle, lineage=[oldest, middle, newest])
+
+    detail = ExplorerReadService(reader).get_record_detail("middle")
+
+    assert detail is not None
+    assert detail.lineage == (oldest, middle, newest)
+    assert reader.calls == [("get_by_id", "middle"), ("get_lineage", "middle")]
+
+
+def test_missing_detail_is_none_and_reader_lineage_failures_propagate():
+    reader = FakeReader(by_id=None, by_source_id=None)
+    service = ExplorerReadService(reader)
+    assert service.get_record_detail("missing") is None
+    assert service.get_record_detail_by_source_id("missing-source") is None
+    assert reader.calls == [("get_by_id", "missing"), ("get_by_source_id", "missing-source")]
+
+    record = _record()
+    with pytest.raises(RuntimeError, match="cycle"):
+        ExplorerReadService(FakeReader(by_id=record, lineage=[record], error=RuntimeError("cycle"))).get_record_detail(record.id)

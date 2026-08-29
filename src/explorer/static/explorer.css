@@ -14,4 +14,10 @@ th, td { border: 1px solid #d7dce1; padding: .55rem; text-align: left; vertical-
 .overview { display: grid; gap: .75rem; }
 .overview div { display: grid; gap: .2rem; }
 .overview dd { margin: 0; font-size: 1.15rem; }
+.metadata { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.metadata div { display: grid; gap: .2rem; }
+.metadata dd { margin: 0; }
+.breakable { overflow-wrap: anywhere; }
+section { margin: 1.5rem 0; }
+pre { background: #fff; border: 1px solid #d7dce1; padding: .75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 40rem) { main { padding: 1rem; } table { font-size: .85rem; } }

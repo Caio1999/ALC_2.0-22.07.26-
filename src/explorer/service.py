@@ -40,6 +40,12 @@ class BrowseResponse:
     next_cursor: str | None
 
 
+@dataclass(frozen=True)
+class RecordDetail:
+    record: CoreRecord
+    lineage: tuple[CoreRecord, ...]
+
+
 class ExplorerReadService:
     """Composes factual reads; query construction remains in CoreRecordReader."""
 
@@ -77,6 +83,22 @@ class ExplorerReadService:
             if page.next_cursor is not None
             else None,
         )
+
+    def get_record_detail(self, record_id: str) -> RecordDetail | None:
+        """Read a record and only its persisted lineage, if any."""
+        return self._detail_from_record(self._reader.get_by_id(record_id))
+
+    def get_record_detail_by_source_id(self, source_id: str) -> RecordDetail | None:
+        """Read a record by source identifier and only its persisted lineage."""
+        return self._detail_from_record(self._reader.get_by_source_id(source_id))
+
+    def _detail_from_record(self, record: CoreRecord | None) -> RecordDetail | None:
+        if record is None:
+            return None
+        lineage = tuple(self._reader.get_lineage(record.id))
+        if len(lineage) == 1 and lineage[0].id == record.id:
+            lineage = ()
+        return RecordDetail(record=record, lineage=lineage)
 
     @staticmethod
     def _encode_cursor(cursor: RecordCursor) -> str:

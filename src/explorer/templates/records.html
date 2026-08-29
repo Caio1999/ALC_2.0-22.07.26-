@@ -16,7 +16,7 @@
       <table class="records">
         <thead><tr><th>Timestamp</th><th>Source</th><th>Type</th><th>Texto normalizado</th><th>Versão</th><th>ID</th></tr></thead>
         <tbody>{% for record in records %}
-          <tr><td>{{ record.timestamp }}</td><td>{{ record.source }}</td><td>{{ record.type }}</td><td class="normalized-text">{{ record.content.normalized_text }}</td><td>{{ record.version }}</td><td>{{ record.id }}</td></tr>
+          <tr><td>{{ record.timestamp }}</td><td>{{ record.source }}</td><td>{{ record.type }}</td><td class="normalized-text">{{ record.content.normalized_text }}</td><td>{{ record.version }}</td><td><a href="{{ url_for('record_detail', record_id=record.id) }}">{{ record.id }}</a></td></tr>
         {% endfor %}</tbody>
       </table>
     {% else %}

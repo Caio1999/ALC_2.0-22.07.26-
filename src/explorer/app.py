@@ -74,6 +74,14 @@ def _bad_records_request(request: Request, message: str) -> HTMLResponse:
     )
 
 
+def _detail_response(request: Request, detail: object) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name="record_detail.html",
+        context={"detail": detail},
+    )
+
+
 @app.get("/", response_class=HTMLResponse)
 def overview(
     request: Request,
@@ -129,3 +137,21 @@ def records(
             next_page_url=next_page_url,
         ),
     )
+
+
+@app.get("/records/by-source-id/{source_id}", response_class=HTMLResponse)
+def record_detail_by_source_id(
+    request: Request,
+    source_id: str,
+    service: ExplorerReadService = Depends(get_explorer_service),
+) -> HTMLResponse:
+    return _detail_response(request, service.get_record_detail_by_source_id(source_id))
+
+
+@app.get("/records/{record_id}", response_class=HTMLResponse)
+def record_detail(
+    request: Request,
+    record_id: str,
+    service: ExplorerReadService = Depends(get_explorer_service),
+) -> HTMLResponse:
+    return _detail_response(request, service.get_record_detail(record_id))

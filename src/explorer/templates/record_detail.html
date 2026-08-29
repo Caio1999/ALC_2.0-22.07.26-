@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Detalhe do registro | ALC Explorer{% endblock %}
+{% macro value(item) -%}{{ item if item is not none else "—" }}{%- endmacro %}
+{% block content %}
+  <h1>Detalhe do registro</h1>
+  {% if detail is none %}
+    <p>Ausência de evidência no Core para esta consulta ou período.</p>
+  {% else %}
+    {% set record = detail.record %}
+    <section>
+      <h2>Identidade / Core</h2>
+      <dl class="metadata">
+        <div><dt>ID</dt><dd class="breakable">{{ record.id }}</dd></div>
+        <div><dt>Source ID</dt><dd class="breakable">{% if record.source_id is not none %}<a href="{{ url_for('record_detail_by_source_id', source_id=record.source_id) }}">{{ record.source_id }}</a>{% else %}—{% endif %}</dd></div>
+        <div><dt>Source</dt><dd>{{ record.source }}</dd></div>
+        <div><dt>Type</dt><dd>{{ record.type }}</dd></div>
+        <div><dt>Timestamp</dt><dd>{{ record.timestamp }}</dd></div>
+        <div><dt>Status do sistema</dt><dd>{{ record.system_status }}</dd></div>
+      </dl>
+    </section>
+    <section>
+      <h2>Conteúdo</h2>
+      <h3>Texto bruto</h3><pre>{{ record.content.raw_text }}</pre>
+      <h3>Texto normalizado</h3><pre>{{ record.content.normalized_text }}</pre>
+    </section>
+    <section>
+      <h2>Provenance</h2>
+      <dl class="metadata">
+        <div><dt>Sistema de origem</dt><dd>{{ record.provenance.origin_system }}</dd></div>
+        <div><dt>Arquivo de origem</dt><dd>{{ value(record.provenance.origin_file) }}</dd></div>
+        <div><dt>Método de ingestão</dt><dd>{{ record.provenance.ingestion_method }}</dd></div>
+        <div><dt>Timestamp de ingestão</dt><dd>{{ record.provenance.ingestion_timestamp }}</dd></div>
+        <div><dt>Versão do parser</dt><dd>{{ record.provenance.parser_version }}</dd></div>
+        {% if record.provenance.ai_processing_context is not none %}
+          <div><dt>Serviço de processamento</dt><dd>{{ value(record.provenance.ai_processing_context.model_or_service_used) }}</dd></div>
+          <div><dt>Operação de processamento</dt><dd>{{ value(record.provenance.ai_processing_context.operation_type) }}</dd></div>
+        {% endif %}
+      </dl>
+    </section>
+    <section>
+      <h2>Versionamento / V4</h2>
+      <dl class="metadata">
+        <div><dt>Schema version</dt><dd>{{ record.schema_version }}</dd></div>
+        <div><dt>Versão</dt><dd>{{ record.version }}</dd></div>
+        <div><dt>Motivo da versão</dt><dd>{{ value(record.version_reason) }}</dd></div>
+        <div><dt>ID da versão anterior</dt><dd class="breakable">{{ value(record.previous_version_id) }}</dd></div>
+        <div><dt>Source item ID</dt><dd class="breakable">{{ value(record.source_item_id) }}</dd></div>
+        <div><dt>Source occurrence key</dt><dd class="breakable">{{ value(record.source_occurrence_key) }}</dd></div>
+        <div><dt>Source state SHA-256</dt><dd class="breakable">{{ value(record.source_state_sha256) }}</dd></div>
+        <div><dt>Record state SHA-256</dt><dd class="breakable">{{ value(record.record_state_sha256) }}</dd></div>
+      </dl>
+    </section>
+    {% if record.entities %}
+    <section><h2>Entidades</h2><ul>{% for entity in record.entities %}<li><strong>{{ entity.name }}</strong> — {{ entity.type }} ({{ entity.entity_id }}){% if entity.aliases %}; aliases: {{ entity.aliases }}{% endif %}{% if entity.mentions %}<ul>{% for mention in entity.mentions %}<li>{{ mention.context }} [{{ value(mention.start_char) }}, {{ value(mention.end_char) }}]</li>{% endfor %}</ul>{% endif %}</li>{% endfor %}</ul></section>
+    {% endif %}
+    {% if record.events %}
+    <section><h2>Eventos</h2><ul>{% for event in record.events %}<li><strong>{{ event.type }}</strong> ({{ event.event_id }}): {{ event.start_time }} — {{ value(event.end_time) }}<br>{{ event.description }}{% if event.participants %}<br>Participantes: {% for participant in event.participants %}{{ participant.entity_id }} ({{ participant.role }}){% if not loop.last %}, {% endif %}{% endfor %}{% endif %}{% if event.related_entities %}<br>Entidades relacionadas: {{ event.related_entities }}{% endif %}</li>{% endfor %}</ul></section>
+    {% endif %}
+    {% if record.relations %}
+    <section><h2>Relações</h2><ul>{% for relation in record.relations %}<li>{{ relation.from_id }} — {{ relation.relation_type }} → {{ relation.to_id }} ({{ relation.relation_id }})<br>{{ relation.evidence_context }}</li>{% endfor %}</ul></section>
+    {% endif %}
+    {% if detail.lineage %}
+    <section><h2>Histórico de versões</h2><ol>{% for item in detail.lineage %}<li>Versão {{ item.version }} — {{ item.timestamp }} — {{ value(item.version_reason) }} — <a href="{{ url_for('record_detail', record_id=item.id) }}">{{ item.id }}</a>{% if item.id == record.id %} (Registro aberto){% endif %}</li>{% endfor %}</ol></section>
+    {% endif %}
+  {% endif %}
+{% endblock %}

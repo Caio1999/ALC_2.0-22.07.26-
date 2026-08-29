@@ -3,16 +3,18 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from src.core.schema_models import Content, CoreRecord, Provenance
+from src.core.schema_models import Content, CoreRecord, Entity, Provenance, Relation
 from src.explorer.app import app, get_explorer_service
-from src.explorer.service import BrowseResponse, ExplorerOverview, SourceCount
+from src.explorer.service import BrowseResponse, ExplorerOverview, RecordDetail, SourceCount
 
 
 class FakeService:
-    def __init__(self, overview=None, response=None, error=None):
+    def __init__(self, overview=None, response=None, error=None, detail=None, source_detail=None):
         self.overview = overview or ExplorerOverview(0, (), None, None)
         self.response = response or BrowseResponse([], None)
         self.error = error
+        self.detail = detail
+        self.source_detail = source_detail
         self.requests = []
 
     def get_overview(self):
@@ -24,20 +26,28 @@ class FakeService:
             raise self.error
         return self.response
 
+    def get_record_detail(self, record_id):
+        return self.detail
+
+    def get_record_detail_by_source_id(self, source_id):
+        return self.source_detail
+
 
 def _client(service):
     app.dependency_overrides[get_explorer_service] = lambda: service
     return TestClient(app)
 
 
-def _record(text="literal text"):
-    return CoreRecord(
-        id="record-1", type="observation", source="daylio",
+def _record(text="literal text", record_id="record-1", source_id="source-1", **overrides):
+    values = dict(
+        id=record_id, type="observation", source="daylio", source_id=source_id,
         timestamp=datetime(2026, 8, 29, tzinfo=timezone.utc),
         content=Content(raw_text=text, normalized_text=text),
         provenance=Provenance(origin_system="daylio", ingestion_method="test", ingestion_timestamp=datetime(2026, 8, 29, tzinfo=timezone.utc), parser_version="test"),
         confidence=1.0,
     )
+    values.update(overrides)
+    return CoreRecord(**values)
 
 
 def test_overview_renders_factual_values_and_empty_core():
@@ -92,3 +102,50 @@ def test_core_text_is_escaped_and_routes_are_get_only_without_api_or_external_as
         for path in (Path("src/explorer/templates/base.html"), Path("src/explorer/static/explorer.css"))
     )
     assert "http://" not in template_and_asset_text and "https://" not in template_and_asset_text
+
+
+def test_browse_links_only_ids_to_detail_and_detail_renders_factual_fields():
+    record = _record("raw text")
+    browse = _client(FakeService(response=BrowseResponse([record], None))).get("/records")
+    assert 'href="http://testserver/records/record-1"' in browse.text
+
+    response = _client(FakeService(detail=RecordDetail(record, ()))).get("/records/record-1")
+    assert response.status_code == 200
+    for expected in ("raw text", "daylio", "source-1", "test", "1.1.0", "Texto normalizado"):
+        assert expected in response.text
+    assert 'href="http://testserver/records/by-source-id/source-1"' in response.text
+    assert "Histórico de versões" not in response.text
+    assert "confidence" not in response.text.lower()
+
+
+def test_detail_by_source_missing_and_lineage_are_factual_and_escaped():
+    oldest = _record("<script>alert(1)</script>", "oldest", "source-oldest")
+    current = _record(
+        "<script>raw</script>", "current", f"alc:v1:{'a' * 64}",
+        source_item_id="item-current", source_state_sha256="b" * 64,
+        record_state_sha256="c" * 64, previous_version_id="oldest",
+        version_reason="SOURCE_CHANGE", version=2,
+    )
+    current.provenance.origin_file = "<script>origin</script>"
+    current.relations = [Relation(relation_id="relation-1", from_id="oldest", to_id="current", relation_type="supports", weight=0.2, confidence=0.9, evidence_context="<script>evidence</script>")]
+    current.entities = [Entity(entity_id="entity-1", type="person", name="Alice", confidence=0.8)]
+    detail = RecordDetail(current, (oldest, current))
+    response = _client(FakeService(detail=detail, source_detail=detail)).get("/records/by-source-id/source-current")
+    assert response.status_code == 200
+    assert "Histórico de versões" in response.text
+    lineage_html = response.text.split("Histórico de versões", 1)[1]
+    assert lineage_html.index("oldest") < lineage_html.index("current")
+    assert "&lt;script&gt;origin&lt;/script&gt;" in response.text
+    assert "&lt;script&gt;evidence&lt;/script&gt;" in response.text
+    assert "&lt;script&gt;raw&lt;/script&gt;" in response.text
+    assert "<script>" not in response.text
+    for expected in ("item-current", "oldest", "SOURCE_CHANGE", "b" * 64, "c" * 64):
+        assert expected in response.text
+
+    missing_id = _client(FakeService()).get("/records/missing")
+    missing_source = _client(FakeService()).get("/records/by-source-id/missing")
+    expected = "Ausência de evidência no Core para esta consulta ou período."
+    assert missing_id.status_code == missing_source.status_code == 200
+    assert expected in missing_id.text and expected in missing_source.text
+    assert _client(FakeService()).post("/records/record-1").status_code == 405
+    assert _client(FakeService()).post("/records/by-source-id/source-1").status_code == 405
