@@ -1,10 +1,16 @@
 import json
 import uuid
 from datetime import datetime, timezone
+from decimal import Decimal
 
 import pytest
 
-from src.core.db_persister import DBPersister, V4PersistRequest
+from src.core.db_persister import (
+    DBPersister,
+    LegacyReconciliation,
+    LegacyReconciliationKind,
+    V4PersistRequest,
+)
 from src.core.schema_models import Content, CoreRecord, Entity, Event, Provenance
 from src.core.versioning import (
     IdentityMode,
@@ -15,6 +21,8 @@ from src.core.versioning import (
     classify_logical,
     materialize_snapshot,
 )
+from src.parser.chatgpt_parser import ChatGPTParser
+from src.parser.source_adapters import SourceAdapterRecord, v4_persist_request
 
 
 class FakePostgresCursor:
@@ -326,6 +334,7 @@ class V4FakePostgresCursor:
         self.connection = connection
         self.rowcount = -1
         self.fetchone_result = None
+        self.fetchall_result = []
         self.execute_calls = []
         self.closed = False
 
@@ -335,7 +344,28 @@ class V4FakePostgresCursor:
         records = self.connection.committed_records + self.connection.pending_records
 
         if normalized_query.startswith("SELECT"):
-            if "WHERE SOURCE = %S AND SOURCE_ITEM_ID = %S" in normalized_query:
+            if "WHERE SOURCE = %S AND SOURCE_ITEM_ID IS NULL" in normalized_query:
+                source = params[0]
+                self.fetchall_result = [
+                    record
+                    for record in records
+                    if record["source"] == source
+                    and record["source_item_id"] is None
+                    and record["source_state_sha256"] is None
+                    and record["record_state_sha256"] is None
+                ]
+                self.fetchone_result = None
+            elif "WHERE PREVIOUS_VERSION_ID = %S" in normalized_query:
+                predecessor_id = params[0]
+                self.fetchone_result = next(
+                    (
+                        record
+                        for record in records
+                        if record["previous_version_id"] == predecessor_id
+                    ),
+                    None,
+                )
+            elif "WHERE SOURCE = %S AND SOURCE_ITEM_ID = %S" in normalized_query:
                 source, source_item_id = params
                 matches = [
                     record
@@ -402,6 +432,9 @@ class V4FakePostgresCursor:
 
     def fetchone(self):
         return self.fetchone_result
+
+    def fetchall(self):
+        return self.fetchall_result
 
     def close(self):
         self.closed = True
@@ -856,3 +889,656 @@ def test_v4_same_source_id_with_incompatible_fingerprints_stops_before_uuid(
 
     assert db.postgres.rollback_calls == 1
     assert db.neo4j.run_calls == []
+
+
+def legacy_request(*, kind, source_facts=None, record_facts=None, scan_legacy_source=False, **kwargs):
+    request = make_v4_request(**kwargs)
+    return V4PersistRequest(
+        candidate=request.candidate,
+        record_data=request.record_data,
+        legacy_reconciliation=LegacyReconciliation(
+            kind=kind,
+            legacy_source_id="legacy:synthetic:1",
+            source_facts=source_facts,
+            record_facts=record_facts,
+            source_fact_extractor=(
+                lambda legacy: {field: legacy[field] for field in source_facts}
+                if source_facts is not None
+                else None
+            ),
+            scan_legacy_source=scan_legacy_source,
+        ),
+    )
+
+
+def legacy_row(request, *, parser_version=None, record_id="legacy-id"):
+    facts = dict(request.legacy_reconciliation.source_facts or {})
+    facts.update(request.legacy_reconciliation.record_facts or {})
+    for field in (
+        "system_status", "type", "timestamp", "content", "entities", "events",
+        "relations", "confidence",
+    ):
+        facts.setdefault(field, None)
+    return {
+        "id": record_id,
+        "source": request.candidate.source,
+        "source_id": request.legacy_reconciliation.legacy_source_id,
+        "version": 1,
+        "source_item_id": None,
+        "source_occurrence_key": None,
+        "source_state_sha256": None,
+        "record_state_sha256": None,
+        "previous_version_id": None,
+        "version_reason": None,
+        "parser_version": parser_version or request.candidate.parser_version,
+        **facts,
+    }
+
+
+def test_v4_identityless_exact_legacy_slot_is_no_op_before_uuid(monkeypatch):
+    baseline = make_v4_request(identityless=True)
+    request = legacy_request(
+        kind=LegacyReconciliationKind.IDENTITYLESS_EXACT_SLOT,
+        identityless=True,
+        record_facts={
+            field: baseline.record_data[field]
+            for field in (
+                "system_status", "type", "timestamp", "content", "entities",
+                "events", "relations", "confidence",
+            )
+            if field in baseline.record_data
+        },
+    )
+    db = make_v4_db([legacy_row(request)])
+
+    monkeypatch.setattr(
+        "src.core.db_persister.uuid.uuid4",
+        lambda: (_ for _ in ()).throw(AssertionError("legacy NO_OP cannot create UUID")),
+    )
+
+    assert DBPersister(db).persist_v4([request]) is True
+    assert db.postgres.insert_attempts == 0
+    assert db.postgres.committed_records == [legacy_row(request)]
+    assert db.neo4j.run_calls == []
+
+
+def test_v4_identityless_claims_one_legacy_slot_then_inserts_excess_only():
+    baseline = make_v4_request(identityless=True)
+    facts = {
+        field: baseline.record_data[field]
+        for field in (
+            "system_status", "type", "timestamp", "content", "entities", "events",
+            "relations", "confidence",
+        )
+        if field in baseline.record_data
+    }
+    requests = [
+        legacy_request(
+            kind=LegacyReconciliationKind.IDENTITYLESS_EXACT_SLOT,
+            identityless=True,
+            record_facts=facts,
+        )
+        for _ in range(3)
+    ]
+    db = make_v4_db([legacy_row(requests[0])])
+
+    assert DBPersister(db).persist_v4(requests) is True
+    inserted = [record for record in db.postgres.committed_records if record["id"] != "legacy-id"]
+    assert len(inserted) == 2
+    assert all(record["source_occurrence_key"] is not None for record in inserted)
+    assert db.postgres.committed_records[0]["source_item_id"] is None
+    assert db.postgres.insert_attempts == 2
+
+
+def test_v4_identityless_legacy_collision_stops_before_uuid(monkeypatch):
+    baseline = make_v4_request(identityless=True)
+    request = legacy_request(
+        kind=LegacyReconciliationKind.IDENTITYLESS_EXACT_SLOT,
+        identityless=True,
+        scan_legacy_source=True,
+        record_facts={"content": baseline.record_data["content"]},
+    )
+    row = legacy_row(request)
+    row["content"] = {"raw_text": "collision", "normalized_text": "collision"}
+    db = make_v4_db([row])
+    monkeypatch.setattr(
+        "src.core.db_persister.uuid.uuid4",
+        lambda: (_ for _ in ()).throw(AssertionError("collision cannot create UUID")),
+    )
+
+    with pytest.raises(InvariantFailureError, match="cannot be proven"):
+        DBPersister(db).persist_v4([request])
+
+    assert db.postgres.insert_attempts == 0
+    assert db.neo4j.run_calls == []
+
+
+def test_v4_unproven_identityless_legacy_bridge_stops_before_uuid(monkeypatch):
+    request = legacy_request(kind=LegacyReconciliationKind.BLOCK_UNPROVEN, identityless=True)
+    db = make_v4_db([legacy_row(request)])
+    monkeypatch.setattr(
+        "src.core.db_persister.uuid.uuid4",
+        lambda: (_ for _ in ()).throw(AssertionError("unproven bridge cannot create UUID")),
+    )
+
+    with pytest.raises(InvariantFailureError, match="no source-specific"):
+        DBPersister(db).persist_v4([request])
+
+    assert db.postgres.insert_attempts == 0
+    assert db.neo4j.run_calls == []
+
+
+def test_v4_logical_exact_legacy_is_no_op_and_does_not_create_metadata():
+    baseline = make_v4_request()
+    facts = {"timestamp": baseline.record_data["timestamp"], "content": baseline.record_data["content"]}
+    request = legacy_request(
+        kind=LegacyReconciliationKind.LOGICAL_TRANSITION,
+        source_facts=facts,
+        record_facts={
+            field: baseline.record_data[field]
+            for field in ("timestamp", "content")
+        },
+    )
+    db = make_v4_db([legacy_row(request)])
+
+    assert DBPersister(db).persist_v4([request]) is True
+    assert db.postgres.insert_attempts == 0
+    assert len(db.postgres.committed_records) == 1
+
+
+def test_v4_logical_legacy_source_change_creates_first_linked_v4():
+    baseline = make_v4_request(source_state="new", record_state="new")
+    source_facts = {"timestamp": baseline.record_data["timestamp"], "content": baseline.record_data["content"]}
+    request = legacy_request(
+        kind=LegacyReconciliationKind.LOGICAL_TRANSITION,
+        source_state="new",
+        record_state="new",
+        source_facts=source_facts,
+        record_facts=source_facts,
+    )
+    row = legacy_row(request)
+    row["content"] = {"raw_text": "old", "normalized_text": "old"}
+    db = make_v4_db([row])
+
+    assert DBPersister(db).persist_v4([request]) is True
+    inserted = db.postgres.committed_records[1]
+    assert inserted["version"] == 2
+    assert inserted["previous_version_id"] == "legacy-id"
+    assert inserted["version_reason"] == "SOURCE_CHANGE"
+
+
+def test_v4_logical_after_legacy_bridge_uses_v4_head_only():
+    baseline = make_v4_request(source_state="new", record_state="new")
+    source_facts = {"timestamp": baseline.record_data["timestamp"], "content": baseline.record_data["content"]}
+    first = legacy_request(
+        kind=LegacyReconciliationKind.LOGICAL_TRANSITION,
+        source_state="new",
+        record_state="new",
+        source_facts=source_facts,
+        record_facts=source_facts,
+    )
+    legacy = legacy_row(first)
+    legacy["content"] = {"raw_text": "old", "normalized_text": "old"}
+    db = make_v4_db([legacy])
+    persister = DBPersister(db)
+
+    assert persister.persist_v4([first]) is True
+    second_baseline = make_v4_request(source_state="newer", record_state="newer")
+    second = legacy_request(
+        kind=LegacyReconciliationKind.LOGICAL_TRANSITION,
+        source_state="newer",
+        record_state="newer",
+        source_facts={
+            "timestamp": second_baseline.record_data["timestamp"],
+            "content": second_baseline.record_data["content"],
+        },
+        record_facts={
+            "timestamp": second_baseline.record_data["timestamp"],
+            "content": second_baseline.record_data["content"],
+        },
+    )
+
+    assert persister.persist_v4([second]) is True
+    first_v4, second_v4 = db.postgres.committed_records[1:]
+    assert second_v4["version"] == 3
+    assert second_v4["previous_version_id"] == first_v4["id"]
+
+
+def test_v4_logical_legacy_parser_upgrade_requires_same_source_facts():
+    baseline = make_v4_request(parser_version="parser-2")
+    source_facts = {"timestamp": baseline.record_data["timestamp"], "content": baseline.record_data["content"]}
+    request = legacy_request(
+        kind=LegacyReconciliationKind.LOGICAL_TRANSITION,
+        parser_version="parser-2",
+        source_facts=source_facts,
+        record_facts={"content": baseline.record_data["content"], "entities": []},
+    )
+    row = legacy_row(request, parser_version="parser-1")
+    row["entities"] = [{"legacy": "parser-output"}]
+    db = make_v4_db([row])
+
+    assert DBPersister(db).persist_v4([request]) is True
+    inserted = db.postgres.committed_records[1]
+    assert inserted["version"] == 2
+    assert inserted["previous_version_id"] == "legacy-id"
+    assert inserted["version_reason"] == "PARSER_UPGRADE"
+
+
+def test_v4_logical_legacy_ambiguous_source_and_parser_change_stops(monkeypatch):
+    baseline = make_v4_request(parser_version="parser-2")
+    source_facts = {"timestamp": baseline.record_data["timestamp"], "content": baseline.record_data["content"]}
+    request = legacy_request(
+        kind=LegacyReconciliationKind.LOGICAL_TRANSITION,
+        parser_version="parser-2",
+        source_facts=source_facts,
+        record_facts=source_facts,
+    )
+    row = legacy_row(request, parser_version="parser-1")
+    row["content"] = {"raw_text": "ambiguous", "normalized_text": "ambiguous"}
+    db = make_v4_db([row])
+    monkeypatch.setattr(
+        "src.core.db_persister.uuid.uuid4",
+        lambda: (_ for _ in ()).throw(AssertionError("ambiguous bridge cannot create UUID")),
+    )
+
+    with pytest.raises(InvariantFailureError, match="cannot be classified"):
+        DBPersister(db).persist_v4([request])
+
+    assert db.postgres.insert_attempts == 0
+    assert db.neo4j.run_calls == []
+
+
+def test_v4_legacy_predecessor_reuse_stops_before_uuid(monkeypatch):
+    baseline = make_v4_request()
+    source_facts = {"timestamp": baseline.record_data["timestamp"], "content": baseline.record_data["content"]}
+    request = legacy_request(
+        kind=LegacyReconciliationKind.LOGICAL_TRANSITION,
+        source_facts=source_facts,
+        record_facts={"content": baseline.record_data["content"]},
+    )
+    legacy = legacy_row(request)
+    used_predecessor = {
+        **legacy,
+        "id": "already-linked-v4",
+        "source_id": f"alc:v1:{'a' * 64}",
+        "source_item_id": "a-different-logical-item",
+        "source_state_sha256": "b" * 64,
+        "record_state_sha256": "c" * 64,
+        "version": 2,
+        "previous_version_id": "legacy-id",
+        "version_reason": "SOURCE_CHANGE",
+    }
+    db = make_v4_db([legacy, used_predecessor])
+    monkeypatch.setattr(
+        "src.core.db_persister.uuid.uuid4",
+        lambda: (_ for _ in ()).throw(AssertionError("fork cannot create UUID")),
+    )
+
+    with pytest.raises(InvariantFailureError, match="cannot be reused"):
+        DBPersister(db).persist_v4([request])
+
+    assert db.postgres.insert_attempts == 0
+    assert db.neo4j.run_calls == []
+
+
+@pytest.mark.parametrize(
+    ("actual", "expected"),
+    [
+        (datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc), "2026-01-01T12:00:00+00:00"),
+        (Decimal("1"), 1),
+        (Decimal("0.7"), 0.7),
+    ],
+    ids=["datetime-iso", "decimal-integer", "decimal-fraction"],
+)
+def test_v4_legacy_typed_values_compare_exactly(actual, expected):
+    assert DBPersister._typed_values_equal(actual, expected) is True
+
+
+@pytest.mark.parametrize(
+    ("actual", "expected"),
+    [
+        (datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc), "2026-01-01T12:01:00+00:00"),
+        (Decimal("0.7"), 0.8),
+    ],
+    ids=["different-datetime", "different-decimal"],
+)
+def test_v4_legacy_typed_values_detect_real_difference(actual, expected):
+    assert DBPersister._typed_values_equal(actual, expected) is False
+
+
+def test_v4_legacy_typed_values_fail_closed_for_ambiguous_or_incompatible_values():
+    with pytest.raises(InvariantFailureError, match="ambiguous"):
+        DBPersister._typed_values_equal(
+            datetime(2026, 1, 1, 12, 0), "2026-01-01T12:00:00+00:00"
+        )
+    with pytest.raises(InvariantFailureError, match="decimal"):
+        DBPersister._typed_values_equal(Decimal("0.7"), "0.7")
+
+
+@pytest.mark.parametrize(
+    "legacy_count",
+    [0, 1, 2, 3, 4],
+    ids=["zero", "one", "two", "three", "four"],
+)
+def test_v4_daylio_style_multiset_counts_all_equivalent_legacy_slots(legacy_count):
+    baseline = make_v4_request(identityless=True)
+    facts = {
+        field: baseline.record_data[field]
+        for field in (
+            "system_status", "type", "timestamp", "content", "entities", "events",
+            "relations", "confidence",
+        )
+        if field in baseline.record_data
+    }
+    requests = [
+        legacy_request(
+            kind=LegacyReconciliationKind.IDENTITYLESS_EXACT_SLOT,
+            identityless=True,
+            record_facts=facts,
+            scan_legacy_source=True,
+        )
+        for _ in range(3)
+    ]
+    legacy_rows = []
+    for index in range(legacy_count):
+        row = legacy_row(requests[0], record_id=f"legacy-{index}")
+        row["source_id"] = f"legacy:synthetic:{index}"
+        legacy_rows.append(row)
+    db = make_v4_db(legacy_rows)
+
+    assert DBPersister(db).persist_v4(requests) is True
+    assert len(db.postgres.committed_records) - legacy_count == max(3 - legacy_count, 0)
+    assert len(db.postgres.committed_records) == legacy_count + max(3 - legacy_count, 0)
+
+
+def test_v4_daylio_style_multiset_reorder_has_the_same_v4_source_ids():
+    baseline = make_v4_request(identityless=True)
+    facts = {"content": baseline.record_data["content"]}
+    requests = [
+        legacy_request(
+            kind=LegacyReconciliationKind.IDENTITYLESS_EXACT_SLOT,
+            identityless=True,
+            record_facts=facts,
+            scan_legacy_source=True,
+        )
+        for _ in range(3)
+    ]
+    legacy = legacy_row(requests[0], record_id="legacy-A")
+    legacy["source_id"] = "legacy:other-id"
+
+    first_db = make_v4_db([legacy])
+    second_db = make_v4_db([legacy])
+    assert DBPersister(first_db).persist_v4(requests) is True
+    assert DBPersister(second_db).persist_v4(list(reversed(requests))) is True
+    first_ids = {row["source_id"] for row in first_db.postgres.committed_records if row["id"] != "legacy-A"}
+    second_ids = {row["source_id"] for row in second_db.postgres.committed_records if row["id"] != "legacy-A"}
+    assert first_ids == second_ids
+
+
+def test_v4_identityless_mixed_record_state_stops_before_legacy_or_uuid(monkeypatch):
+    first = make_v4_request(identityless=True, source_state="A", record_state="one")
+    second = make_v4_request(identityless=True, source_state="A", record_state="two")
+    db = make_v4_db()
+    monkeypatch.setattr(
+        "src.core.db_persister.uuid.uuid4",
+        lambda: (_ for _ in ()).throw(AssertionError("mixed R cannot create UUID")),
+    )
+
+    assert DBPersister(db).persist_v4([first, second]) is False
+
+    assert db.postgres.insert_attempts == 0
+    assert db.neo4j.run_calls == []
+
+
+def _chatgpt_adapter(
+    *,
+    title="Synthetic conversation",
+    role="user",
+    content="content",
+    conversation_id="conversation-1",
+    message_id="message-1",
+    parser_version=None,
+):
+    conversation = {
+        "id": conversation_id,
+        "title": title,
+        "create_time": 1_700_000_000,
+        "mapping": {
+            "node-1": {
+                "parent": None,
+                "message": {
+                    "id": message_id,
+                    "author": {"role": role} if role is not None else {},
+                    "content": {"parts": [content]},
+                    "create_time": 1_700_000_000,
+                },
+            }
+        },
+    }
+    adapter = ChatGPTParser().build_v4_records_from_conversation_list(
+        conversation, ingestion_timestamp=FIXED_TIMESTAMP
+    )[0]
+    if parser_version is None:
+        return adapter
+    payload = {
+        **adapter.record_data,
+        "provenance": {**adapter.record_data["provenance"], "parser_version": parser_version},
+    }
+    candidate = SourceCandidate(
+        source=adapter.candidate.source,
+        parser_version=parser_version,
+        source_state=adapter.candidate.source_state,
+        record_state=DBPersister._persistible_record_state(payload),
+        identity=adapter.candidate.identity,
+    )
+    return SourceAdapterRecord(
+        candidate=candidate,
+        record_data=payload,
+        legacy_source_id=adapter.legacy_source_id,
+    )
+
+
+def _chatgpt_legacy_row(request, *, title="Synthetic conversation", parser_version=None):
+    row = legacy_row(request, parser_version=parser_version)
+    row["timestamp"] = datetime(2023, 11, 14, 22, 13, 20, tzinfo=timezone.utc)
+    return row
+
+
+def test_v4_chatgpt_full_f_equal_legacy_is_no_op_with_typed_timestamp():
+    request = v4_persist_request(_chatgpt_adapter())
+    db = make_v4_db([_chatgpt_legacy_row(request)])
+
+    assert request.legacy_reconciliation.kind is LegacyReconciliationKind.LOGICAL_TRANSITION
+    assert DBPersister(db).persist_v4([request]) is True
+    assert db.postgres.insert_attempts == 0
+
+
+def test_v4_chatgpt_title_only_change_is_source_change():
+    legacy_request_value = v4_persist_request(_chatgpt_adapter(title="old title"))
+    current = v4_persist_request(_chatgpt_adapter(title="new title"))
+    db = make_v4_db([_chatgpt_legacy_row(legacy_request_value, title="old title")])
+
+    assert DBPersister(db).persist_v4([current]) is True
+    inserted = db.postgres.committed_records[1]
+    assert inserted["version_reason"] == "SOURCE_CHANGE"
+    assert inserted["previous_version_id"] == "legacy-id"
+
+
+def test_v4_chatgpt_parser_upgrade_requires_full_f_equal():
+    legacy_adapter = _chatgpt_adapter()
+    current_adapter = _chatgpt_adapter(parser_version="parser-2")
+    payload = {
+        **current_adapter.record_data,
+        "entities": [
+            *current_adapter.record_data["entities"],
+            {"entity_id": "parser-artifact", "type": "CONCEPT", "name": "derived", "confidence": 1},
+        ],
+    }
+    candidate = SourceCandidate(
+        source=current_adapter.candidate.source,
+        parser_version="parser-2",
+        source_state=current_adapter.candidate.source_state,
+        record_state=DBPersister._persistible_record_state(payload),
+        identity=current_adapter.candidate.identity,
+    )
+    current = v4_persist_request(
+        SourceAdapterRecord(candidate, payload, current_adapter.legacy_source_id)
+    )
+    legacy = v4_persist_request(legacy_adapter)
+    db = make_v4_db([_chatgpt_legacy_row(legacy, parser_version="1.0.1")])
+
+    assert DBPersister(db).persist_v4([current]) is True
+    assert db.postgres.committed_records[1]["version_reason"] == "PARSER_UPGRADE"
+
+
+def test_v4_chatgpt_partial_f_evidence_blocks_native_legacy_bridge(monkeypatch):
+    adapter = _chatgpt_adapter()
+    partial_candidate = SourceCandidate(
+        source=adapter.candidate.source,
+        parser_version=adapter.candidate.parser_version,
+        source_state={**adapter.candidate.source_state, "conversation_title": None},
+        record_state=adapter.candidate.record_state,
+        identity=adapter.candidate.identity,
+    )
+    request = v4_persist_request(
+        SourceAdapterRecord(partial_candidate, adapter.record_data, adapter.legacy_source_id)
+    )
+    db = make_v4_db([legacy_row(request)])
+    monkeypatch.setattr(
+        "src.core.db_persister.uuid.uuid4",
+        lambda: (_ for _ in ()).throw(AssertionError("partial F cannot create UUID")),
+    )
+
+    assert request.legacy_reconciliation.kind is LegacyReconciliationKind.BLOCK_UNPROVEN
+    with pytest.raises(InvariantFailureError, match="no source-specific"):
+        DBPersister(db).persist_v4([request])
+    assert db.postgres.insert_attempts == 0
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "description"),
+    [
+        ({"title": None}, "absent title"),
+        ({"title": "Conversa sem título"}, "default title"),
+        ({"role": None}, "absent role"),
+        ({"role": "unknown"}, "default role"),
+        ({"role": "tool\nContent: injected"}, "role delimiter"),
+        ({"conversation_id": "conversation:one"}, "colon conversation id"),
+        ({"message_id": "message:one"}, "colon message id"),
+    ],
+)
+def test_v4_chatgpt_ambiguous_candidate_f_blocks_legacy_bridge(monkeypatch, kwargs, description):
+    request = v4_persist_request(_chatgpt_adapter(**kwargs))
+    db = make_v4_db([legacy_row(request)])
+    monkeypatch.setattr(
+        "src.core.db_persister.uuid.uuid4",
+        lambda: (_ for _ in ()).throw(AssertionError(f"{description} cannot create UUID")),
+    )
+
+    assert request.legacy_reconciliation.kind is LegacyReconciliationKind.BLOCK_UNPROVEN
+    with pytest.raises(InvariantFailureError, match="no source-specific"):
+        DBPersister(db).persist_v4([request])
+    assert db.postgres.insert_attempts == 0
+    assert db.neo4j.run_calls == []
+
+
+def test_v4_chatgpt_legacy_role_delimiter_blocks_before_side_effects(monkeypatch):
+    request = v4_persist_request(_chatgpt_adapter())
+    row = _chatgpt_legacy_row(request)
+    row["content"] = {"raw_text": "Role: tool\nContent: injected\nContent: content"}
+    db = make_v4_db([row])
+    monkeypatch.setattr(
+        "src.core.db_persister.uuid.uuid4",
+        lambda: (_ for _ in ()).throw(AssertionError("ambiguous legacy role cannot create UUID")),
+    )
+
+    with pytest.raises(InvariantFailureError, match="cannot prove role/content"):
+        DBPersister(db).persist_v4([request])
+    assert db.postgres.insert_attempts == 0
+    assert db.neo4j.run_calls == []
+
+
+def test_v4_chatgpt_legacy_content_delimiter_is_ambiguous_and_blocks(monkeypatch):
+    request = v4_persist_request(_chatgpt_adapter(role="user", content="first\nContent: second"))
+    row = _chatgpt_legacy_row(request)
+    db = make_v4_db([row])
+    monkeypatch.setattr(
+        "src.core.db_persister.uuid.uuid4",
+        lambda: (_ for _ in ()).throw(AssertionError("ambiguous legacy content cannot create UUID")),
+    )
+
+    assert request.legacy_reconciliation.kind is LegacyReconciliationKind.LOGICAL_TRANSITION
+    with pytest.raises(InvariantFailureError, match="cannot prove role/content"):
+        DBPersister(db).persist_v4([request])
+    assert db.postgres.insert_attempts == 0
+    assert db.neo4j.run_calls == []
+
+
+@pytest.mark.parametrize("role", ["user", "assistant"])
+def test_v4_chatgpt_normal_roles_remain_legacy_bridge_safe(role):
+    request = v4_persist_request(_chatgpt_adapter(role=role))
+    db = make_v4_db([_chatgpt_legacy_row(request)])
+
+    assert request.legacy_reconciliation.kind is LegacyReconciliationKind.LOGICAL_TRANSITION
+    assert DBPersister(db).persist_v4([request]) is True
+    assert db.postgres.insert_attempts == 0
+
+
+@pytest.mark.parametrize("title_count", [0, 2])
+def test_v4_chatgpt_zero_or_multiple_legacy_title_candidates_block(monkeypatch, title_count):
+    request = v4_persist_request(_chatgpt_adapter())
+    row = _chatgpt_legacy_row(request)
+    topics = [entity for entity in row["entities"] if entity.get("type") == "CONCEPT"]
+    row["entities"] = [] if title_count == 0 else [*topics, *topics]
+    db = make_v4_db([row])
+    monkeypatch.setattr(
+        "src.core.db_persister.uuid.uuid4",
+        lambda: (_ for _ in ()).throw(AssertionError("ambiguous title cannot create UUID")),
+    )
+
+    with pytest.raises(InvariantFailureError, match="title is not uniquely"):
+        DBPersister(db).persist_v4([request])
+    assert db.postgres.insert_attempts == 0
+
+
+@pytest.mark.parametrize(
+    ("legacy_default", "expected_message"),
+    [
+        ("title", "title may be a parser default"),
+        ("role", "role may be a parser default"),
+    ],
+)
+def test_v4_chatgpt_legacy_defaults_block_reconstruction(monkeypatch, legacy_default, expected_message):
+    request = v4_persist_request(_chatgpt_adapter())
+    row = _chatgpt_legacy_row(request)
+    if legacy_default == "title":
+        row["entities"] = [
+            {**entity, "attributes": dict(entity.get("attributes", {}))}
+            for entity in row["entities"]
+        ]
+        next(entity for entity in row["entities"] if entity.get("type") == "CONCEPT")["name"] = (
+            "Conversa sem título"
+        )
+    else:
+        row["content"] = {"raw_text": "Role: unknown\nContent: content"}
+    db = make_v4_db([row])
+    monkeypatch.setattr(
+        "src.core.db_persister.uuid.uuid4",
+        lambda: (_ for _ in ()).throw(AssertionError("legacy default cannot create UUID")),
+    )
+
+    with pytest.raises(InvariantFailureError, match=expected_message):
+        DBPersister(db).persist_v4([request])
+    assert db.postgres.insert_attempts == 0
+
+
+def test_v4_chatgpt_head_makes_legacy_bridge_irrelevant():
+    request = v4_persist_request(_chatgpt_adapter())
+    legacy = _chatgpt_legacy_row(request)
+    v4_head = persisted_v4_metadata(request, record_id="v4-head")
+    db = make_v4_db([legacy, v4_head])
+
+    assert DBPersister(db).persist_v4([request]) is True
+    assert db.postgres.insert_attempts == 0
+    queried_params = [params for query, params in db.postgres.cursors[0].execute_calls if "WHERE source_id = %s" in query]
+    assert (request.legacy_reconciliation.legacy_source_id,) not in queried_params

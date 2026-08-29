@@ -2,7 +2,11 @@
 import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, List
+from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
+from enum import Enum
+from math import isfinite
+from typing import Any, Callable, List, Sequence
 
 from src.core.schema_models import CoreRecord
 from src.core.db_connection import DBConnection
@@ -15,11 +19,37 @@ from src.core.versioning import (
     VersionDecision,
     VersionDecisionKind,
     VersionHead,
+    VersionReason,
     classify_identityless,
     classify_logical,
     materialize_snapshot,
     record_state_sha256,
+    v4_source_id,
 )
+
+
+class LegacyReconciliationKind(str, Enum):
+    """Source-adjudicated legacy outcomes the persister may validate."""
+
+    IDENTITYLESS_EXACT_SLOT = "IDENTITYLESS_EXACT_SLOT"
+    LOGICAL_TRANSITION = "LOGICAL_TRANSITION"
+    BLOCK_UNPROVEN = "BLOCK_UNPROVEN"
+
+
+@dataclass(frozen=True)
+class LegacyReconciliation:
+    """Minimal generic evidence supplied by a source-specific adapter.
+
+    The persister compares the declared projections with a legacy row, but it
+    never derives source identity or those projections itself.
+    """
+
+    kind: LegacyReconciliationKind
+    legacy_source_id: str | None
+    source_facts: Mapping[str, Any] | None = None
+    record_facts: Mapping[str, Any] | None = None
+    scan_legacy_source: bool = False
+    source_fact_extractor: Callable[[Mapping[str, Any]], Mapping[str, Any]] | None = None
 
 
 @dataclass(frozen=True)
@@ -28,6 +58,7 @@ class V4PersistRequest:
 
     candidate: SourceCandidate
     record_data: Mapping[str, Any]
+    legacy_reconciliation: LegacyReconciliation | None = None
 
 
 class DBPersister:
@@ -182,14 +213,23 @@ class DBPersister:
         neo4j_session = self.neo4j.session()
         inserted_records: List[CoreRecord] = []
         skipped_count = 0
+        claimed_legacy_ids: set[str] = set()
 
         try:
             materialized = materialize_snapshot(
                 [request.candidate for request in requests]
             )
+            self._validate_identityless_snapshot(materialized)
             for request, candidate in zip(requests, materialized, strict=True):
                 self._validate_v4_record_state(request, candidate)
                 decision = self._classify_v4(postgres_cursor, candidate)
+                decision = self._reconcile_legacy(
+                    postgres_cursor,
+                    candidate,
+                    decision,
+                    request.legacy_reconciliation,
+                    claimed_legacy_ids,
+                )
                 if decision.kind is VersionDecisionKind.NO_OP:
                     skipped_count += 1
                     continue
@@ -227,6 +267,25 @@ class DBPersister:
         finally:
             postgres_cursor.close()
             neo4j_session.close()
+
+    @staticmethod
+    def _validate_identityless_snapshot(
+        materialized: Sequence[MaterializedCandidate],
+    ) -> None:
+        """Reject indistinguishable identityless facts with conflicting R."""
+
+        record_hashes_by_fingerprint: dict[tuple[str, str], set[str]] = {}
+        for candidate in materialized:
+            if candidate.candidate.identity.mode is IdentityMode.LOGICAL:
+                continue
+            key = (candidate.candidate.source, candidate.source_state_sha256)
+            record_hashes_by_fingerprint.setdefault(key, set()).add(
+                candidate.record_state_sha256
+            )
+        if any(len(record_hashes) > 1 for record_hashes in record_hashes_by_fingerprint.values()):
+            raise InvariantFailureError(
+                "identityless snapshot has equal source facts with incompatible record states"
+            )
 
     @staticmethod
     def _classify_v4(postgres_cursor, candidate: MaterializedCandidate) -> VersionDecision:
@@ -283,6 +342,316 @@ class DBPersister:
             return decision
         DBPersister._assert_compatible_row(candidate, decision, row)
         return classify_identityless(candidate, candidate)
+
+    @staticmethod
+    def _reconcile_legacy(
+        postgres_cursor,
+        candidate: MaterializedCandidate,
+        decision: VersionDecision,
+        reconciliation: LegacyReconciliation | None,
+        claimed_legacy_ids: set[str],
+    ) -> VersionDecision:
+        """Validate a source-provided legacy proof before a first V4 INSERT."""
+
+        if reconciliation is None or decision.kind is not VersionDecisionKind.NEW_RECORD:
+            return decision
+        if not reconciliation.scan_legacy_source and not reconciliation.legacy_source_id:
+            raise InvariantFailureError("legacy reconciliation requires a source_id")
+
+        rows = (
+            DBPersister._select_legacy_source_rows(
+                postgres_cursor, candidate.candidate.source
+            )
+            if reconciliation.scan_legacy_source
+            else [
+                DBPersister._select_legacy_source_id(
+                    postgres_cursor, reconciliation.legacy_source_id
+                )
+            ]
+        )
+        rows = [row for row in rows if row is not None]
+        if not rows:
+            return decision
+
+        if reconciliation.kind is LegacyReconciliationKind.BLOCK_UNPROVEN:
+            raise InvariantFailureError(
+                "legacy row exists but no source-specific reconciliation was proven"
+            )
+
+        if reconciliation.kind is LegacyReconciliationKind.IDENTITYLESS_EXACT_SLOT:
+            if candidate.candidate.identity.mode is IdentityMode.LOGICAL:
+                raise InvariantFailureError(
+                    "identityless legacy reconciliation cannot carry logical lineage"
+                )
+            matching_legacy_ids: list[str] = []
+            for row in rows:
+                legacy = DBPersister._legacy_row_values(row)
+                DBPersister._assert_legacy_row_shape(candidate, legacy, reconciliation)
+                facts_match = DBPersister._legacy_facts_match(
+                    legacy, reconciliation.record_facts
+                )
+                if facts_match:
+                    matching_legacy_ids.append(legacy["id"])
+                elif legacy["source_id"] == reconciliation.legacy_source_id:
+                    raise InvariantFailureError(
+                        "identityless legacy hint exists but exact facts cannot be proven"
+                    )
+            legacy_id = next(
+                (
+                    row_id
+                    for row_id in matching_legacy_ids
+                    if row_id not in claimed_legacy_ids
+                ),
+                None,
+            )
+            if legacy_id is None:
+                return decision
+            claimed_legacy_ids.add(legacy_id)
+            return VersionDecision(
+                kind=VersionDecisionKind.NO_OP,
+                version=None,
+                previous_version_id=None,
+                version_reason=None,
+                source_id=None,
+            )
+
+        if reconciliation.kind is not LegacyReconciliationKind.LOGICAL_TRANSITION:
+            raise InvariantFailureError("unknown legacy reconciliation result")
+        if reconciliation.source_facts is None or reconciliation.source_fact_extractor is None:
+            raise InvariantFailureError("legacy logical source facts are not fully provable")
+        if reconciliation.record_facts is None:
+            raise InvariantFailureError("legacy logical record facts are not fully provable")
+        legacy = DBPersister._legacy_row_values(rows[0])
+        DBPersister._assert_legacy_row_shape(candidate, legacy, reconciliation)
+        if candidate.candidate.identity.mode is not IdentityMode.LOGICAL:
+            raise InvariantFailureError(
+                "legacy logical bridge requires a demonstrated logical identity"
+            )
+        if legacy["id"] in claimed_legacy_ids or DBPersister._legacy_predecessor_used(
+            postgres_cursor, legacy["id"]
+        ):
+            raise InvariantFailureError("legacy predecessor cannot be reused")
+
+        source_same = DBPersister._typed_values_equal(
+            reconciliation.source_fact_extractor(legacy), reconciliation.source_facts
+        )
+        record_same = DBPersister._legacy_facts_match(
+            legacy, reconciliation.record_facts
+        )
+        if source_same and record_same:
+            return VersionDecision(
+                kind=VersionDecisionKind.NO_OP,
+                version=None,
+                previous_version_id=None,
+                version_reason=None,
+                source_id=None,
+            )
+        if not source_same:
+            if legacy["parser_version"] != candidate.candidate.parser_version:
+                raise InvariantFailureError(
+                    "legacy source and parser changes cannot be classified uniquely"
+                )
+            kind = VersionDecisionKind.SOURCE_CHANGE
+            reason = "SOURCE_CHANGE"
+        elif legacy["parser_version"] != candidate.candidate.parser_version:
+            kind = VersionDecisionKind.PARSER_UPGRADE
+            reason = "PARSER_UPGRADE"
+        else:
+            raise InvariantFailureError(
+                "legacy source facts are unchanged while record facts diverge"
+            )
+
+        version = legacy["version"] + 1
+        source_id = v4_source_id(
+            source=candidate.candidate.source,
+            source_item_id=candidate.source_item_id,
+            source_occurrence_key=candidate.source_occurrence_key,
+            version=version,
+            source_state_hash=candidate.source_state_sha256,
+            record_state_hash=candidate.record_state_sha256,
+        )
+        claimed_legacy_ids.add(legacy["id"])
+        return VersionDecision(
+            kind=kind,
+            version=version,
+            previous_version_id=legacy["id"],
+            version_reason=VersionReason(reason),
+            source_id=source_id,
+        )
+
+    @staticmethod
+    def _legacy_predecessor_used(postgres_cursor, legacy_id: str) -> bool:
+        postgres_cursor.execute(
+            "SELECT id FROM core_records WHERE previous_version_id = %s",
+            (legacy_id,),
+        )
+        return postgres_cursor.fetchone() is not None
+
+    @staticmethod
+    def _select_legacy_source_id(postgres_cursor, source_id: str):
+        postgres_cursor.execute(
+            """
+            SELECT
+                id, source, source_id, system_status, type, timestamp, content,
+                entities, events, relations, confidence, version,
+                source_item_id, source_occurrence_key, source_state_sha256,
+                record_state_sha256, previous_version_id, version_reason,
+                provenance ->> 'parser_version'
+            FROM core_records
+            WHERE source_id = %s
+            """,
+            (source_id,),
+        )
+        return postgres_cursor.fetchone()
+
+    @staticmethod
+    def _select_legacy_source_rows(postgres_cursor, source: str) -> list[Any]:
+        postgres_cursor.execute(
+            """
+            SELECT
+                id, source, source_id, system_status, type, timestamp, content,
+                entities, events, relations, confidence, version,
+                source_item_id, source_occurrence_key, source_state_sha256,
+                record_state_sha256, previous_version_id, version_reason,
+                provenance ->> 'parser_version'
+            FROM core_records
+            WHERE source = %s
+              AND source_item_id IS NULL
+              AND source_state_sha256 IS NULL
+              AND record_state_sha256 IS NULL
+            """,
+            (source,),
+        )
+        return list(postgres_cursor.fetchall())
+
+    @staticmethod
+    def _legacy_row_values(row) -> dict[str, Any]:
+        return DBPersister._row_values(
+            row,
+            (
+                "id", "source", "source_id", "system_status", "type", "timestamp",
+                "content", "entities", "events", "relations", "confidence", "version",
+                "source_item_id", "source_occurrence_key", "source_state_sha256",
+                "record_state_sha256", "previous_version_id", "version_reason",
+                "parser_version",
+            ),
+        )
+
+    @staticmethod
+    def _assert_legacy_row_shape(
+        candidate: MaterializedCandidate,
+        legacy: Mapping[str, Any],
+        reconciliation: LegacyReconciliation,
+    ) -> None:
+        if legacy["source"] != candidate.candidate.source:
+            raise InvariantFailureError("legacy reconciliation source is incompatible")
+        if (
+            not reconciliation.scan_legacy_source
+            and legacy["source_id"] != reconciliation.legacy_source_id
+        ):
+            raise InvariantFailureError("legacy reconciliation source_id is incompatible")
+        if any(
+            legacy[field] is not None
+            for field in (
+                "source_item_id", "source_occurrence_key", "source_state_sha256",
+                "record_state_sha256", "previous_version_id", "version_reason",
+            )
+        ) or legacy["version"] != 1:
+            raise InvariantFailureError("legacy reconciliation row is not an untouched legacy row")
+        if not isinstance(legacy["id"], str) or not legacy["id"]:
+            raise InvariantFailureError("legacy reconciliation row has no usable id")
+
+    @staticmethod
+    def _legacy_facts_match(
+        legacy: Mapping[str, Any], expected: Mapping[str, Any] | None,
+    ) -> bool:
+        if not expected:
+            return False
+        return DBPersister._typed_values_equal(
+            {field: legacy.get(field) for field in expected}, expected
+        )
+
+    @staticmethod
+    def _assert_legacy_facts(
+        legacy: Mapping[str, Any],
+        expected: Mapping[str, Any] | None,
+        label: str,
+    ) -> None:
+        if not DBPersister._legacy_facts_match(legacy, expected):
+            raise InvariantFailureError(f"{label} cannot be proven exactly")
+
+    @staticmethod
+    def _typed_values_equal(actual: Any, expected: Any) -> bool:
+        """Compare a cursor value against JSON-domain evidence without coercion."""
+
+        if isinstance(actual, datetime):
+            expected_datetime = DBPersister._expected_datetime(expected)
+            if (actual.tzinfo is None) != (expected_datetime.tzinfo is None):
+                raise InvariantFailureError("legacy datetime timezone evidence is ambiguous")
+            if actual.tzinfo is None:
+                return actual == expected_datetime
+            return actual.astimezone(timezone.utc) == expected_datetime.astimezone(timezone.utc)
+        if isinstance(actual, Decimal):
+            try:
+                if isinstance(expected, bool) or not isinstance(
+                    expected, (Decimal, int, float)
+                ):
+                    raise TypeError
+                if isinstance(expected, float) and not isfinite(expected):
+                    raise TypeError
+                return actual == Decimal(str(expected))
+            except (InvalidOperation, TypeError, ValueError) as error:
+                raise InvariantFailureError(
+                    "legacy decimal evidence is not exactly comparable"
+                ) from error
+        if isinstance(actual, Mapping):
+            if not isinstance(expected, Mapping) or set(actual) != set(expected):
+                if not isinstance(expected, Mapping):
+                    raise InvariantFailureError("legacy mapping evidence is incompatible")
+                return False
+            return all(
+                DBPersister._typed_values_equal(actual[key], expected[key])
+                for key in sorted(actual)
+            )
+        if isinstance(actual, Sequence) and not isinstance(actual, (str, bytes, bytearray)):
+            if not isinstance(expected, Sequence) or isinstance(
+                expected, (str, bytes, bytearray)
+            ):
+                raise InvariantFailureError("legacy sequence evidence is incompatible")
+            if len(actual) != len(expected):
+                return False
+            return all(
+                DBPersister._typed_values_equal(left, right)
+                for left, right in zip(actual, expected, strict=True)
+            )
+        if actual is None:
+            return expected is None
+        if isinstance(actual, bool):
+            if not isinstance(expected, bool):
+                raise InvariantFailureError("legacy boolean evidence is incompatible")
+            return actual == expected
+        if isinstance(actual, int):
+            if isinstance(expected, bool) or not isinstance(expected, int):
+                raise InvariantFailureError("legacy integer evidence is incompatible")
+            return actual == expected
+        if isinstance(actual, str):
+            if not isinstance(expected, str):
+                raise InvariantFailureError("legacy text evidence is incompatible")
+            return actual == expected
+        raise InvariantFailureError(
+            f"legacy value type {type(actual).__name__} is not safely comparable"
+        )
+
+    @staticmethod
+    def _expected_datetime(expected: Any) -> datetime:
+        if isinstance(expected, datetime):
+            return expected
+        if not isinstance(expected, str):
+            raise InvariantFailureError("legacy datetime evidence is incompatible")
+        try:
+            return datetime.fromisoformat(expected.replace("Z", "+00:00"))
+        except ValueError as error:
+            raise InvariantFailureError("legacy datetime evidence is invalid") from error
 
     @staticmethod
     def _ensure_source_id_absent(

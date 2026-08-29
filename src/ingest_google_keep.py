@@ -11,7 +11,7 @@ import hashlib
 import logging
 import sys
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, List
 
@@ -26,6 +26,7 @@ from src.core.schema_models import (
     Provenance,
 )
 from src.parser.google_keep_parser import GoogleKeepParser
+from src.parser.source_adapters import v4_persist_request
 
 logging.basicConfig(
     level=logging.INFO,
@@ -209,20 +210,22 @@ def main(raw_path: str) -> None:
     logger.info("Iniciando ingestão do Google Keep a partir de: %s", raw_path)
 
     parser = GoogleKeepParser()
-    parsed_records = parser.parse(raw_path)
+    adapted = parser.build_v4_records(
+        raw_path, ingestion_timestamp=datetime.now(timezone.utc)
+    )
 
-    if not parsed_records:
+    if not adapted:
         logger.warning("Nenhum registro extraído. Abortando ingestão.")
         return
 
-    logger.info("Total de notas extraídas do Keep: %d", len(parsed_records))
-
-    normalized_records: List[CoreRecord] = [_normalize_record(r) for r in parsed_records]
+    logger.info("Total de notas V4 extraídas do Keep: %d", len(adapted))
 
     try:
         with DBConnection() as db:
             persister = DBPersister(db)
-            success = persister.persist(normalized_records)
+            success = persister.persist_v4(
+                [v4_persist_request(record) for record in adapted]
+            )
 
         if success:
             logger.info("Ingestão do Google Keep concluída com sucesso.")

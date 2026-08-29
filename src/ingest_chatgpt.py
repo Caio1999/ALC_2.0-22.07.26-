@@ -5,23 +5,30 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.parser.chatgpt_parser import ChatGPTParser
 from src.core.db_connection import DBConnection
 from src.core.db_persister import DBPersister
+from src.parser.source_adapters import v4_persist_request
 
 def ingest_chatgpt(zip_path: str) -> bool:
     parser = ChatGPTParser()
-    records = parser.parse(zip_path)
+    from datetime import datetime, timezone
 
-    if not records:
+    adapted = parser.build_v4_records(
+        zip_path, ingestion_timestamp=datetime.now(timezone.utc)
+    )
+
+    if not adapted:
         print("Nenhum registro encontrado no ZIP.")
         return False
 
-    print(f"Parseou {len(records)} mensagens. Conectando aos bancos...")
+    print(f"Parseou {len(adapted)} mensagens V4. Conectando aos bancos...")
 
     with DBConnection() as db:
         persister = DBPersister(db)
-        success = persister.persist(records)
+        success = persister.persist_v4(
+            [v4_persist_request(record) for record in adapted]
+        )
 
     if success:
-        print(f"✔ {len(records)} mensagens processadas.")
+        print(f"✔ {len(adapted)} mensagens V4 processadas.")
     else:
         print("✘ Falha na persistência. Rollback realizado.")
 

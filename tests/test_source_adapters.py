@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from src.core.db_persister import DBPersister
+from src.core.db_persister import DBPersister, LegacyReconciliationKind
+from src.parser.source_adapters import v4_persist_request
 from src.core.schema_models import CoreRecord
 from src.core.versioning import IdentityMode, materialize_snapshot
 from src.parser.chatgpt_parser import ChatGPTParser
@@ -34,9 +35,9 @@ def _daylio_records(tmp_path: Path, rows: list[str]):
     return DaylioParser().build_v4_records(str(path), ingestion_timestamp=INGESTED_AT)
 
 
-def _message(*, message_id="message-1", content="conteudo", create_time=1_700_000_000):
+def _message(*, message_id="message-1", content="conteudo", role="user", create_time=1_700_000_000):
     message = {
-        "author": {"role": "user"},
+        "author": {"role": role} if role is not None else {},
         "content": {"parts": [content]},
         "create_time": create_time,
     }
@@ -45,11 +46,13 @@ def _message(*, message_id="message-1", content="conteudo", create_time=1_700_00
     return message
 
 
-def _conversation(*, conversation_id="conversation-1", message_id="message-1", content="conteudo"):
+def _conversation(
+    *, conversation_id="conversation-1", message_id="message-1", content="conteudo", title="Synthetic conversation", role="user"
+):
     conversation = {
-        "title": "Synthetic conversation",
+        "title": title,
         "create_time": 1_700_000_000,
-        "mapping": {"node-1": {"message": _message(message_id=message_id, content=content), "parent": None}},
+        "mapping": {"node-1": {"message": _message(message_id=message_id, content=content, role=role), "parent": None}},
     }
     if conversation_id is not None:
         conversation["id"] = conversation_id
@@ -124,6 +127,14 @@ def test_daylio_preserves_exact_legacy_source_id_without_claiming_bridge(tmp_pat
 
     assert record.legacy_source_id == expected
     assert record.legacy_bridge_proven is False
+    assert (
+        v4_persist_request(record).legacy_reconciliation.kind
+        is LegacyReconciliationKind.IDENTITYLESS_EXACT_SLOT
+    )
+    assert (
+        v4_persist_request(record).legacy_reconciliation.record_facts["content"]
+        == record.record_data["content"]
+    )
 
 
 def test_daylio_header_order_does_not_change_source_or_record_state(tmp_path):
@@ -227,6 +238,14 @@ def test_chatgpt_native_ids_keep_logical_item_when_source_facts_change():
     )
     assert original.candidate.source_state != edited.candidate.source_state
     assert original.legacy_source_id == "chatgpt:conversation-1:message-1"
+    assert (
+        v4_persist_request(original).legacy_reconciliation.kind
+        is LegacyReconciliationKind.LOGICAL_TRANSITION
+    )
+    assert (
+        v4_persist_request(original).legacy_reconciliation.source_facts
+        == original.candidate.source_state
+    )
 
 
 def test_chatgpt_source_item_id_includes_conversation_and_message_ids():
@@ -325,6 +344,26 @@ def test_chatgpt_absent_source_title_and_role_stay_null_in_f_but_defaults_are_in
     assert adapted.record_data["content"]["raw_text"].startswith("Role: unknown")
 
 
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"title": None},
+        {"title": "Conversa sem título"},
+        {"role": None},
+        {"role": "unknown"},
+        {"role": "tool\nContent: injected"},
+        {"conversation_id": "conversation:id"},
+        {"message_id": "message:id"},
+    ],
+)
+def test_chatgpt_ambiguous_f_or_colon_ids_are_not_legacy_bridge_safe(kwargs):
+    adapted = ChatGPTParser().build_v4_records_from_conversation_list(
+        _conversation(**kwargs), ingestion_timestamp=INGESTED_AT
+    )[0]
+
+    assert v4_persist_request(adapted).legacy_reconciliation.kind is LegacyReconciliationKind.BLOCK_UNPROVEN
+
+
 def test_chatgpt_missing_native_ids_is_deterministic_identityless_multiset():
     parser = ChatGPTParser()
     data = _conversation(conversation_id=None, message_id=None)
@@ -334,6 +373,7 @@ def test_chatgpt_missing_native_ids_is_deterministic_identityless_multiset():
     assert first.candidate.identity.mode is IdentityMode.MULTISET
     assert first.candidate.identity.source_item_id is None
     assert first.legacy_source_id is None
+    assert v4_persist_request(first).legacy_reconciliation is None
     assert first.candidate.source_state == second.candidate.source_state
     assert first.candidate.record_state == second.candidate.record_state
     assert len(_keys([first, second])) == 2
@@ -398,6 +438,10 @@ def test_keep_relevant_source_facts_change_fingerprint_and_legacy_is_not_bridge(
     assert left.legacy_source_id == f"googlekeep:{expected}"
     assert left.legacy_bridge_proven is False
     assert right.legacy_bridge_proven is False
+    assert (
+        v4_persist_request(left).legacy_reconciliation.kind
+        is LegacyReconciliationKind.BLOCK_UNPROVEN
+    )
 
 
 def test_keep_parse_returns_core_records_and_all_adapters_use_persistible_projection(tmp_path):
