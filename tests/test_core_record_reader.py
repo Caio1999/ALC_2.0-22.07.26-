@@ -4,7 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from src.core.schema_models import CoreRecord
-from src.query.core_record_reader import CoreRecordReader
+from src.query.core_record_reader import CoreRecordReader, RecordCursor
 
 
 class FakeCursor:
@@ -36,6 +36,16 @@ class FakePostgresConnection:
 
     def cursor(self):
         return self.cursor_instance
+
+
+class SequentialPostgresConnection:
+    def __init__(self, cursors):
+        self.cursors = list(cursors)
+
+    def cursor(self):
+        if not self.cursors:
+            raise AssertionError("unexpected cursor request")
+        return self.cursors.pop(0)
 
 
 def valid_row():
@@ -375,3 +385,249 @@ def test_get_by_text_closes_cursor_when_fetch_fails():
     with pytest.raises(RuntimeError, match="synthetic fetch failure"):
         CoreRecordReader(connection).get_by_text("term")
     assert connection.cursor_instance.closed is True
+
+
+def test_count_records_is_parameterless_and_closes_cursor():
+    connection = FakePostgresConnection(row=(3,))
+
+    assert CoreRecordReader(connection).count_records() == 3
+
+    query, params = connection.cursor_instance.execute_calls[0]
+    assert query == "SELECT COUNT(*) FROM core_records"
+    assert params == ()
+    assert connection.cursor_instance.closed is True
+
+
+def test_count_by_source_is_deterministic_and_closes_cursor():
+    connection = FakePostgresConnection(rows=[("chatgpt", 2), ("daylio", 1)])
+
+    assert CoreRecordReader(connection).count_by_source() == [("chatgpt", 2), ("daylio", 1)]
+
+    query, params = connection.cursor_instance.execute_calls[0]
+    assert "GROUP BY source" in query
+    assert "ORDER BY source ASC" in query
+    assert params == ()
+    assert connection.cursor_instance.closed is True
+
+
+def test_get_time_bounds_returns_aware_minimum_and_maximum_or_empty_bounds():
+    earliest = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    latest = datetime(2026, 2, 1, tzinfo=timezone.utc)
+    connection = FakePostgresConnection(row=(earliest, latest))
+
+    assert CoreRecordReader(connection).get_time_bounds() == (earliest, latest)
+    assert "MIN(timestamp), MAX(timestamp)" in connection.cursor_instance.execute_calls[0][0]
+    assert connection.cursor_instance.closed is True
+
+    empty_connection = FakePostgresConnection(row=(None, None))
+    assert CoreRecordReader(empty_connection).get_time_bounds() == (None, None)
+    assert empty_connection.cursor_instance.closed is True
+
+
+def _record(number, timestamp, *, source="synthetic", normalized_text="alpha"):
+    row = valid_v4_row()
+    row["id"] = f"00000000-0000-0000-0000-{number:012d}"
+    row["source"] = source
+    row["timestamp"] = timestamp
+    row["content"] = {"raw_text": normalized_text, "normalized_text": normalized_text}
+    return row
+
+
+def test_list_records_default_order_limit_and_next_cursor():
+    newest = _record(3, datetime(2026, 1, 3, tzinfo=timezone.utc))
+    middle = _record(2, datetime(2026, 1, 2, tzinfo=timezone.utc))
+    oldest = _record(1, datetime(2026, 1, 1, tzinfo=timezone.utc))
+    connection = FakePostgresConnection(rows=[newest, middle, oldest])
+
+    page = CoreRecordReader(connection).list_records(page_size=2)
+
+    assert [record.id for record in page.records] == [newest["id"], middle["id"]]
+    assert page.next_cursor == RecordCursor(middle["timestamp"], middle["id"])
+    query, params = connection.cursor_instance.execute_calls[0]
+    assert "ORDER BY timestamp DESC, id DESC" in query
+    assert "OFFSET" not in query
+    assert "LIMIT %s" in query
+    assert params == (3,)
+    assert connection.cursor_instance.closed is True
+
+
+def test_list_records_filters_combine_with_parameterized_literal_text_and_half_open_time():
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    end = datetime(2026, 2, 1, tzinfo=timezone.utc)
+    connection = FakePostgresConnection(rows=[])
+
+    page = CoreRecordReader(connection).list_records(
+        source="  daylio ", start=start, end=end, text=r"  100%_ready;\path  ", page_size=7
+    )
+
+    assert page.records == []
+    assert page.next_cursor is None
+    query, params = connection.cursor_instance.execute_calls[0]
+    assert "source = %s" in query
+    assert "timestamp >= %s" in query
+    assert "timestamp < %s" in query
+    assert "content ->> 'normalized_text' ILIKE %s ESCAPE E'\\\\'" in query
+    assert "daylio" not in query
+    assert "100%_ready" not in query
+    assert params == ("daylio", start, end, r"%100\%\_ready;\\path%", 8)
+    assert connection.cursor_instance.closed is True
+
+
+@pytest.mark.parametrize(
+    "kwargs,expected_clause",
+    [
+        ({"source": "daylio"}, "source = %s"),
+        ({"start": datetime(2026, 1, 1, tzinfo=timezone.utc)}, "timestamp >= %s"),
+        ({"end": datetime(2026, 2, 1, tzinfo=timezone.utc)}, "timestamp < %s"),
+        ({"text": "literal"}, "content ->> 'normalized_text' ILIKE %s"),
+    ],
+)
+def test_list_records_applies_each_optional_filter_independently(kwargs, expected_clause):
+    connection = FakePostgresConnection(rows=[])
+
+    CoreRecordReader(connection).list_records(**kwargs)
+
+    query, _ = connection.cursor_instance.execute_calls[0]
+    assert expected_clause in query
+    assert connection.cursor_instance.closed is True
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"source": "   "},
+        {"source": 1},
+        {"text": "   "},
+        {"text": 1},
+        {"page_size": True},
+        {"page_size": 0},
+        {"page_size": 101},
+        {"start": datetime(2026, 1, 1)},
+        {"end": datetime(2026, 1, 1)},
+        {
+            "start": datetime(2026, 1, 2, tzinfo=timezone.utc),
+            "end": datetime(2026, 1, 1, tzinfo=timezone.utc),
+        },
+        {"cursor": RecordCursor(datetime(2026, 1, 1), "id")},
+        {"cursor": RecordCursor(datetime(2026, 1, 1, tzinfo=timezone.utc), " ")},
+        {"cursor": "not-a-cursor"},
+    ],
+)
+def test_list_records_rejects_invalid_filters_bounds_page_size_and_cursor(kwargs):
+    with pytest.raises((TypeError, ValueError)):
+        CoreRecordReader(FakePostgresConnection(rows=[])).list_records(**kwargs)
+
+
+def test_list_records_applies_keyset_cursor_and_closes_on_validation_failure():
+    cursor = RecordCursor(datetime(2026, 1, 2, tzinfo=timezone.utc), "cursor-id")
+    row = _record(1, datetime(2026, 1, 1, tzinfo=timezone.utc))
+    connection = FakePostgresConnection(rows=[row])
+
+    page = CoreRecordReader(connection).list_records(cursor=cursor)
+
+    query, params = connection.cursor_instance.execute_calls[0]
+    assert "(timestamp, id) < (%s, %s)" in query
+    assert params == (cursor.timestamp, cursor.id, 51)
+    assert page.next_cursor is None
+    assert connection.cursor_instance.closed is True
+
+    invalid = _record(2, datetime(2026, 1, 2, tzinfo=timezone.utc))
+    invalid["content"] = {"raw_text": "missing normalized text"}
+    failing_connection = FakePostgresConnection(rows=[invalid])
+    with pytest.raises(ValidationError):
+        CoreRecordReader(failing_connection).list_records()
+    assert failing_connection.cursor_instance.closed is True
+
+
+def test_list_records_closes_cursor_on_query_and_fetch_failure():
+    class QueryFailingCursor(FakeCursor):
+        def execute(self, query, params):
+            super().execute(query, params)
+            raise RuntimeError("synthetic query failure")
+
+    query_connection = FakePostgresConnection(rows=[])
+    query_connection.cursor_instance = QueryFailingCursor(rows=[])
+    with pytest.raises(RuntimeError, match="synthetic query failure"):
+        CoreRecordReader(query_connection).list_records()
+    assert query_connection.cursor_instance.closed is True
+
+    fetch_connection = FakePostgresConnection(
+        rows=[], fetchall_error=RuntimeError("synthetic fetch failure")
+    )
+    with pytest.raises(RuntimeError, match="synthetic fetch failure"):
+        CoreRecordReader(fetch_connection).list_records()
+    assert fetch_connection.cursor_instance.closed is True
+
+
+def test_get_lineage_returns_standalone_and_missing_record_without_inference():
+    standalone = valid_v4_row()
+    standalone["source_item_id"] = None
+    standalone["source_occurrence_key"] = "d" * 64
+    standalone["previous_version_id"] = None
+    standalone["version"] = 1
+    standalone["version_reason"] = None
+    lookup_cursor = FakeCursor(row=standalone)
+    children_cursor = FakeCursor(rows=[])
+    connection = SequentialPostgresConnection([lookup_cursor, children_cursor])
+
+    assert CoreRecordReader(connection).get_lineage(standalone["id"]) == [
+        CoreRecord.model_validate(standalone)
+    ]
+    assert "previous_version_id = %s" in children_cursor.execute_calls[0][0]
+    assert children_cursor.execute_calls[0][1] == (standalone["id"],)
+    assert lookup_cursor.closed is True and children_cursor.closed is True
+
+    assert CoreRecordReader(FakePostgresConnection(None)).get_lineage("missing") == []
+
+
+def test_get_lineage_recovers_ancestors_and_descendants_from_the_middle():
+    oldest = valid_v4_row()
+    oldest["id"] = "00000000-0000-0000-0000-000000000011"
+    oldest["version"] = 1
+    oldest["previous_version_id"] = None
+    oldest["version_reason"] = None
+    middle = valid_v4_row()
+    middle["id"] = "00000000-0000-0000-0000-000000000012"
+    middle["version"] = 2
+    middle["previous_version_id"] = oldest["id"]
+    middle["version_reason"] = "SOURCE_CHANGE"
+    newest = valid_v4_row()
+    newest["id"] = "00000000-0000-0000-0000-000000000013"
+    newest["version"] = 3
+    newest["previous_version_id"] = middle["id"]
+    newest["version_reason"] = "SOURCE_CHANGE"
+    cursors = [
+        FakeCursor(row=middle),
+        FakeCursor(row=oldest),
+        FakeCursor(rows=[newest]),
+        FakeCursor(rows=[]),
+    ]
+    connection = SequentialPostgresConnection(cursors)
+
+    lineage = CoreRecordReader(connection).get_lineage(middle["id"])
+
+    assert [record.id for record in lineage] == [oldest["id"], middle["id"], newest["id"]]
+    assert cursors[2].execute_calls[0][1] == (middle["id"],)
+    assert cursors[3].execute_calls[0][1] == (newest["id"],)
+    assert all(cursor.closed for cursor in cursors)
+
+
+def test_get_lineage_detects_cycles_and_never_uses_identity_heuristics():
+    first = valid_v4_row()
+    first["id"] = "00000000-0000-0000-0000-000000000021"
+    first["previous_version_id"] = "00000000-0000-0000-0000-000000000022"
+    first["version"] = 2
+    first["version_reason"] = "SOURCE_CHANGE"
+    second = valid_v4_row()
+    second["id"] = "00000000-0000-0000-0000-000000000022"
+    second["previous_version_id"] = first["id"]
+    second["version"] = 2
+    second["version_reason"] = "SOURCE_CHANGE"
+    cursors = [FakeCursor(row=first), FakeCursor(row=second), FakeCursor(row=first)]
+
+    with pytest.raises(ValueError, match="cycle"):
+        CoreRecordReader(SequentialPostgresConnection(cursors)).get_lineage(first["id"])
+
+    queries = [call[0] for cursor in cursors for call in cursor.execute_calls]
+    assert all("source_item_id" not in query.split("WHERE", 1)[-1] for query in queries)
+    assert all("source_id" not in query.split("WHERE", 1)[-1] for query in queries)
