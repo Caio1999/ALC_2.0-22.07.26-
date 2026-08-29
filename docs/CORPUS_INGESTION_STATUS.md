@@ -4,7 +4,10 @@
 
 Rastreia o status real de ingestão de cada fonte listada em "Documentação de Fontes do ALC 2.0.md", já que aquele documento descreve o catálogo mas não o progresso. Este arquivo é o único lugar onde o status de ingestão deve ser atualizado — evita que o status fique disperso em conversas ou documentos de arquitetura.
 
-> Atualizado em 2026-07-16 a partir da ingestão real de Daylio e ChatGPT (ver `docs/GOVERNANCE_LOG.md`) e da auditoria original da pasta `raw/` (ver `BLUEPRINT.md` §18). A disponibilidade física do raw é registrada conforme o checkout atual.
+> Atualizado em 2026-08-29 com o fechamento documental de `G-MVP-VERSION-01`.
+> A disponibilidade física do raw é registrada conforme o checkout atual; a
+> disponibilidade externa/legada é identificada como tal, sem inferir presença
+> no checkout.
 
 ## 2. Tabela de Status
 
@@ -13,7 +16,7 @@ Rastreia o status real de ingestão de cada fonte listada em "Documentação de 
 | Daylio | `stable` | **Sim** — `src/parser/daylio_parser.py` (implementa `BaseParser`) | **Não no checkout atual** — locator histórico esperado: `raw/daylio/daylio_export_2026_07_02.csv` | Médio | **Alta** | Primeira fonte com ingestão real concluída (ROADMAP Fase 0 → Fase 1). O histórico foi confirmado em cópia externa por `source_id` e hashes na prova G-MVP-READ-01B, sem restaurar o raw. |
 | ChatGPT (multi-conta) | `stable` | **Sim** — `src/parser/chatgpt_parser.py` (implementa `BaseParser`); corrigido nesta revisão para conversão correta de timestamp e tratamento nativo de ZIPs aninhados (ver `docs/PARSER_SPECIFICATION.md` §20) | **Sim** — `raw/openai_exports/TecnoResgate99-OpenAI-export.zip` | Muito Alto | Alta | Segunda fonte com ingestão real concluída em 2026-07-16 — ver nota abaixo da tabela e `docs/GOVERNANCE_LOG.md`. |
 | WhatsApp (Relacionamento, 2022-atual) | `not_started` | Não | Não — `raw/whatsapp/` vazio | Alto | Alta | Fonte contínua, deve suportar ingestão incremental. Exportar antes de priorizar. |
-| Google Keep | `parser_dev` | **Sim** — `src/parser/google_keep_parser.py`; adaptador `src/ingest_google_keep.py`; testes em `tests/test_google_keep_parser.py` | Não — `raw/google_keep/` vazio | Médio | Alta | O parser retorna `SimpleKeepRecord` e depende do adaptador para construir `CoreRecord`; a aderência contratual ponta a ponta e a persistência com raw real não foram demonstradas. Não promover para `parser_ready` ou `stable` antes de fechar essas lacunas. |
+| Google Keep | `parser_ready` | **Sim** — `src/parser/google_keep_parser.py`; adaptador `src/ingest_google_keep.py`; contrato reconciliado `BaseParser.parse() -> List[CoreRecord]` | **Não no checkout atual** — raw real recuperado externamente em legado ALC | Médio | Alta | Coleção externa/legada tinha 2972 JSONs parseáveis; 2876 registros persistíveis foram validados em stores descartáveis (PostgreSQL, Neo4j, reader e reingestão idempotente). Não houve ingestão no Core/corpus canônico: portanto é `parser_ready`, não `stable`. |
 | Facebook Messenger (Relacionamento, 2014-2017) | `not_started` | Não | Não — `raw/facebook/` vazio | Alto | Média | Requer parser de export legado Facebook. |
 | WhatsApp (Geral, crypto15.db) | `not_started` | Não | Não | Alto | Média | Requer descompressão/decriptação prévia. |
 | Diários OCR (idailydiary) | `not_started` | Não | Não | Baixo/Médio | Média | Requer pipeline OCR antes do Parser. |
@@ -33,13 +36,15 @@ Rastreia o status real de ingestão de cada fonte listada em "Documentação de 
 >
 > **Atualização de consolidação em 2026-07-17 (execução histórica da implementação simplificada; Fase 2 hoje classificada como parcial):** o Motor de Consolidação (`src/core/consolidation.py`) rodou contra o Neo4j real via `apoc.refactor.mergeNodes`, fundindo entidades duplicadas (mesmo nome normalizado + mesmo `type`) em nós canônicos. Isso **não altera** os totais do PostgreSQL (7984 registros — tabela append-only, fora do escopo do Motor de Consolidação, que opera só no Neo4j) nem os nós `CoreRecord` no Neo4j (mantidos em 7986). Já os nós `Entity` no Neo4j, que estavam em **19154**, caíram para **2229** (29281 fusões); os nós `Event` subiram de **6178** para **12356** — efeito colateral esperado do parâmetro `mergeRels: true` do APOC (relações de evento duplicadas ao serem transferidas para o nó canônico durante a fusão), a ser tratado na Fase 4 (Motor de Evidências) ou via query de limpeza dedicada. Os totais agregados listados no bloco acima (referentes à sessão de 16/07, antes da consolidação) permanecem inalterados como registro histórico daquela sessão — este bloco documenta o estado seguinte, pós-consolidação. Ver `docs/GOVERNANCE_LOG.md` (2026-07-17) para o detalhamento completo da execução.
 >
+> **Atualização Google Keep — checkpoint 2026-08-29:** a validação real V4 ocorreu exclusivamente em stores isolados e descartáveis, usando raw recuperado externamente no legado ALC; não houve ingestão no Core/corpus canônico e o raw não foi restaurado ao checkout. O teste confirmou 2876 registros persistíveis, 2876 occurrence keys presentes e distintas, ausência de lineage identityless, primeira ingestão PostgreSQL/Neo4j coerente, readers por `id`/`source_id`, metadata/provenance V4 e reingestão idêntica sem novos UUIDs, versões ou projeções Neo4j. Essa evidência promove o parser/adaptador a `parser_ready`; não afirma `stable`.
+
 > **Nota de acurácia sobre o critério de fusão:** a implementação atual do Motor de Consolidação funde por correspondência exata de nome (normalizado para minúsculas) + `type`, sem cálculo de score de confiança, sem comparação de aliases/contexto/embeddings, e sem os caminhos `separate`/`quarantine` — divergindo do critério mais granular descrito em `docs/CORE_ENGINE_SPECIFICATION.md` §5 e do item de checklist correspondente em `ROADMAP.md` Fase 2. Na prática, isso significa que entidades homônimas mas semanticamente distintas (ex.: duas pessoas diferentes com o mesmo nome e mesmo `type`) seriam fundidas incondicionalmente nesta versão — risco aberto, não mitigado nesta revisão.
 
 ## 3. Definição de Status
 
 - `not_started` — fonte catalogada, nenhum parser implementado (mesmo que o raw já esteja presente).
 - `parser_dev` — parser em desenvolvimento.
-- `parser_ready` — parser testado, ingestão não executada.
+- `parser_ready` — parser/adaptador testado e validado, sem ingestão no Core/corpus canônico nem configuração incremental estável.
 - `ingesting` — ingestão incremental em andamento.
 - `stable` — fonte totalmente ingerida e incremental configurada.
 - `quarantine` — fonte com falhas recorrentes de validação de schema (ver `OPERATIONAL_RUNBOOK.md`).

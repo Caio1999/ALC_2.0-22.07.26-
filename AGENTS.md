@@ -6,14 +6,35 @@ Estas regras se aplicam a todo o repositório.
 
 ## Regra operacional
 
-Operar em leitura por padrão. Nenhum arquivo, branch, worktree, stash,
-configuração, commit, push, pull request, migration ou banco de dados pode
-ser criado ou modificado sem autorização explícita do proprietário para o
-escopo correspondente.
+Operar em leitura por padrão. Salvo a autorização operacional permanente
+abaixo, nenhum arquivo, branch, worktree, stash, configuração, commit, push,
+pull request, migration ou banco de dados pode ser criado ou modificado sem
+autorização explícita do proprietário para o escopo correspondente.
 
 Depois de mudanças autorizadas, executar as validações relevantes e informar
 claramente quais testes foram ou não foram executados. Não declarar sucesso
 sem evidência.
+
+### STANDING_OPERATIONAL_AUTHORIZATION=ACTIVE
+
+Quando o proprietário já delegou ao Comandante a condução do projeto, não é
+necessária nova confirmação ritualística para a melhor próxima operação
+**não destrutiva** que seja continuação direta de um gate já decidido, em
+branch/worktree já definidos e dentro de allowlist já delimitada. Isso cobre:
+
+* validações e testes proporcionais;
+* bancos, containers e volumes descartáveis;
+* stage, commit e push *forward-only* da branch de trabalho para patch já
+  aprovado/revisado; e
+* cleanup somente de recursos descartáveis criados pelo próprio gate.
+
+Esta autorização não é ilimitada. Ela não autoriza alterar objetivo/MVP,
+arquitetura material, escopo material, raw original, Core/banco/corpus
+canônico fora do gate, force-push, reset/rebase/clean destrutivo, alterar ou
+mover stash protegido, sobrescrever alterações preexistentes do proprietário,
+nem merge/cherry-pick destrutivo ou não previsto. Também não autoriza operação
+cuja segurança dependa de informação exclusiva do proprietário. Nesses casos:
+**STOP → explicar → preservar estado → recalcular rota**.
 
 ## Missão
 
@@ -38,7 +59,9 @@ Exigir aprovação explícita do proprietário antes de:
 * transformar uma decisão provisória em regra permanente;
 * processar em massa dados pessoais reais por serviço externo;
 * executar migração ou operação destrutiva sobre o Core;
-* criar branch, worktree, stash, commit, push ou pull request.
+* criar branch, worktree, stash, commit, push ou pull request, salvo a
+  exceção estritamente delimitada por
+  `STANDING_OPERATIONAL_AUTHORIZATION=ACTIVE`.
 
 A autorização deve ser interpretada estritamente pelo escopo concedido.
 Autorização para planejar, revisar ou preparar uma minuta não autoriza
@@ -230,7 +253,11 @@ Após mudanças autorizadas:
 4. registrar comandos e resultados relevantes;
 5. informar testes não executados e o motivo;
 6. não usar ausência de erro como prova suficiente de sucesso;
-7. não fazer commit, push ou pull request sem autorização específica.
+7. `pull request` exige autorização específica. Stage, commit e push somente
+   dispensam nova autorização quando forem continuação *forward-only* dentro da
+   exceção estritamente delimitada por
+   `STANDING_OPERATIONAL_AUTHORIZATION=ACTIVE`; fora dela, STOP e decisão
+   correspondente.
 
 Mudanças exclusivamente documentais não exigem executar indiscriminadamente
 a suíte de código. Exigem, no mínimo, validação de diff, referências, escopo,

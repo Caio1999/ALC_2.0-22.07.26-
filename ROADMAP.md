@@ -3,7 +3,7 @@
 > Companion de `BLUEPRINT.md` (v2.2). Este roadmap assume que o Blueprint é a fonte de verdade arquitetural; nenhuma fase aqui pode contradizer uma decisão lá registrada. Se isso acontecer, o Blueprint vence e este arquivo deve ser corrigido.
 > **Auditoria de estrutura real:** 2026-07-07, a partir da árvore completa do repositório (`snapshot/01-tree.md` / `estrutura.txt`).
 > **Auditoria de convergência entre documentos:** 2026-07-08 — corrigidas divergências entre `PARSER_SPECIFICATION.md`/`ONTOLOGY.md` (tipos de relação), ausência de busca semântica em `QUERY_ENGINE_SPECIFICATION.md`, taxonomia incompleta em `PRODUCT_LAYER_SPECIFICATION.md`, e escopo de `SECURITY_AND_API_SPECIFICATION.md`/`FRONTEND___UI_SPECIFICATION.md` marcado como futuro/opcional. Ver `docs/GOVERNANCE_LOG.md` para o detalhamento entrada a entrada.
-> **Registro de execução de 2026-07-16:** Fases 0 e 1 foram então declaradas concluídas após validação com Daylio e ChatGPT. A reconciliação atual corrige ambas para **parciais**: falta demonstrar atomicidade PostgreSQL↔Neo4j na Fase 0 e implementar versionamento real e linhagem automática na Fase 1. Ver `docs/GOVERNANCE_LOG.md` para o registro histórico.
+> **Registro de execução de 2026-07-16:** Fases 0 e 1 foram então declaradas concluídas após validação com Daylio e ChatGPT. A reconciliação posterior manteve a Fase 0 **parcial** por falta de atomicidade PostgreSQL↔Neo4j demonstrada. A pendência então atribuída à Fase 1 (versionamento real e linhagem automática) foi resolvida e validada pelo fechamento de `G-MVP-VERSION-01` em 2026-08-29. Ver `docs/GOVERNANCE_LOG.md`.
 > **Registro de execução de 2026-07-17:** a implementação simplificada da Fase 2 fundiu 29.281 entidades duplicadas por nome normalizado + tipo. A reconciliação atual classifica a Fase 2 como **parcial**, preservando como pendentes score, aliases, contexto, `merge`/`separate`/`quarantine` e rastreabilidade completa. Naquela data, `CloudLLMProvider` era placeholder; hoje a chamada HTTP real existe.
 > **Atualização de execução:** 2026-07-18 — Fase 3 (Motor de Enriquecimento): `src/core/model_provider.py` (chamada HTTP real, deixou de ser placeholder) e `src/core/enrichment.py` (`EnrichmentEngine`) implementados por completo, com confidence/`evidence_text`/`is_inference` por item e transação Neo4j com rollback; testes unitários (`tests/test_enrichment.py`) e um teste de integração real de 1 registro (`scripts/test_phase3_integration.py`) validados. Orquestrador de execução em massa `scripts/run_phase3_enrichment.py` criado; jornada de provedores relatada — OpenRouter (limite ~50 req/dia) → Groq (confirmado no código: múltiplas chaves `LLM_API_KEYS`, threading; limite de 100k TPD por conta) → decisão por Google Gemini 1.5 Flash + Batching, **ainda não confirmada nos arquivos de código anexados nesta revisão**. Execução em massa contra o corpus completo (~7.984 registros) **não confirmada**. **Divergência crítica identificada e não corrigida:** a taxonomia de tipos de entidade/relação usada em `src/core/enrichment.py` diverge substancialmente de `docs/ONTOLOGY.md` §2/§4. Ver `docs/GOVERNANCE_LOG.md` (2026-07-18) para o detalhamento completo.
 
@@ -94,22 +94,52 @@ Remediação de infraestrutura derivada de incrementalidade, idempotência e rep
 
 ## FASE 1 — Motor de Ingestão generalizado
 
-**Status: Parcial.** `BaseParser` e parsers reais existem, mas versionamento real e linhagem automática ainda não estão implementados ponta a ponta.
+**Status: Concluída.** `G-MVP-VERSION-01` fechou e validou ponta a ponta o versionamento V4, a linhagem lógica quando demonstrável e a política identityless sem linhagem inventada. As dívidas das Fases 2 e 3 permanecem fora deste critério.
 
 > **Nota de arquitetura (2026-07-16):** qualquer uso futuro de LLM dentro de um parser (hoje não há) segue o Plano Misto — ver nota nas Regras Iniciais. O parser em si continua proibido de usar LLM ou `datetime.now()` para `source_id`/timestamp (Regra do Determinismo em Parsers).
 
 - [x] Criar interface abstrata `BaseParser` em `src/parser/base.py` — todo parser implementa `parse(path: str) -> List[CoreRecord]`
 - [x] Adaptar `src/parser/daylio_parser.py` (criado na Fase 0) para essa interface, se ainda não estiver
 - [x] Implementar detecção de duplicatas (hash de conteúdo + `source_id` via `ON CONFLICT`)
-- [ ] Implementar versionamento append-only real (`previous_version_id` preenchido corretamente em atualizações) — campos e testes estruturais existem, mas não há fluxo automático de criação de nova versão
+- [x] Implementar versionamento append-only real (`previous_version_id` preenchido corretamente em atualizações lógicas) — V4 classifica estados de forma determinística, preserva `UNIQUE(source_id)`, cria versões append-only somente quando cabível e mantém identityless como ocorrências v1 sem lineage inventada; validação real isolada do Google Keep e reingestão idêntica passaram no fechamento de `G-MVP-VERSION-01`
 - [x] Adicionar 2ª fonte real: **ChatGPT (OpenAI export)** — raw já presente em `raw/openai_exports/TecnoResgate99-OpenAI-export.zip`, prioridade Alta em `docs/CORPUS_INGESTION_STATUS.md`. **Concluído em 2026-07-16:** 6178 registros ingeridos após (a) correção do bug de timestamp (Unix epoch → UTC, ver `docs/PARSER_SPECIFICATION.md` §20) e (b) formalização do tratamento nativo de ZIPs aninhados com múltiplos `conversations-*.json`.
 - [x] Testes automatizados de ingestão em `tests/` (`pytest` rodando verde)
 - [x] Atualizar `docs/CORPUS_INGESTION_STATUS.md`: ChatGPT → `parser_dev` — refletido no arquivo em 2026-07-16
 - [x] Atualizar `docs/CORPUS_INGESTION_STATUS.md`: ChatGPT → `ingesting` (quando a ingestão real começar) — **cumprido de forma indireta**: a ingestão real começou e terminou dentro da mesma sessão (2026-07-16), então o status avançou diretamente de `parser_dev` para `stable` sem permanecer documentado em `ingesting` como estado intermediário separado. Ver `docs/CORPUS_INGESTION_STATUS.md`.
 
-**Critério de saída:** duas fontes diferentes ingeridas sem código duplicado entre parsers.
+**Critério de saída: cumprido.** Duas fontes diferentes foram ingeridas pela mesma interface `BaseParser`, e o requisito separado de versionamento real/linhagem automática foi fechado pelo `G-MVP-VERSION-01`.
 
-> **Critério de ingestão generalizada demonstrado em 2026-07-16:** Daylio e ChatGPT foram ingeridos pela mesma interface `BaseParser`. Isso não conclui o requisito separado de versionamento real e linhagem automática, que mantém a Fase 1 parcial.
+> **Critério de ingestão generalizada demonstrado em 2026-07-16:** Daylio e ChatGPT foram ingeridos pela mesma interface `BaseParser`. O requisito separado de versionamento real e linhagem automática foi posteriormente satisfeito pelo fechamento de `G-MVP-VERSION-01`; isso não conclui as Fases 2–8.
+
+---
+
+## PRÓXIMO VALUE SLICE — G-MVP-EXPLORER-00
+
+**Status: APPROVED / NEXT_AFTER_VERSION_01.** O ALC Explorer V0 é a próxima
+fatia de valor, antes de retomar a expansão de backend. É uma superfície local,
+single-user e read-only sobre o Core factual já confiável; não cria uma nova
+fase nem renumera as Fases 2–8.
+
+- V0 pode expor somente capacidades demonstradas: contagem de `CoreRecord`,
+  distribuição por source, navegação temporal factual, busca textual factual,
+  listagem, provenance, metadata/versioning V4, lookup/drill-down por
+  `id`/`source_id`, filtros por source/período e versões/lineage somente quando
+  efetivamente existentes.
+- V0 usa primitives/read services existentes e não contém lógica factual ou
+  analítica escondida na UI. Não muta o Core, não formula hipótese, inferência
+  ou confidence interpretativo; ausência de evidência no Core continua sendo
+  ausência de dado, não erro.
+- A escolha de framework web/frontend pertence ao gate de implementação e não
+  foi feita neste checkpoint. Derived data espera o motor correspondente.
+- Evolução planejada: V1 adiciona Evidence e capacidades temporal/semântica/
+  estrutural quando seus motores existirem; V2 adiciona hipótese, confidence,
+  rival e evidence; V3 adiciona Product Engine, Atlas, dossiês e padrões
+  completos.
+
+O Explorer não substitui o Motor de Evidências, os Motores Temporal/Semântico,
+o Query Engine, o Motor de Hipóteses ou o Product Engine. As dívidas conhecidas
+das Fases 2 e 3 permanecem registradas e não são bloqueadores automáticos do
+Explorer V0.
 
 ---
 
@@ -128,7 +158,7 @@ Os requisitos completos permanecem documentados, mas não são gates automático
 
 > **Execução histórica preservada:** em 2026-07-17, a implementação simplificada fundiu 29.281 entidades por nome+tipo. Essa execução não satisfaz os requisitos completos acima e não conclui a Fase 2.
 
-**Fase seguinte no planejamento:** Fase 3 (Motor de Enriquecimento). `src/core/model_provider.py` e `CloudLLMProvider` já executam chamada HTTP real; `src/core/enrichment.py` também existe, com as pendências descritas abaixo.
+**Planejamento de backend preservado:** a Fase 3 (Motor de Enriquecimento) continua com as pendências abaixo; o `G-MVP-EXPLORER-00` é a próxima fatia de valor antes de retomar essa expansão. `src/core/model_provider.py` e `CloudLLMProvider` já executam chamada HTTP real; `src/core/enrichment.py` também existe, com as pendências descritas abaixo.
 
 ---
 

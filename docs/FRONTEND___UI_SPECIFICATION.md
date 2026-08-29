@@ -1,30 +1,35 @@
 # ALC 2.0 FRONTEND & UI SPECIFICATION
 
-> **Nota de escopo (adicionada nesta revisão de convergência):** este
-> documento especifica um **front-end web** consumindo uma API do Query
-> Engine. Nenhuma fase do `ROADMAP.md` (Fases -1 a 8) inclui construir esse
-> front-end ou a API que ele consumiria — o `BLUEPRINT.md` §20 define o
-> **vault Obsidian + plugin Dataview** como a camada de visualização atual e
-> suficiente (Markdown com frontmatter YAML, sem servidor web próprio). Trate
-> este documento como **especificação para uma camada futura e opcional**;
-> as regras de design abaixo (mapeamento de confidence, três camadas de
-> resposta, ausência de evidência) continuam corretas e devem ser
-> reaproveitadas se essa UI for construída algum dia — só não são um passo
-> pendente do Roadmap atual.
+> **Nota de escopo (checkpoint 2026-08-29):** `G-MVP-EXPLORER-00` aprovou o
+> **ALC Explorer V0** como milestone local, single-user e read-only, após o
+> fechamento de `G-MVP-VERSION-01`. V0 não exige antecipar o Query Engine
+> completo: ele pode renderizar somente o que primitives/read services factuais
+> atuais demonstram. O front-end/API completo e a Product Layer continuam
+> futuros e incrementais; Obsidian permanece camada não-canônica de
+> visualização de produtos regeneráveis. Esta especificação não transforma sua
+> totalidade em requisito imediato.
 
-Este documento define o contrato de interface (UI) e as regras arquiteturais para o desenvolvimento de uma eventual aplicação front-end (Product Layer) que consuma os dados do ALC 2.0.
-Se você é uma IA gerando código front-end para este projeto, você DEVE seguir estas regras estritamente — e confirmar antes que essa camada foi de fato solicitada e adicionada ao `ROADMAP.md` como fase própria.
+Este documento define o contrato evolutivo de interface (UI). V0 é factual e
+read-only; as regras de Structural/Derived e de um front-end completo passam a
+valer somente quando os motores que as sustentam existirem.
 
 ========================================================
 ## 1. PRINCÍPIO FUNDAMENTAL DO FRONT-END (DUMB UI)
 ========================================================
-O front-end do ALC 2.0 NÃO calcula, NÃO cruza dados, NÃO gera deduções lógicas e NÃO armazena estado persistente da verdade.
-Ele é um consumidor de estados reconstruídos. Toda a lógica de agregação e inferência ocorre exclusivamente no Query Engine. O front-end apenas renderiza o que lhe é entregue.
+O Explorer/front-end do ALC 2.0 NÃO calcula, NÃO cruza dados, NÃO gera
+deduções lógicas e NÃO armazena estado persistente da verdade. Ele é um
+consumidor de estados reconstruídos: V0 consome primitives/read services
+factuais existentes; agregação, structural, evidence, semantic e inferência
+somente aparecem quando os respectivos motores/Query Engine as fornecerem. A
+UI apenas renderiza o que lhe é entregue.
 
 ========================================================
 ## 2. CONSUMO DE CAMADAS DE RESPOSTA (API CONTRACT)
 ========================================================
-Toda resposta entregue ao front-end pelo Query Engine viria dividida em três camadas (`QUERY_ENGINE_SPECIFICATION.md` §10). A interface deve renderizá-las de forma visualmente distinta:
+O contrato completo do Query Engine prevê três camadas
+(`QUERY_ENGINE_SPECIFICATION.md` §10). A interface deve renderizá-las de forma
+visualmente distinta quando estiverem disponíveis; V0 renderiza apenas a camada
+factual demonstrada.
 
 ### 2.1 Factual Layer (Dados Brutos e Evidências)
 Exibição sólida, componentes primários (ex.: Cards, Tabelas). Informações desta camada devem ser apresentadas como verdades registradas, sempre acompanhadas de um atalho (link/ícone) para o `CoreRecord` original (Provenance).

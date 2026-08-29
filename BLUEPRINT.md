@@ -201,13 +201,20 @@ Cada camada conhece apenas a camada imediatamente inferior. Core e Infraestrutur
 
 O vault Obsidian (`ALC 2.0/.obsidian`) é um **visualizador local do Product Engine**, nunca uma camada de armazenamento canônico. Toda nota Markdown dentro do vault que representa um produto (Atlas, Dossiê, Timeline) deve ser tratada como **saída regenerável**, nunca editada manualmente como se fosse fonte de verdade — isso violaria o Princípio 5.1 (Reprodutibilidade). Ver Seção 20 para a integração técnica recomendada (pasta `products/` dedicada + plugin Local REST API).
 
+O `ALC Explorer` também pode ser uma superfície local e read-only, sem se tornar
+camada de verdade: V0 expõe somente capacidades factuais já demonstradas do
+Core; V1 acrescenta Evidence e capacidades temporal/semântica/estrutural quando
+os motores existirem; V2 acrescenta hipóteses; V3 acrescenta produtos. Ele não
+substitui os Motores de Evidências, Temporal, Semântico, de Hipóteses, o Query
+Engine ou o Product Engine, e não calcula fato, inferência ou hipótese na UI.
+
 # 10. Motores e Serviços
 
 Motores transformam dados (produzem novo estado no Core). Serviços Centrais orquestram (leem o Core, sem alterá-lo).
 
 ## 10.1 Motor de Ingestão
 
-Importa fontes de `raw/` e normaliza registros. Especificado em `docs/PARSER\\\_SPECIFICATION.md`. `BaseParser` existe em `src/parser/base.py`, com parsers para Daylio, ChatGPT e Google Keep; o versionamento real de registros permanece incompleto.
+Importa fontes de `raw/` e normaliza registros. Especificado em `docs/PARSER\\\_SPECIFICATION.md`. `BaseParser` existe em `src/parser/base.py`, com parsers para Daylio, ChatGPT e Google Keep; `G-MVP-VERSION-01` fechou o versionamento real de registros, preservando lineage somente quando a identidade lógica é demonstrável.
 
 ## 10.2 Motor de Consolidação
 
@@ -315,11 +322,12 @@ Toda nova fonte segue a ingestão pelo Parser até o Core. Consolidação e Enri
 | Grafo de conhecimento | Neo4j Community + APOC | Rodando |
 | Contrato de dados | Pydantic v2 | `CoreRecord`/`Entity`/`Event`/`Relation`/`Evidence`/`Hypothesis` existem; tipos ontológicos e ranges ainda não têm enforcement completo |
 | Ontologia | Documento formal | `docs/ONTOLOGY.md` — única fonte após correção da Seção 12 |
-| Parser | Python + Pydantic | `BaseParser` e parsers de Daylio, ChatGPT e Google Keep existem; o adaptador do Keep ainda evidencia lacunas contratuais antes de promoção de status |
+| Parser | Python + Pydantic | `BaseParser` e parsers de Daylio, ChatGPT e Google Keep existem; Keep reconciliou `BaseParser -> List[CoreRecord]` e foi validado contra raw real externo/legado em stores descartáveis, sem ingestão canônica |
 | Embeddings/busca híbrida | pgvector; `embedding_specs` + `core_record_embeddings` | Infraestrutura derivada V3 validada em banco descartável; nenhuma spec, embedding real, reader semântico, busca híbrida ou índice vetorial existe |
 | Agentes/IA (dev) | Continue (VS Code) | Instalado — nota: projeto adquirido pela Cursor em jun/2026, v2.0.0 é release final, mas 100% funcional e local-first |
 | Agentes/IA (runtime) | `src/core/model\_provider.py`; `src/core/enrichment.py`; `scripts/run\_phase3\_enrichment.py` | Chamada HTTP, Enrichment e testes parciais existem; prompt alinhado à Ontologia, enforcement pós-resposta e confirmação de execução em massa pendentes. Sem protocolo específico, processamento cloud em massa de dados pessoais reais permanece bloqueado |
 | Vault de visualização | Obsidian | Instalado — vault duplicado encontrado, ver Seção 20.1 |
+| Explorer local | A definir no gate de implementação | `G-MVP-EXPLORER-00` aprovado: V0 factual, local e read-only sobre capabilities demonstradas; não é fonte canônica nem antecipa Query Engine completo |
 | Governança de mudanças | `docs/GOVERNANCE\_LOG.md` | Existe, agora com entradas atualizadas |
 
 
@@ -342,7 +350,7 @@ Toda nova fonte segue a ingestão pelo Parser até o Core. Consolidação e Enri
 | Seção do Blueprint | Arquivo(s) reais | Status |
 | - | - | - |
 | Core / Contratos base | `src/core/schema\\\_models.py`, `src/core/db\\\_persister.py` | OK (inclui `src/core/db\\\_persister.py`) |
-| Append-only | `infra/migrations/V1__initial_core_schema.sql`; `src/core/schema\\\_models.py` | Suporte parcial por triggers e campos; fluxo real de novas versões ainda incompleto |
+| Append-only/versionamento | Flyway V1–V4; persistência V4 | `G-MVP-VERSION-01` fechado: versionamento lógico real append-only quando identidade é demonstrável; identityless permanece multiset v1 sem lineage inventada |
 | Ontologia | `docs/ONTOLOGY.md` | OK (após correção do `DATA\\\_DICTIONARY.md`) |
 | Motor de Ingestão | `docs/PARSER\\\_SPECIFICATION.md`; `src/parser/` (`base.py`, `daylio\\\_parser.py`, `chatgpt\\\_parser.py`, `google\\\_keep\\\_parser.py`); `src/ingest\\\_daylio.py` | Implementado (`src/parser/`, `src/ingest\\\_daylio.py`) |
 | Motor de Consolidação | `src/core/consolidation.py` (implementação); `docs/CORE\\\_ENGINE\\\_SPECIFICATION.md` §5 (especificação original) | Implementado (`src/core/consolidation.py`); validado ponta a ponta com APOC no Neo4j (29.281 fusões, nós `Entity` reduzidos de 19.154 para 2.229) — nota: cobre apenas o caminho `merge`, por correspondência exata de nome normalizado + tipo, sem score de confiança nem os caminhos `separate`/`quarantine` previstos na especificação original (ver `ROADMAP.md` Fase 2 e `docs/GOVERNANCE\\\_LOG.md`, 2026-07-17) |
