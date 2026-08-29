@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Registros | ALC Explorer{% endblock %}
+{% block content %}
+  <h1>Registros</h1>
+  <form method="get" action="/records">
+    <label>Source <input name="source" value="{{ source }}"></label>
+    <label>Início (ISO8601 com offset) <input name="start" value="{{ start }}" placeholder="2026-08-29T00:00:00-03:00"></label>
+    <label>Fim (ISO8601 com offset) <input name="end" value="{{ end }}" placeholder="2026-08-29T00:00:00-03:00"></label>
+    <label>Busca textual/literal <input name="text" value="{{ text }}"></label>
+    <label>Registros por página <input name="page_size" value="{{ page_size }}" inputmode="numeric"></label>
+    <button type="submit">Aplicar filtros</button>
+  </form>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if not error %}
+    {% if records %}
+      <table class="records">
+        <thead><tr><th>Timestamp</th><th>Source</th><th>Type</th><th>Texto normalizado</th><th>Versão</th><th>ID</th></tr></thead>
+        <tbody>{% for record in records %}
+          <tr><td>{{ record.timestamp }}</td><td>{{ record.source }}</td><td>{{ record.type }}</td><td class="normalized-text">{{ record.content.normalized_text }}</td><td>{{ record.version }}</td><td>{{ record.id }}</td></tr>
+        {% endfor %}</tbody>
+      </table>
+    {% else %}
+      <p>Ausência de evidência no Core para esta consulta ou período.</p>
+    {% endif %}
+    {% if next_page_url %}<p><a href="{{ next_page_url }}">Próxima página</a></p>{% endif %}
+  {% endif %}
+{% endblock %}

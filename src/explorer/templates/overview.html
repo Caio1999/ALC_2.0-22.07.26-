@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Visão geral | ALC Explorer{% endblock %}
+{% block content %}
+  <h1>Visão geral</h1>
+  <dl class="overview">
+    <div><dt>Total de CoreRecords</dt><dd>{{ overview.total_records }}</dd></div>
+    <div><dt>Primeiro timestamp persistido</dt><dd>{{ overview.earliest_timestamp if overview.earliest_timestamp is not none else "—" }}</dd></div>
+    <div><dt>Último timestamp persistido</dt><dd>{{ overview.latest_timestamp if overview.latest_timestamp is not none else "—" }}</dd></div>
+  </dl>
+  <h2>Distribuição por source</h2>
+  {% if overview.source_counts %}
+    <table>
+      <thead><tr><th>Source</th><th>CoreRecords</th></tr></thead>
+      <tbody>{% for item in overview.source_counts %}<tr><td>{{ item.source }}</td><td>{{ item.count }}</td></tr>{% endfor %}</tbody>
+    </table>
+  {% else %}
+    <p>Ausência de evidência no Core para esta consulta ou período.</p>
+  {% endif %}
+{% endblock %}

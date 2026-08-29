@@ -1,0 +1,6 @@
+# Direct dependencies for the local, server-rendered ALC Explorer only.
+# This is intentionally not a repository-wide Python dependency manifest.
+fastapi
+jinja2
+uvicorn
+httpx

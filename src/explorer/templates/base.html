@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}ALC Explorer{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='explorer.css') }}">
+  </head>
+  <body>
+    <header class="site-header">
+      <nav aria-label="Navegação principal">
+        <a href="/">Visão geral</a>
+        <a href="/records">Registros</a>
+      </nav>
+    </header>
+    <main>{% block content %}{% endblock %}</main>
+  </body>
+</html>
