@@ -14,19 +14,22 @@ class DBConnection:
         """Retorna uma conexão PostgreSQL."""
         if self.postgres_conn is None or self.postgres_conn.closed:
             self.postgres_conn = psycopg2.connect(
-                dbname="alc_core",
-                user="alc_admin",
+                dbname=os.getenv("POSTGRES_DB", "alc_core"),
+                user=os.getenv("POSTGRES_USER", "alc_admin"),
                 password=os.getenv("POSTGRES_PASSWORD", "14725852"),
-                host="localhost",
-                port="5432"
+                host=os.getenv("POSTGRES_HOST", "localhost"),
+                port=os.getenv("POSTGRES_PORT", "5432")
             )
         return self.postgres_conn
 
     def connect_neo4j(self):
         """Retorna um driver Neo4j."""
         if self.neo4j_driver is None:
-            uri = "bolt://localhost:7687"
-            auth = ("neo4j", os.getenv("NEO4J_PASSWORD", "14725852"))
+            uri = os.getenv("NEO4J_URI", "bolt://localhost:7687")
+            auth = (
+                os.getenv("NEO4J_USER", "neo4j"),
+                os.getenv("NEO4J_PASSWORD", "14725852"),
+            )
             self.neo4j_driver = GraphDatabase.driver(uri, auth=auth)
         return self.neo4j_driver
 
