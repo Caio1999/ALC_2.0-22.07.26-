@@ -18,6 +18,12 @@
 > telas são Overview, Browse Records e Record Detail; lineage só aparece quando
 > `previous_version_id` persistido existir. Isto não cria frontend neste Slice.
 
+> **Checkpoint de implementação V0 (Slice 5, 2026-08-29):** Slices 1–5 foram
+> concluídos e validados contra PostgreSQL local em sessão read-only e HTTP
+> `127.0.0.1`; Overview, Browse, Detail, lookup por `source_id` e lineage
+> persistido funcionam sem Neo4j e sem API JSON. As seções futuras de
+> Structural/Derived/confidence permanecem futuras.
+
 Este documento define o contrato evolutivo de interface (UI). V0 é factual e
 read-only; as regras de Structural/Derived e de um front-end completo passam a
 valer somente quando os motores que as sustentam existirem.

@@ -104,6 +104,10 @@ ALC 2.0/
 
 6. **Verificação Python**: rode `pytest tests/test\_schema.py -v` — todos os testes devem passar antes de escrever qualquer parser novo.
 
+## ALC Explorer V0 (local)
+
+Instale a superfície local com `pip install -r requirements-explorer.txt` e execute `python -m uvicorn src.explorer.app:app --host 127.0.0.1 --port 8765`. O V0 renderiza Overview, Browse Records e Record Detail factuais a partir do PostgreSQL, em sessão read-only; não oferece API JSON, hipóteses ou inferências. PostgreSQL e Neo4j são publicados somente em `127.0.0.1` pelo Compose.
+
 ## Continue (VS Code) — desenvolvimento assistido por IA
 
 `ROADMAP.md` e `BLUEPRINT.md` são as fontes que o Continue deve carregar automaticamente a cada sessão via `.continue/rules/01-alc-architecture.md` — você não precisa colar nada manualmente. Use `/fase` ou `/convergencia` (definidos em `.continue/config.yaml`) para um checkpoint explícito.

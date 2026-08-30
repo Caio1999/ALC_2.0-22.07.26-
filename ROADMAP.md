@@ -113,10 +113,10 @@ Remediação de infraestrutura derivada de incrementalidade, idempotência e rep
 
 ---
 
-## PRÓXIMO VALUE SLICE — G-MVP-EXPLORER-00
+## VALUE SLICE CONCLUÍDO — G-MVP-EXPLORER-00
 
-**Status: ARCHITECTURE_CANONICALIZED / NEXT_SLICE=EXPLORER_READ_MODEL.** O ALC Explorer V0 é a próxima
-fatia de valor, antes de retomar a expansão de backend. É uma superfície local,
+**Status: CLOSED / ACCEPTED.** O ALC Explorer V0 foi a fatia de valor
+concluída antes de retomar a expansão de backend. É uma superfície local,
 single-user e read-only sobre o Core factual já confiável; não cria uma nova
 fase nem renumera as Fases 2–8.
 
@@ -139,9 +139,10 @@ fase nem renumera as Fases 2–8.
   `(timestamp,id)`, ordenada por `timestamp DESC, id DESC`, default 50 e máximo
   100. A busca permanece substring literal case-insensitive em
   `normalized_text`; não introduz FTS, ranking, embeddings ou busca semântica.
-- Slices planejados: 1. Read Model; 2. ExplorerReadService/read-only lifecycle;
+- Slices concluídos: 1. Read Model; 2. ExplorerReadService/read-only lifecycle;
   3. Web Shell Overview + Browse; 4. Detail + Lineage; 5. Operational
-  Validation. Nenhum frontend é criado neste Slice 0.
+  Validation. A validação real confirmou PostgreSQL read-only, Overview/Browse/
+  Detail/lineage, HTTP local sem API JSON ou Neo4j, e paginação keyset.
 - Evolução planejada: V1 adiciona Evidence e capacidades temporal/semântica/
   estrutural quando seus motores existirem; V2 adiciona hipótese, confidence,
   rival e evidence; V3 adiciona Product Engine, Atlas, dossiês e padrões
@@ -150,7 +151,8 @@ fase nem renumera as Fases 2–8.
 O Explorer não substitui o Motor de Evidências, os Motores Temporal/Semântico,
 o Query Engine, o Motor de Hipóteses ou o Product Engine. As dívidas conhecidas
 das Fases 2 e 3 permanecem registradas e não são bloqueadores automáticos do
-Explorer V0.
+Explorer V0. Seu fechamento não conclui as Fases 2–8; o próximo trabalho segue
+os gates já registrados para essas fases.
 
 ---
 
@@ -169,7 +171,7 @@ Os requisitos completos permanecem documentados, mas não são gates automático
 
 > **Execução histórica preservada:** em 2026-07-17, a implementação simplificada fundiu 29.281 entidades por nome+tipo. Essa execução não satisfaz os requisitos completos acima e não conclui a Fase 2.
 
-**Planejamento de backend preservado:** a Fase 3 (Motor de Enriquecimento) continua com as pendências abaixo; o `G-MVP-EXPLORER-00` é a próxima fatia de valor antes de retomar essa expansão. `src/core/model_provider.py` e `CloudLLMProvider` já executam chamada HTTP real; `src/core/enrichment.py` também existe, com as pendências descritas abaixo.
+**Planejamento de backend preservado:** a Fase 3 (Motor de Enriquecimento) continua com as pendências abaixo; o `G-MVP-EXPLORER-00` foi fechado antes de retomar essa expansão. `src/core/model_provider.py` e `CloudLLMProvider` já executam chamada HTTP real; `src/core/enrichment.py` também existe, com as pendências descritas abaixo.
 
 ---
 

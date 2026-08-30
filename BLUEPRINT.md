@@ -236,6 +236,10 @@ quando existir. Ausência de resultado deve mostrar “Ausência de evidência n
 Core para esta consulta ou período.” A UI não calcula hipótese, inferência,
 Derived, confidence interpretativo ou lógica factual escondida.
 
+Slices 1–5 estão implementados e o V0 foi validado operacionalmente contra o
+PostgreSQL local em sessão read-only, por HTTP em `127.0.0.1`, sem Neo4j. Essa
+validação não amplia as capacidades V0 nem encerra as Fases 2–8.
+
 # 10. Motores e Serviços
 
 Motores transformam dados (produzem novo estado no Core). Serviços Centrais orquestram (leem o Core, sem alterá-lo).
@@ -355,7 +359,7 @@ Toda nova fonte segue a ingestão pelo Parser até o Core. Consolidação e Enri
 | Agentes/IA (dev) | Continue (VS Code) | Instalado — nota: projeto adquirido pela Cursor em jun/2026, v2.0.0 é release final, mas 100% funcional e local-first |
 | Agentes/IA (runtime) | `src/core/model\_provider.py`; `src/core/enrichment.py`; `scripts/run\_phase3\_enrichment.py` | Chamada HTTP, Enrichment e testes parciais existem; prompt alinhado à Ontologia, enforcement pós-resposta e confirmação de execução em massa pendentes. Sem protocolo específico, processamento cloud em massa de dados pessoais reais permanece bloqueado |
 | Vault de visualização | Obsidian | Instalado — vault duplicado encontrado, ver Seção 20.1 |
-| Explorer local | FastAPI + Jinja2 + CSS vanilla | `G-MVP-EXPLORER-00 / Slice 0` canonicalizado: V0 factual, local e read-only sobre capabilities demonstradas; PostgreSQL-only, sem API JSON separada, não é fonte canônica nem antecipa Query Engine completo |
+| Explorer local | FastAPI + Jinja2 + CSS vanilla | `G-MVP-EXPLORER-00 = CLOSED / ACCEPTED`: V0 factual, local e read-only validado operacionalmente; PostgreSQL-only, sem API JSON separada, não é fonte canônica nem antecipa Query Engine completo |
 | Governança de mudanças | `docs/GOVERNANCE\_LOG.md` | Existe, agora com entradas atualizadas |
 
 
