@@ -38,7 +38,7 @@ class DaylioParser(BaseParser):
         "mood": frozenset({"mood", "mood_score", "humor"}),
         "note": frozenset({"note", "notes", "text", "comment", "observacao"}),
     }
-    PARSER_VERSION = "0.2.0"
+    PARSER_VERSION = "0.3.0"
 
     @staticmethod
     def _normalize_header(value: object) -> str:
@@ -168,21 +168,28 @@ class DaylioParser(BaseParser):
         return materials
 
     @staticmethod
-    def _entities(material: _DaylioMaterial) -> list[dict[str, Any]]:
+    def _events(material: _DaylioMaterial) -> list[dict[str, Any]]:
+        if material.timestamp is None:
+            return []
         return [
             {
-                "entity_id": deterministic_uuid(
-                    "daylio-activity",
-                    {"source_state": material.source_state, "activity": activity},
+                "event_id": deterministic_uuid(
+                    "daylio-activity-event",
+                    {
+                        "source_state": material.source_state,
+                        "activity": activity,
+                        "activity_index": activity_index,
+                    },
                 ),
                 "type": "BEHAVIOR",
-                "name": activity,
-                "aliases": [],
-                "attributes": {"source": "daylio"},
-                "mentions": [{"context": material.raw_text}],
+                "start_time": iso_timestamp(material.timestamp),
+                "end_time": None,
+                "participants": [],
+                "related_entities": [],
+                "description": activity,
                 "confidence": 1,
             }
-            for activity in material.activities
+            for activity_index, activity in enumerate(material.activities)
         ]
 
     def _record_data(
@@ -202,8 +209,8 @@ class DaylioParser(BaseParser):
                 "raw_text": material.raw_text,
                 "normalized_text": material.normalized_text,
             },
-            "entities": self._entities(material),
-            "events": [],
+            "entities": [],
+            "events": self._events(material),
             "relations": [],
             "provenance": {
                 "origin_system": "daylio",

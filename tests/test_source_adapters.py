@@ -1,3 +1,4 @@
+from copy import deepcopy
 import hashlib
 import json
 from datetime import datetime, timezone
@@ -6,9 +7,14 @@ from pathlib import Path
 import pytest
 
 from src.core.db_persister import DBPersister, LegacyReconciliationKind
-from src.parser.source_adapters import v4_persist_request
+from src.parser.source_adapters import adapter_record, deterministic_uuid, v4_persist_request
 from src.core.schema_models import CoreRecord
-from src.core.versioning import IdentityMode, materialize_snapshot
+from src.core.versioning import (
+    IdentityMode,
+    VersionDecisionKind,
+    classify_identityless,
+    materialize_snapshot,
+)
 from src.parser.chatgpt_parser import ChatGPTParser
 from src.parser.daylio_parser import DaylioParser
 from src.parser.google_keep_parser import GoogleKeepParser
@@ -159,6 +165,53 @@ def test_daylio_header_order_does_not_change_source_or_record_state(tmp_path):
     assert ordered.candidate.record_state == reordered.candidate.record_state
     assert ordered.legacy_source_id == reordered.legacy_source_id
     assert _keys([ordered]) == _keys([reordered])
+
+
+def test_daylio_activity_ontology_projection_changes_only_record_state(tmp_path):
+    current = _daylio_records(tmp_path, ["2025-01-01,good,A,run"])[0]
+    legacy_payload = deepcopy(current.record_data)
+    legacy_payload["entities"] = [
+        {
+            "entity_id": deterministic_uuid(
+                "daylio-activity",
+                {"source_state": current.candidate.source_state, "activity": "run"},
+            ),
+            "type": "BEHAVIOR",
+            "name": "run",
+            "aliases": [],
+            "attributes": {"source": "daylio"},
+            "mentions": [{"context": legacy_payload["content"]["raw_text"]}],
+            "confidence": 1,
+        }
+    ]
+    legacy_payload["events"] = []
+    legacy_payload["provenance"]["parser_version"] = "0.2.0"
+    legacy = adapter_record(
+        source="daylio",
+        parser_version="0.2.0",
+        source_state=current.candidate.source_state,
+        identity=current.candidate.identity,
+        record_data=legacy_payload,
+        legacy_source_id=current.legacy_source_id,
+    )
+
+    legacy_materialized = materialize_snapshot([legacy.candidate])[0]
+    current_materialized = materialize_snapshot([current.candidate])[0]
+
+    assert current.candidate.parser_version == "0.3.0"
+    assert legacy.candidate.source_state == current.candidate.source_state
+    assert legacy_materialized.source_state_sha256 == current_materialized.source_state_sha256
+    assert legacy_materialized.record_state_sha256 != current_materialized.record_state_sha256
+    assert current.record_data["entities"] == []
+    assert current.record_data["events"][0]["type"] == "BEHAVIOR"
+    assert (
+        classify_identityless(current_materialized, current_materialized).kind
+        is VersionDecisionKind.NO_OP
+    )
+    assert (
+        classify_identityless(current_materialized, legacy_materialized).kind
+        is VersionDecisionKind.NEW_RECORD
+    )
 
 
 def test_daylio_ambiguous_semantic_aliases_fail_closed(tmp_path):
