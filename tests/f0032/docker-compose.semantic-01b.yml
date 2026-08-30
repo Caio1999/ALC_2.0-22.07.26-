@@ -1,0 +1,5 @@
+# Port exposure is limited to the disposable SEMANTIC-01B PostgreSQL container.
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:55432:5432"

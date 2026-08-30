@@ -18,6 +18,7 @@
 > **Atualização de execução: 2026-08-25 — G-MVP-QUERY-TEXT-01/01B:** `get_by_text(query, limit)` foi implementado como busca PostgreSQL-only, literal, case-insensitive e por substring em `content.normalized_text`, com escape de barra invertida, percentual e sublinhado, SQL/LIMIT parametrizados e ordenação determinística por `timestamp, id`. A validação sintética aprovou 34 testes direcionados e 48 testes no conjunto proporcional. A prova operacional read-only confirmou concordância entre reader e SQL direto em quantidade e ordem, respeito ao limite, validade dos `CoreRecords`, correspondência literal e ordenação, sem mutações ou exposição de conteúdo pessoal/segredos. Esta capacidade não é Full Text Search, `semantic_search` nem Query Engine completo.
 
 > **Atualização de execução: 2026-08-25 — G-MVP-SEMANTIC-01A:** a migration Flyway V3 criou somente infraestrutura derivada PostgreSQL para `embedding_specs` imutáveis e `core_record_embeddings` versionados por spec/chunk, sem alterar `core_records.embedding VECTOR(1536)` histórico de V1. Não há embedding real, `embedding_spec` cadastrada, modelo adquirido, ingestão, backfill, reader semântico, `semantic_search`, HNSW ou IVFFlat por causa deste gate. A prova descartável confirmou fresh/adoption, `pgcrypto` e invariantes de hash, dimensão, offsets, texto vazio e imutabilidade. G-MVP-INGEST-REPEAT-01 confirmou reingestão idêntica/cumulativa, mas mantém abertas edição de item existente e linhagem append-only; essa dívida não altera V3 e será tratada antes de geração semântica/backfill.
+> **Atualização de execução: 2026-08-30 — G-MVP-SEMANTIC-01B:** implementado e validado o encoder local mínimo `intfloat/multilingual-e5-small` em revision imutável, com manifest material e spec V3 canônicos, CPU/float32/determinismo/uma thread e offsets `reference-token-window/v2`. A baseline foi provada somente com fixtures sintéticas e PostgreSQL descartável; nenhuma `embedding_spec` ou vetor foi registrado no PostgreSQL canônico e nenhum Core/corpus real foi processado. Reader semântico, índice vetorial, busca híbrida e backfill real permanecem pendentes.
 
 ## Regra de Ouro
 Antes de qualquer nova etapa, pergunte:
@@ -227,7 +228,8 @@ Os requisitos completos permanecem documentados, mas não são gates automático
 
 **Semântico:**
 - [x] Criar infraestrutura derivada versionada de embeddings em PostgreSQL (`embedding_specs` e `core_record_embeddings`, Flyway V3), regenerável e separada do Core canônico; nenhuma spec ou vetor real foi inserido
-- [ ] Registrar a primeira `embedding_spec` local reprodutível e adquirir seus artefatos sob gate próprio
+- [x] Implementar o encoder local mínimo, adquirir a baseline versionada e construir/validar sua `embedding_spec` em PostgreSQL descartável; nenhuma spec ou vetor foi inserido no PostgreSQL canônico
+- [ ] Registrar a primeira `embedding_spec` no PostgreSQL canônico sob gate próprio
 - [ ] Gerar embeddings para `content.normalized_text` de cada `CoreRecord`
 - [ ] Criar índice vetorial (`ivfflat` ou `hnsw`)
 - [ ] Implementar busca híbrida (full-text + vetorial)
