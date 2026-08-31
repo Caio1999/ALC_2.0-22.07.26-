@@ -177,7 +177,7 @@ Cada camada conhece apenas a camada imediatamente inferior. Core e Infraestrutur
 
 # 8. Infraestrutura (camada separada do Core)
 
-- **Embeddings** — infraestrutura derivada em `embedding_specs` (configuração/modelo/runtime imutáveis e identificados) e `core_record_embeddings` (vetores `VECTOR` sem dimensão fixa por CoreRecord/spec/chunk), criada em `infra/migrations/V3__add_derived_embedding_infrastructure.sql`. A coluna histórica `core_records.embedding VECTOR(1536)` permanece sem uso operacional e sem alteração. V3 não cadastra spec nem vetor por si só. `G-MVP-SEMANTIC-01B` implementou e provou sinteticamente um encoder local mínimo e uma primeira spec baseline reproduzível, somente em PostgreSQL descartável; nenhuma spec ou vetor foi inserido no PostgreSQL canônico.
+- **Embeddings** — infraestrutura derivada em `embedding_specs` (configuração/modelo/runtime imutáveis e identificados) e `core_record_embeddings` (vetores `VECTOR` sem dimensão fixa por CoreRecord/spec/chunk), criada em `infra/migrations/V3__add_derived_embedding_infrastructure.sql`. A coluna histórica `core_records.embedding VECTOR(1536)` permanece sem uso operacional e sem alteração. V3 não cadastra spec nem vetor por si só. `G-MVP-SEMANTIC-01B` provou sinteticamente o encoder local mínimo e a baseline reproduzível; `G-MVP-SEMANTIC-01C` concluiu um piloto real bounded de 1 spec canônica, 59 embeddings/chunks e 32 CoreRecords, mantendo o Core intacto. Full backfill, semantic reader, índice vetorial e busca híbrida continuam ausentes.
 
 - **Índices** — `idx\\\_core\\\_records\\\_timestamp`, `idx\\\_core\\\_records\\\_source`, `idx\\\_core\\\_records\\\_type` (já criados) + futuro índice vetorial (`ivfflat`/`hnsw`) e full-text (`tsvector`).
 

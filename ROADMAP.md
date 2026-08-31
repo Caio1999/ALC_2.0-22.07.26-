@@ -20,6 +20,8 @@
 > **Atualização de execução: 2026-08-25 — G-MVP-SEMANTIC-01A:** a migration Flyway V3 criou somente infraestrutura derivada PostgreSQL para `embedding_specs` imutáveis e `core_record_embeddings` versionados por spec/chunk, sem alterar `core_records.embedding VECTOR(1536)` histórico de V1. Não há embedding real, `embedding_spec` cadastrada, modelo adquirido, ingestão, backfill, reader semântico, `semantic_search`, HNSW ou IVFFlat por causa deste gate. A prova descartável confirmou fresh/adoption, `pgcrypto` e invariantes de hash, dimensão, offsets, texto vazio e imutabilidade. G-MVP-INGEST-REPEAT-01 confirmou reingestão idêntica/cumulativa, mas mantém abertas edição de item existente e linhagem append-only; essa dívida não altera V3 e será tratada antes de geração semântica/backfill.
 > **Atualização de execução: 2026-08-30 — G-MVP-SEMANTIC-01B:** implementado e validado o encoder local mínimo `intfloat/multilingual-e5-small` em revision imutável, com manifest material e spec V3 canônicos, CPU/float32/determinismo/uma thread e offsets `reference-token-window/v2`. A baseline foi provada somente com fixtures sintéticas e PostgreSQL descartável; nenhuma `embedding_spec` ou vetor foi registrado no PostgreSQL canônico e nenhum Core/corpus real foi processado. Reader semântico, índice vetorial, busca híbrida e backfill real permanecem pendentes.
 
+> **Atualização de execução: 2026-08-30 — G-MVP-SEMANTIC-01C:** o piloto real bounded/determinístico registrou a primeira spec canônica e persistiu 59 chunks de 32 CoreRecords, sem mutar o Core. A amostra foi revalidada dentro da transação; rollback, idempotência e concorrência foram validados. Isto não é backfill: o processamento dos 7984 CoreRecords, reader semântico, HNSW/IVFFlat e busca híbrida continuam pendentes.
+
 ## Regra de Ouro
 Antes de qualquer nova etapa, pergunte:
 1. Isso precisa existir permanentemente?
@@ -229,8 +231,8 @@ Os requisitos completos permanecem documentados, mas não são gates automático
 **Semântico:**
 - [x] Criar infraestrutura derivada versionada de embeddings em PostgreSQL (`embedding_specs` e `core_record_embeddings`, Flyway V3), regenerável e separada do Core canônico; nenhuma spec ou vetor real foi inserido
 - [x] Implementar o encoder local mínimo, adquirir a baseline versionada e construir/validar sua `embedding_spec` em PostgreSQL descartável; nenhuma spec ou vetor foi inserido no PostgreSQL canônico
-- [ ] Registrar a primeira `embedding_spec` no PostgreSQL canônico sob gate próprio
-- [ ] Gerar embeddings para `content.normalized_text` de cada `CoreRecord`
+- [x] Registrar a primeira `embedding_spec` no PostgreSQL canônico sob gate próprio — `G-MVP-SEMANTIC-01C` persistiu 1 spec e 59 chunks para uma amostra bounded/determinística de 32 CoreRecords, com rollback, idempotência e concorrência validados
+- [ ] Gerar embeddings para `content.normalized_text` de cada `CoreRecord` — permanece pendente: somente 32 dos 7984 CoreRecords foram processados pelo piloto
 - [ ] Criar índice vetorial (`ivfflat` ou `hnsw`)
 - [ ] Implementar busca híbrida (full-text + vetorial)
 
