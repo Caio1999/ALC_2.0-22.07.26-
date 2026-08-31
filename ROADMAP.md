@@ -24,6 +24,8 @@
 
 > **Atualização de execução: 2026-08-31 — G-MVP-SEMANTIC-READ-01:** `SemanticRecordReader` foi implementado e validado operacionalmente como primitive read-only: query textual → `LocalE5Encoder.encode_query()` → pgvector cosine exact (`<=>`) → chunk → `CoreRecord` factual validado. A consulta filtra estritamente a `embedding_spec_id` canônica e ordena deterministicamente por `cosine_distance`, `core_record_id`, `chunk_index`; a sessão PostgreSQL é explicitamente read-only. Cinco queries canônicas concordaram com o SQL de referência, e os contadores permaneceram 7984 CoreRecords / 1 spec / 59 chunks / 32 CoreRecords cobertos, com zero mutações e zero chamadas externas ao corpus. Isto não afirma qualidade semântica, Recall@K, threshold ou confidence; full backfill, HNSW/IVFFlat, busca híbrida e Query Engine completo continuam pendentes.
 
+> **Atualização de execução: 2026-08-31 — G-MVP-SEMANTIC-01D / Slice A:** runner de full backfill implementado e aprovado após independent review que encontrou e fechou F1/F2. PG1–PG15 passaram em PostgreSQL/pgvector descartável com Flyway V1→V4; 34 testes direcionados e 71 proporcionais passaram, com 3 skips ambientais do modelo. Não houve write canônico e o full backfill não foi executado. O próximo passo planejado é Slice B: canonical read-only preflight, prova real de model/spec e medição de cobertura/volume/custo; este roadmap não autoriza write.
+
 ## Regra de Ouro
 Antes de qualquer nova etapa, pergunte:
 1. Isso precisa existir permanentemente?
@@ -235,7 +237,7 @@ Os requisitos completos permanecem documentados, mas não são gates automático
 - [x] Implementar o encoder local mínimo, adquirir a baseline versionada e construir/validar sua `embedding_spec` em PostgreSQL descartável; nenhuma spec ou vetor foi inserido no PostgreSQL canônico
 - [x] Registrar a primeira `embedding_spec` no PostgreSQL canônico sob gate próprio — `G-MVP-SEMANTIC-01C` persistiu 1 spec e 59 chunks para uma amostra bounded/determinística de 32 CoreRecords, com rollback, idempotência e concorrência validados
 - [x] Implementar a primitive read-only `SemanticRecordReader` — query embedding local compatível → pgvector cosine exact com spec canônica explícita → metadata de chunk → `CoreRecord` factual validado; ordenação determinística e sessão PostgreSQL read-only demonstradas, sem ser Query Engine completo
-- [ ] Gerar embeddings para `content.normalized_text` de cada `CoreRecord` — permanece pendente: somente 32 dos 7984 CoreRecords foram processados pelo piloto
+- [ ] Gerar embeddings para `content.normalized_text` de cada `CoreRecord` — permanece pendente: somente 32 dos 7984 CoreRecords foram processados pelo piloto; o runner seguro necessário para o full backfill está implementado e validado, mas nenhuma execução canônica ocorreu
 - [ ] Criar índice vetorial (`ivfflat` ou `hnsw`)
 - [ ] Implementar busca híbrida (full-text + vetorial)
 
