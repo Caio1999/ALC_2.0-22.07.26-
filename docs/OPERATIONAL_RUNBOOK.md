@@ -35,25 +35,38 @@ Este é o ponto operacional único para hibernação e cold-resume; ele é um
 ### B. Current Pause Control State
 
 ```text
-G_ALC_PAUSE_01_STATUS=IN_PROGRESS
+G_ALC_PAUSE_01_STATUS=IN_PROGRESS_DEGRADED_HIBERNATION
 LAST_DEVELOPMENT_HEAD=3ecd6b6db064ed50f29b9b6b57307b83d889d908
+CURRENT_PRESERVATION_HEAD=27c63504e7ce4d8174eac29b6701c45c15d85091
 LAST_CLOSED_GATE=G-MVP-SEMANTIC-01D
 NEXT_CANONICAL_GATE=G-MVP-SEMANTIC-QUALITY-01
-NEXT_GATE_EXECUTED=false
+NEXT_GATE_EXECUTED=FROZEN_UNTIL_COLD_RESUME
 PAUSE_HEAD=PENDING
 PAUSE_TAG=PENDING
-RECOVERY_BUNDLE=PENDING
-RESTORE_PROOF=PENDING
-COLD_RESUME_PROOF=PENDING
+RECOVERY_BUNDLE=DEGRADED_VERIFIED
+POSTGRES_BACKUP=VERIFIED
+NEO4J_BACKUP=MISSING_BLOCKER
+MODEL_PRESERVATION=VERIFIED
+RAW_CANDIDATES=VERIFIED_CANDIDATE_ONLY
+GIT_PRE_FREEZE_BUNDLE=VERIFIED
+CHECKSUM_VERIFICATION=PASS
+RESTORE_PROOF=NOT_EXECUTED
+COLD_RESUME_PROOF=NOT_EXECUTED
+NEXT_ON_RESUME=NEO4J_BACKUP_REPAIR
+RECOVERY_ROOT_CURRENT_MACHINE=C:\Users\Caio\Documents\ALC_PAUSE_01_RECOVERY
 ```
 
 ### C. Hard Resume Boundary
 
-Uma IA retomando deve verificar `PAUSE_HEAD`/tag/bundle quando existirem,
-verificar a integridade do bundle, reconstruir ou restaurar conforme este
-runbook, executar acceptance checks de retomada e consultar novamente Roadmap e
-Governance. Somente então poderá considerar `NEXT_CANONICAL_GATE`. Enquanto
-`G-ALC-PAUSE-01` não estiver fechado, não alegar cold-resume completo.
+O locator `RECOVERY_ROOT_CURRENT_MACHINE` é metadata operacional desta máquina,
+não um destino portável de recovery. Uma IA retomando não deve executar
+`G-MVP-SEMANTIC-QUALITY-01` nem trabalho de feature. Deve primeiro verificar os
+checksums do bundle, resolver o backup Neo4j ausente, executar o Slice D de
+restore proof e completar os Slices E/F. Somente então poderá considerar
+`NEXT_CANONICAL_GATE`. Enquanto `G-ALC-PAUSE-01` não estiver fechado, não alegar
+cold-resume completo. O método aprovado permanece `pg_dump` custom para
+PostgreSQL e `neo4j-admin database dump` offline para Neo4j Community; este
+checkpoint não documenta fix especulativo de permissão.
 
 ### D. State Classes Confirmed by Preflight
 
