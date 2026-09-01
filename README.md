@@ -2,6 +2,8 @@
 
 Um sistema para transformar anos de registros digitais em um Core estruturado de conhecimento, capaz de gerar análises, memória semântica e produtos derivados sob demanda.
 
+> **Hibernação e cold-resume:** o procedimento operacional de retomada está em
+> [`docs/OPERATIONAL_RUNBOOK.md`](docs/OPERATIONAL_RUNBOOK.md).
 
 ## O que é o ALC?
 

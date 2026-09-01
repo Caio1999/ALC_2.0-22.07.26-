@@ -28,6 +28,20 @@
 
 > **Atualização de execução: 2026-08-31 — G-MVP-SEMANTIC-01D / B+C+D = CLOSED / ACCEPTED:** o preflight canônico autenticou localmente o model/spec/manifest e confirmou 7.982 elegíveis, 7.950 faltantes e zero estado partial/inconsistent; isso removeu a proteção proporcional que justificava manter apenas 32/7.984 CoreRecords cobertos e autorizou o full backfill. O runner reproduziu canonicamente os 32 registros/59 chunks existentes e concluiu 994 batches de no máximo 8 CoreRecords: 7.950 novos CoreRecords e 24.072 novos chunks, finalizando em 24.131 chunks e 7.982 CoreRecords cobertos, sem mutar o Core ou Neo4j, chamadas externas ao corpus ou reparos automáticos. A validação independente posterior confirmou cobertura 7.982/7.982, integridade estrutural e equivalência Reader/SQL em 5 queries. No ambiente local com cache natural, DB cosine exact observou p50/p95 de 24,007/25,197 ms sobre 24.131 vetores; HNSW/IVFFlat está **deferred / not justified at current scale**, sem SLA ou threshold fixo. Isto não demonstra Recall@K, precision, threshold, confidence ou qualidade global; hybrid e Query Engine completo permanecem pendentes. **NEXT = G-MVP-SEMANTIC-QUALITY-01.**
 
+## G-ALC-PAUSE-01 — PRESERVATION_ONLY
+
+- `STATUS=IN_PROGRESS / PRESERVATION_ONLY`
+- `LAST_DEVELOPMENT_HEAD=3ecd6b6db064ed50f29b9b6b57307b83d889d908`
+- `LAST_CLOSED_GATE=G-MVP-SEMANTIC-01D`
+- `NEXT_CANONICAL_GATE=G-MVP-SEMANTIC-QUALITY-01`
+- `NEXT_GATE_EXECUTION=FROZEN_UNTIL_COLD_RESUME`
+
+`3ecd6b6d` fecha `G-MVP-SEMANTIC-01D`; não é `PAUSE_HEAD`. A decomposição de
+alto nível do gate é: A control plane/documentation; B environment/external-state
+reproducibility; C material preservation; D restore proof; E pause freeze
+checkpoint; F independent cold-resume. Somente o preflight read-only e o Slice A
+documental poderão ser marcados concluídos quando suas evidências forem validadas.
+
 ## Regra de Ouro
 Antes de qualquer nova etapa, pergunte:
 1. Isso precisa existir permanentemente?

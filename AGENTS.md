@@ -243,6 +243,15 @@ omiti-la: canonicalizar quando autorizado ou registrar a pendência explicitamen
 `SOURCE SYNC STATUS` e `DECISION SYNC STATUS` são independentes. Um conjunto de
 snapshots pode estar atual enquanto a rationale decisória está incompleta.
 
+## Cold Resume
+
+Após uma pausa longa com `G-ALC-PAUSE-01` fechado, não inicie uma feature
+diretamente: siga a seção de cold-resume em `docs/OPERATIONAL_RUNBOOK.md`,
+verifique checkpoint e bundle antes de considerar o próximo gate, e consulte
+`BLUEPRINT.md` para arquitetura, `ROADMAP.md` para estado/próximo gate e
+`docs/GOVERNANCE_LOG.md` para rationale. Não copie estado transitório detalhado
+para este arquivo.
+
 ## Validação
 
 Após mudanças autorizadas:
