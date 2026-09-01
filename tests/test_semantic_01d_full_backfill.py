@@ -54,6 +54,31 @@ def test_canonical_encoder_identity_is_required_before_any_corpus_work():
         backfill.require_canonical_encoder(encoder)
 
 
+@pytest.mark.parametrize("password", [None, ""])
+def test_missing_postgres_password_stops_before_model_or_connection(monkeypatch, password):
+    monkeypatch.setattr(backfill, "load_dotenv", lambda *_args, **_kwargs: None)
+    if password is None:
+        monkeypatch.delenv("POSTGRES_PASSWORD", raising=False)
+    else:
+        monkeypatch.setenv("POSTGRES_PASSWORD", password)
+    monkeypatch.setattr(backfill, "LocalE5Encoder", lambda _path: pytest.fail("model loading must not run"))
+    monkeypatch.setattr(backfill.psycopg2, "connect", lambda **_kwargs: pytest.fail("database connection must not run"))
+
+    with pytest.raises(backfill.GateBlocked, match="POSTGRES_PASSWORD"):
+        backfill.run_dry_run("unused")
+    with pytest.raises(backfill.GateBlocked, match="POSTGRES_PASSWORD"):
+        backfill.run_write("unused", backfill.CANONICAL_EMBEDDING_SPEC_ID, "a" * 64)
+
+
+def test_explicit_postgres_password_reaches_configuration_path(monkeypatch):
+    monkeypatch.setattr(backfill, "load_dotenv", lambda *_args, **_kwargs: None)
+    monkeypatch.setenv("POSTGRES_PASSWORD", "configured")
+
+    parameters = backfill.local_connection_parameters()
+
+    assert parameters["password"] == "configured"
+
+
 def test_target_fingerprint_is_content_free_deterministic_and_sensitive_to_id_or_hash():
     first = backfill.SnapshotEntry("id-1", "source", "a" * 64, 1)
     second = backfill.SnapshotEntry("id-2", "source", "a" * 64, 1)

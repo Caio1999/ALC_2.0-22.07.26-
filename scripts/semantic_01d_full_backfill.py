@@ -151,12 +151,15 @@ def local_connection_parameters() -> dict[str, str]:
     host = os.getenv("POSTGRES_HOST", "localhost")
     if host.lower() not in LOCAL_HOSTS:
         raise GateBlocked("canonical PostgreSQL endpoint is not configured as local")
+    password = os.getenv("POSTGRES_PASSWORD")
+    if not password:
+        raise GateBlocked("POSTGRES_PASSWORD must be explicitly configured")
     return {
         "host": host,
         "port": os.getenv("POSTGRES_PORT", "5432"),
         "dbname": os.getenv("POSTGRES_DB", "alc_core"),
         "user": os.getenv("POSTGRES_USER", "alc_admin"),
-        "password": os.getenv("POSTGRES_PASSWORD", "14725852"),
+        "password": password,
         "options": "-c default_transaction_read_only=on",
     }
 
@@ -587,6 +590,7 @@ def verify_preexisting_complete(
 
 
 def run_dry_run(model_path: str | Path) -> dict[str, Any]:
+    local_connection_parameters()
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     encoder = LocalE5Encoder(model_path)
@@ -609,6 +613,7 @@ def run_dry_run(model_path: str | Path) -> dict[str, Any]:
 
 
 def run_write(model_path: str | Path, expected_spec_id: str | None, expected_target_fingerprint: str | None) -> dict[str, Any]:
+    local_connection_parameters()
     if expected_spec_id != CANONICAL_EMBEDDING_SPEC_ID:
         raise GateBlocked("--write requires the exact canonical --expected-spec-id")
     os.environ["HF_HUB_OFFLINE"] = "1"
