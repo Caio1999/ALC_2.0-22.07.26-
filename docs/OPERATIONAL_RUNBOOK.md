@@ -1,8 +1,8 @@
 # ALC 2.0 OPERATIONAL RUNBOOK
 
 ## 1. Protocolo de Recuperação (Rollback/Restore)
-- **PostgreSQL:** Realizar dump diário via `pg_dump`. Em caso de corrupção, restaurar via `pg_restore` em um container limpo.
-- **Neo4j:** Backup via `neo4j-admin backup`.
+- **PostgreSQL:** o mecanismo de preservação suportado é `pg_dump` online em formato custom. A recuperação é `pg_restore` em PostgreSQL limpo e compatível. A criação material do dump ocorrerá somente no Slice C; a prova de restore ocorrerá somente no Slice D.
+- **Neo4j Community:** backup online não está disponível. O caminho de preservação suportado é `neo4j-admin database dump`; a database deve estar offline/não montada. A recuperação correspondente é database load em Neo4j compatível e descartável. O Slice C executará o dump offline controlado; o Slice D provará load/restore. Não há semântica de hot backup neste deployment.
 - **Procedimento:** Sempre restaurar ambos para o mesmo timestamp de backup para manter a integridade referencial entre o JSONB (Postgres) e o Grafo (Neo4j).
 
 ## 2. Manutenção e Migrações
@@ -68,7 +68,15 @@ Governance. Somente então poderá considerar `NEXT_CANONICAL_GATE`. Enquanto
 - estado derivado: regenerabilidade arquitetural não prova regenerabilidade
   operacional atual.
 
-### E. Future Slice Boundary
+### E. Pause Recovery Inputs
+
+- Python base comprovado: `3.12.10`.
+- Imagens recuperáveis por RepoDigest: `pgvector/pgvector@sha256:1d533553fefe4f12e5d80c7b80622ba0c382abb5758856f52983d8789179f0fb`; `neo4j@sha256:2e7e4eea5bc1eec581a3097c018dfeb3747f3638e67a963c10554825c31c1425`; `flyway/flyway@sha256:3cc7587dcb678b67ab822984197237f84dfc65e0b19b98c52ea84d6ef8be1f4a`.
+- Modelo: `intfloat/multilingual-e5-small` em `614241f622f53c4eeff9890bdc4f31cfecc418b3`, manifest material `b61c0dea1d7e8925e6bd8e1ccd46218eea8b09d96160f9971f63bd8b35a80d8b`; seus bytes entrarão no bundle externo de recovery.
+- Senhas de banco são `RECREATE_VALUE`, não material de backup. [`.env.example`](../.env.example) descreve somente a forma da configuração.
+- Git permanece o control plane versionado. PostgreSQL e Neo4j permanecem `MUST_BACKUP_CURRENT_STATE` até a prova de restore do Slice D.
+
+### F. Future Slice Boundary
 
 Ambiente, raws, modelo, backup e restore serão fechados somente em slices
 posteriores. Este slice não define comandos de backup ainda não validados.

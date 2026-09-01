@@ -35,12 +35,16 @@
 - `LAST_CLOSED_GATE=G-MVP-SEMANTIC-01D`
 - `NEXT_CANONICAL_GATE=G-MVP-SEMANTIC-QUALITY-01`
 - `NEXT_GATE_EXECUTION=FROZEN_UNTIL_COLD_RESUME`
+- `SLICE_A=CLOSED / PUBLISHED`
+- `B1_ENVIRONMENT_EXTERNAL_STATE_EVIDENCE=CLOSED / ACCEPTED`
+- `B1_H_CREDENTIAL_HARDENING=CLOSED / PUBLISHED at 4333764b0eb8edfe3214f6ebffe9e5b8d7337777`
+- `SLICE_B=environment/config/dependency/runbook reproducibility material included in this checkpoint`
+- `NEXT=Slice C — material preservation`
+- `PAUSE_HEAD=PENDING`
 
-`3ecd6b6d` fecha `G-MVP-SEMANTIC-01D`; não é `PAUSE_HEAD`. A decomposição de
-alto nível do gate é: A control plane/documentation; B environment/external-state
-reproducibility; C material preservation; D restore proof; E pause freeze
-checkpoint; F independent cold-resume. Somente o preflight read-only e o Slice A
-documental poderão ser marcados concluídos quando suas evidências forem validadas.
+`3ecd6b6d` fecha `G-MVP-SEMANTIC-01D`; não é `PAUSE_HEAD`. Backup, restore e
+cold-resume completo permanecem não concluídos; o próximo trabalho autorizado é
+somente o Slice C de preservação material.
 
 ## Regra de Ouro
 Antes de qualquer nova etapa, pergunte:

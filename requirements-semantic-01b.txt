@@ -9,3 +9,4 @@ torch==2.7.0+cpu
 huggingface-hub==0.31.4
 numpy==2.1.3
 psycopg2-binary==2.9.12
+python-dotenv==1.2.2

@@ -96,9 +96,9 @@ ALC 2.0/
 
 1. **Docker**: `docker compose -f infra/docker-compose.yml --env-file .env up -d postgres neo4j` sobe PostgreSQL+pgvector e Neo4j+APOC. O `--env-file .env` é obrigatório neste setup — sem ele, o Compose não carrega `POSTGRES\_PASSWORD`/`NEO4J\_PASSWORD` automaticamente e os bancos sobem com senha em branco.
 
-2. **`.env`**: defina `POSTGRES\_PASSWORD` e `NEO4J\_PASSWORD` (nunca commitar — já coberto por `.gitignore`; troque as senhas padrão de desenvolvimento antes de qualquer uso real).
+2. **`.env`**: use [`.env.example`](.env.example) como o template somente dos nomes de configuração. Defina valores locais para `POSTGRES\_PASSWORD` e `NEO4J\_PASSWORD`; eles nunca são commitados e são recriados, não copiados, durante recovery.
 
-3. **Python**: crie um `venv`, instale `pydantic`, `pytest`, e as libs de parsing/embeddings conforme a fase (ver `ROADMAP.md`).
+3. **Python (cold-resume atual)**: crie um `venv` e instale primeiro a base: `pip install -r requirements-core.txt`. Instale capacidades opcionais somente depois da base: semântica com `pip install -r requirements-semantic-01b.txt`; Explorer com `pip install -r requirements-explorer.txt`.
 
 4. **Schema PostgreSQL novo**: após o PostgreSQL ficar saudável, execute `docker compose -f infra/docker-compose.yml --env-file .env --profile migrations run --rm flyway migrate` e depois o mesmo comando trocando `migrate` por `validate`. Flyway é o único proprietário do DDL versionado em `infra/migrations/`; `baselineOnMigrate` permanece `false`.
 
