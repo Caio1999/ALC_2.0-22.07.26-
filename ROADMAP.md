@@ -28,38 +28,46 @@
 
 > **Atualização de execução: 2026-08-31 — G-MVP-SEMANTIC-01D / B+C+D = CLOSED / ACCEPTED:** o preflight canônico autenticou localmente o model/spec/manifest e confirmou 7.982 elegíveis, 7.950 faltantes e zero estado partial/inconsistent; isso removeu a proteção proporcional que justificava manter apenas 32/7.984 CoreRecords cobertos e autorizou o full backfill. O runner reproduziu canonicamente os 32 registros/59 chunks existentes e concluiu 994 batches de no máximo 8 CoreRecords: 7.950 novos CoreRecords e 24.072 novos chunks, finalizando em 24.131 chunks e 7.982 CoreRecords cobertos, sem mutar o Core ou Neo4j, chamadas externas ao corpus ou reparos automáticos. A validação independente posterior confirmou cobertura 7.982/7.982, integridade estrutural e equivalência Reader/SQL em 5 queries. No ambiente local com cache natural, DB cosine exact observou p50/p95 de 24,007/25,197 ms sobre 24.131 vetores; HNSW/IVFFlat está **deferred / not justified at current scale**, sem SLA ou threshold fixo. Isto não demonstra Recall@K, precision, threshold, confidence ou qualidade global; hybrid e Query Engine completo permanecem pendentes. **NEXT = G-MVP-SEMANTIC-QUALITY-01.**
 
-## G-ALC-PAUSE-01 — DEGRADED HIBERNATION
+## G-ALC-PAUSE-01 — PAUSE_HEAD PENDING
 
-- `STATUS=IN_PROGRESS / DEGRADED_HIBERNATION`
+- `STATUS=IN_PROGRESS / STAGE_1_DOCUMENTARY_PATCH`
 - `LAST_DEVELOPMENT_HEAD=3ecd6b6db064ed50f29b9b6b57307b83d889d908`
-- `CURRENT_PRESERVATION_HEAD=27c63504e7ce4d8174eac29b6701c45c15d85091`
+- `CURRENT_PRESERVATION_HEAD=a2789d15ef34a2e915d6eb3049f568adb5a314ee`
 - `LAST_CLOSED_GATE=G-MVP-SEMANTIC-01D`
 - `NEXT_CANONICAL_GATE=G-MVP-SEMANTIC-QUALITY-01`
 - `NEXT_GATE_EXECUTION=FROZEN_UNTIL_COLD_RESUME`
 - `SLICE_A=CLOSED / PUBLISHED`
 - `B1=CLOSED / ACCEPTED`
 - `B2=CLOSED / PUBLISHED`
-- `SLICE_C=DEGRADED / MATERIAL PRESERVED EXCEPT NEO4J BACKUP`
+- `SLICE_C=CLOSED / ACCEPTED`
+- `SLICE_D=CLOSED / ACCEPTED`
+- `RECOVERY_COHORT=20260902`
 - `POSTGRES_BACKUP=VERIFIED`
-- `MODEL_PRESERVED=VERIFIED`
-- `RAW_CANDIDATES_PRESERVED=VERIFIED`
-- `GIT_BUNDLE=VERIFIED`
-- `CHECKSUMS=VERIFIED`
-- `NEO4J_BACKUP=MISSING_BLOCKER`
-- `RESTORE_PROOF=NOT_EXECUTED`
+- `POSTGRES_RESTORE_PROOF=PASS`
+- `NEO4J_BACKUP=VERIFIED`
+- `NEO4J_RESTORE_PROOF=PASS`
+- `NEO4J_SIGNATURE_CHECK=NOT_REPRODUCED`
+- `MODEL_RECOVERY_PRESERVED=true`
+- `RAW_CANDIDATES=VERIFIED_CANDIDATE_ONLY / HISTORICAL_IDENTITY_NOT_PROVEN`
+- `RECOVERY_MANIFEST=UPDATED`
+- `CHECKSUMS=PASS / 16_ENTRIES`
+- `GIT_BUNDLE_VERIFY=PASS`
 - `PAUSE_HEAD=PENDING`
 - `PAUSE_TAG=PENDING`
-- `COLD_RESUME_PROOF=NOT_EXECUTED`
+- `COLD_RESUME_PROOF=PENDING`
 
-`3ecd6b6d` fecha `G-MVP-SEMANTIC-01D`; não é `PAUSE_HEAD`. O estado atual
-preserva material verificável, mas não é restore-capable para Neo4j. Na retomada:
+`3ecd6b6d` fecha `G-MVP-SEMANTIC-01D`; não é `PAUSE_HEAD`. O cohort de
+recovery `20260902` preserva o estado material e tem proof descartável de
+restore para PostgreSQL e Neo4j; Daylio e ChatGPT continuam somente
+`CANDIDATE_ONLY` e não são pré-requisito para recuperar o Core dos dumps. A
+assinatura Neo4j não foi reproduzida, mas todas as invariantes explícitas de
+restore coincidiram. O gate de pausa permanece aberto. Próximos passos:
 
-1. resolver com segurança a permissão do dump Neo4j Community;
-2. completar o Slice C;
-3. executar o Slice D de restore proof;
-4. executar o Slice E de freeze `PAUSE_HEAD`;
-5. executar o Slice F de cold resume independente e a tag `alc-pause-01`;
-6. somente então considerar `G-MVP-SEMANTIC-QUALITY-01`.
+1. revisar independentemente o patch documental do Slice E;
+2. publicar o futuro `PAUSE_HEAD` somente após essa revisão;
+3. provar cold-resume independente e criar a futura tag `alc-pause-01`;
+4. somente então considerar `G-MVP-SEMANTIC-QUALITY-01`, que permanece
+   congelado e não executado.
 
 ## Regra de Ouro
 Antes de qualquer nova etapa, pergunte:

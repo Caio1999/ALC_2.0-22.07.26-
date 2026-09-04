@@ -1,8 +1,8 @@
 # ALC 2.0 OPERATIONAL RUNBOOK
 
 ## 1. Protocolo de Recuperação (Rollback/Restore)
-- **PostgreSQL:** o mecanismo de preservação suportado é `pg_dump` online em formato custom. A recuperação é `pg_restore` em PostgreSQL limpo e compatível. A criação material do dump ocorrerá somente no Slice C; a prova de restore ocorrerá somente no Slice D.
-- **Neo4j Community:** backup online não está disponível. O caminho de preservação suportado é `neo4j-admin database dump`; a database deve estar offline/não montada. A recuperação correspondente é database load em Neo4j compatível e descartável. O Slice C executará o dump offline controlado; o Slice D provará load/restore. Não há semântica de hot backup neste deployment.
+- **PostgreSQL:** o mecanismo de preservação suportado é `pg_dump` online em formato custom; o Slice C produziu e preservou o dump. A recuperação é `pg_restore` em PostgreSQL limpo e compatível; o Slice D demonstrou o restore descartável com a baseline esperada.
+- **Neo4j Community:** este deployment não usa backup online. O caminho de preservação suportado é `neo4j-admin database dump`: o serviço/database canônico deve estar offline/parado durante o dump. No deployment atualmente validado, o processo administrativo usa a mesma imagem compatível e UID/GID `7474`, podendo montar temporariamente o store canônico RW somente enquanto o serviço canônico está parado; isto não autoriza `chmod`/`chown` nem mutação lógica do store. A recuperação correspondente é `neo4j-admin database load` em data volume compatível e exclusivamente descartável; nunca executar load sobre o volume canônico. O Slice C produziu o dump offline e o Slice D demonstrou load/restore descartável. Não há semântica de hot backup neste deployment.
 - **Procedimento:** Sempre restaurar ambos para o mesmo timestamp de backup para manter a integridade referencial entre o JSONB (Postgres) e o Grafo (Neo4j).
 
 ## 2. Manutenção e Migrações
@@ -35,24 +35,28 @@ Este é o ponto operacional único para hibernação e cold-resume; ele é um
 ### B. Current Pause Control State
 
 ```text
-G_ALC_PAUSE_01_STATUS=IN_PROGRESS_DEGRADED_HIBERNATION
+G_ALC_PAUSE_01_STATUS=IN_PROGRESS_STAGE_1_DOCUMENTARY_PATCH
 LAST_DEVELOPMENT_HEAD=3ecd6b6db064ed50f29b9b6b57307b83d889d908
-CURRENT_PRESERVATION_HEAD=27c63504e7ce4d8174eac29b6701c45c15d85091
+CURRENT_PRESERVATION_HEAD=a2789d15ef34a2e915d6eb3049f568adb5a314ee
 LAST_CLOSED_GATE=G-MVP-SEMANTIC-01D
 NEXT_CANONICAL_GATE=G-MVP-SEMANTIC-QUALITY-01
 NEXT_GATE_EXECUTED=FROZEN_UNTIL_COLD_RESUME
 PAUSE_HEAD=PENDING
 PAUSE_TAG=PENDING
-RECOVERY_BUNDLE=DEGRADED_VERIFIED
+RECOVERY_COHORT=20260902
+RECOVERY_BUNDLE=MATERIAL_PRESERVATION_COMPLETE
 POSTGRES_BACKUP=VERIFIED
-NEO4J_BACKUP=MISSING_BLOCKER
-MODEL_PRESERVATION=VERIFIED
+POSTGRES_RESTORE_PROOF=PASS
+NEO4J_BACKUP=VERIFIED
+NEO4J_RESTORE_PROOF=PASS
+NEO4J_SIGNATURE_CHECK=NOT_REPRODUCED
+MODEL_PRESERVATION=PRESERVED
 RAW_CANDIDATES=VERIFIED_CANDIDATE_ONLY
 GIT_PRE_FREEZE_BUNDLE=VERIFIED
 CHECKSUM_VERIFICATION=PASS
-RESTORE_PROOF=NOT_EXECUTED
-COLD_RESUME_PROOF=NOT_EXECUTED
-NEXT_ON_RESUME=NEO4J_BACKUP_REPAIR
+RESTORE_PROOF=PASS
+COLD_RESUME_PROOF=PENDING
+NEXT_ON_RESUME=INDEPENDENT_REVIEW_OF_SLICE_E_DOCUMENTARY_DIFF
 RECOVERY_ROOT_CURRENT_MACHINE=C:\Users\Caio\Documents\ALC_PAUSE_01_RECOVERY
 ```
 
@@ -61,21 +65,21 @@ RECOVERY_ROOT_CURRENT_MACHINE=C:\Users\Caio\Documents\ALC_PAUSE_01_RECOVERY
 O locator `RECOVERY_ROOT_CURRENT_MACHINE` é metadata operacional desta máquina,
 não um destino portável de recovery. Uma IA retomando não deve executar
 `G-MVP-SEMANTIC-QUALITY-01` nem trabalho de feature. Deve primeiro verificar os
-checksums do bundle, resolver o backup Neo4j ausente, executar o Slice D de
-restore proof e completar os Slices E/F. Somente então poderá considerar
-`NEXT_CANONICAL_GATE`. Enquanto `G-ALC-PAUSE-01` não estiver fechado, não alegar
-cold-resume completo. O método aprovado permanece `pg_dump` custom para
-PostgreSQL e `neo4j-admin database dump` offline para Neo4j Community; este
-checkpoint não documenta fix especulativo de permissão.
+checksums do bundle e seguir os gates restantes E/F. O `PAUSE_HEAD` ainda não
+foi publicado; a tag e a prova independente de cold-resume também permanecem
+pendentes. Somente então poderá considerar `NEXT_CANONICAL_GATE`. Enquanto
+`G-ALC-PAUSE-01` não estiver fechado, não alegar cold-resume completo nem
+executar Quality-01.
 
 ### D. State Classes Confirmed by Preflight
 
 - Git, documentação e migrations: base versionada/reconstruível.
-- PostgreSQL e Neo4j: estado persistente que exige preservação verificada até
-  que restore ou regeneração seja provado.
-- raws: status de recovery não resolvido; não inferir de documentação antiga.
-- artefato semântico do modelo: identidade canônica existe; caminho durável de
-  recuperação material está pendente.
+- PostgreSQL e Neo4j: preservação material e restore descartável foram
+  comprovados no cohort `20260902`; nunca restaurar sobre volumes canônicos.
+- raws Daylio e ChatGPT: cópias verificadas `CANDIDATE_ONLY`; identidade
+  histórica não comprovada e, portanto, não há regeneração from-raw provada.
+- artefato semântico do modelo: material preservado e autenticado; não inferir
+  que a preservação do Core dependa dos raws candidatos.
 - config/secrets: `.env` local existe; classificação de recovery está pendente;
   nunca copiar valores secretos para documentação.
 - estado derivado: regenerabilidade arquitetural não prova regenerabilidade
@@ -85,11 +89,44 @@ checkpoint não documenta fix especulativo de permissão.
 
 - Python base comprovado: `3.12.10`.
 - Imagens recuperáveis por RepoDigest: `pgvector/pgvector@sha256:1d533553fefe4f12e5d80c7b80622ba0c382abb5758856f52983d8789179f0fb`; `neo4j@sha256:2e7e4eea5bc1eec581a3097c018dfeb3747f3638e67a963c10554825c31c1425`; `flyway/flyway@sha256:3cc7587dcb678b67ab822984197237f84dfc65e0b19b98c52ea84d6ef8be1f4a`.
-- Modelo: `intfloat/multilingual-e5-small` em `614241f622f53c4eeff9890bdc4f31cfecc418b3`, manifest material `b61c0dea1d7e8925e6bd8e1ccd46218eea8b09d96160f9971f63bd8b35a80d8b`; seus bytes entrarão no bundle externo de recovery.
+- Modelo: `intfloat/multilingual-e5-small` em `614241f622f53c4eeff9890bdc4f31cfecc418b3`, manifest material `b61c0dea1d7e8925e6bd8e1ccd46218eea8b09d96160f9971f63bd8b35a80d8b`; bytes preservados e autenticados no cohort de recovery.
 - Senhas de banco são `RECREATE_VALUE`, não material de backup. [`.env.example`](../.env.example) descreve somente a forma da configuração.
-- Git permanece o control plane versionado. PostgreSQL e Neo4j permanecem `MUST_BACKUP_CURRENT_STATE` até a prova de restore do Slice D.
+- Git permanece o control plane versionado. O bundle/manifest foi atualizado,
+  contém 16 entradas em `SHA256SUMS` e sua verificação passou.
 
-### F. Future Slice Boundary
+### F. Recovery Cohort 20260902 — Completed Material Preservation
 
-Ambiente, raws, modelo, backup e restore serão fechados somente em slices
-posteriores. Este slice não define comandos de backup ainda não validados.
+- PostgreSQL: `databases/postgresql/alc_pause_01_postgresql_20260902.dump`
+  (52.389.648 bytes; SHA-256
+  `f745bde58d72467c36cb2346d4bb57de1fd7988e0c49ad8dac769385ff57f99d`)
+  passou `pg_restore --list` e restore descartável. Baseline restaurada:
+  7.984 CoreRecords, 1 `embedding_spec`, 24.131 embedding rows, 7.982
+  CoreRecords cobertos e Flyway V1–V4.
+- Neo4j: `databases/neo4j/neo4j-recovery-proof-20260902.dump` (14.631.157
+  bytes; SHA-256
+  `3e60b9005acdfbbfb6fcfa9f986a87627eb74fdfa3859570ebea4b567337ebbf`)
+  passou restore descartável. Baseline restaurada: 24.337 nós, 7.986
+  `CoreRecord`, 3.995 `Entity`, 12.356 `Event` e 29.121 relacionamentos.
+  `SIGNATURE_CHECK=NOT_REPRODUCED`; as invariantes explícitas requeridas
+  coincidiram integralmente.
+
+### G. Neo4j Offline Dump and Restore Procedure
+
+- Para dump offline, usar a mesma imagem Neo4j compatível como UID/GID `7474`
+  e montar o volume canônico RW apenas durante o dump, com o serviço Neo4j
+  canônico parado. Não executar `chmod`/`chown`, nem substituir dump/load
+  suportado por cópia manual, export/APOC ou mecanismo Enterprise.
+- O dump canônico do recovery bundle é imutável. Se `neo4j-admin database load
+  neo4j --from-path` não descobrir um arquivo de nome descritivo, criar apenas
+  uma cópia/alias efêmero byte-identical chamada `neo4j.dump`, confirmar o
+  SHA-256 idêntico ao artifact canônico antes do load e removê-la após a prova.
+- O load é exclusivamente descartável: nunca carregar em volume/store
+  canônico.
+
+### H. Remaining Pause Boundary
+
+Material preservation e restore proof estão concluídos, mas este Stage 1 ainda
+é um patch documental revisável. `PAUSE_HEAD`, `PAUSE_TAG` e cold-resume
+independente permanecem `PENDING`; `G-MVP-SEMANTIC-QUALITY-01` permanece
+congelado e não executado. `RATIONALE_SYNC_PENDING=true` até a futura
+publicação do `PAUSE_HEAD`.
