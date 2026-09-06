@@ -28,14 +28,14 @@
 
 > **Atualização de execução: 2026-08-31 — G-MVP-SEMANTIC-01D / B+C+D = CLOSED / ACCEPTED:** o preflight canônico autenticou localmente o model/spec/manifest e confirmou 7.982 elegíveis, 7.950 faltantes e zero estado partial/inconsistent; isso removeu a proteção proporcional que justificava manter apenas 32/7.984 CoreRecords cobertos e autorizou o full backfill. O runner reproduziu canonicamente os 32 registros/59 chunks existentes e concluiu 994 batches de no máximo 8 CoreRecords: 7.950 novos CoreRecords e 24.072 novos chunks, finalizando em 24.131 chunks e 7.982 CoreRecords cobertos, sem mutar o Core ou Neo4j, chamadas externas ao corpus ou reparos automáticos. A validação independente posterior confirmou cobertura 7.982/7.982, integridade estrutural e equivalência Reader/SQL em 5 queries. No ambiente local com cache natural, DB cosine exact observou p50/p95 de 24,007/25,197 ms sobre 24.131 vetores; HNSW/IVFFlat está **deferred / not justified at current scale**, sem SLA ou threshold fixo. Isto não demonstra Recall@K, precision, threshold, confidence ou qualidade global; hybrid e Query Engine completo permanecem pendentes. **NEXT = G-MVP-SEMANTIC-QUALITY-01.**
 
-## G-ALC-PAUSE-01 — POST-PUBLICATION STATE SYNC
+## G-ALC-PAUSE-01 — COLD RESUME PENDING
 
-- `STATUS=IN_PROGRESS / POST_PUBLICATION_STATE_SYNC`
+- `STATUS=IN_PROGRESS / COLD_RESUME_PENDING`
 - `LAST_DEVELOPMENT_HEAD=3ecd6b6db064ed50f29b9b6b57307b83d889d908`
-- `CURRENT_PRESERVATION_HEAD=cb879203e51bb3ad8d2131483b54a7069889d448`
 - `LAST_CLOSED_GATE=G-MVP-SEMANTIC-01D`
 - `NEXT_CANONICAL_GATE=G-MVP-SEMANTIC-QUALITY-01`
 - `NEXT_GATE_EXECUTION=FROZEN_UNTIL_COLD_RESUME`
+- `QUALITY_01_FROZEN=true`
 - `SLICE_A=CLOSED / PUBLISHED`
 - `B1=CLOSED / ACCEPTED`
 - `B2=CLOSED / PUBLISHED`
@@ -43,7 +43,9 @@
 - `SLICE_D=CLOSED / ACCEPTED`
 - `SLICE_E=CLOSED / ACCEPTED / PUBLISHED`
 - `SLICE_E_REVIEWED_PUBLICATION_HEAD=cb879203e51bb3ad8d2131483b54a7069889d448`
-- `POST_PUBLICATION_STATE_SYNC=PREPARING / PENDING_PUBLICATION`
+- `POST_PUBLICATION_STATE_SYNC_CONTENT=COMPLETE`
+- `CHECKPOINT_IDENTITY_AUTHORITY=GIT_HEAD + UPSTREAM + RECOVERY_MANIFEST + GIT_BUNDLE + SHA256SUMS`
+- `CURRENT_PAUSE_CONTROL_HEAD=RESOLVE_AND_VERIFY_EXTERNALLY`
 - `RECOVERY_COHORT=20260902`
 - `POSTGRES_BACKUP=VERIFIED`
 - `POSTGRES_RESTORE_PROOF=PASS`
@@ -52,9 +54,7 @@
 - `NEO4J_SIGNATURE_CHECK=NOT_REPRODUCED`
 - `MODEL_RECOVERY_PRESERVED=true`
 - `RAW_CANDIDATES=VERIFIED_CANDIDATE_ONLY / HISTORICAL_IDENTITY_NOT_PROVEN`
-- `RECOVERY_MANIFEST=UPDATED`
-- `CHECKSUMS=PASS / 17_ENTRIES`
-- `GIT_BUNDLE_VERIFY=PASS`
+- `RECOVERY_INTEGRITY=VERIFY_CURRENT_MANIFEST_BUNDLE_AND_SHA256SUMS`
 - `PAUSE_CHECKPOINT=PUBLISHED`
 - `PAUSE_TAG=PENDING`
 - `COLD_RESUME_PROOF=PENDING`
@@ -69,9 +69,9 @@ as invariantes explícitas de restore coincidiram. Git é a autoridade para a
 identidade exata do checkpoint; o manifest externo a registra após publicação.
 O gate de pausa permanece aberto. Próximos passos:
 
-1. publicar este sync pós-publicação e atualizar o bundle/manifest para o
+1. executar o gate read-only pré-Slice-F do Runbook e resolver externamente o
    checkpoint de controle vigente;
-2. executar o Slice F de cold-resume independente;
+2. executar o Slice F de cold-resume independente somente se o gate passar;
 3. criar a futura tag `alc-pause-01` somente no gate aplicável;
 4. somente então considerar `G-MVP-SEMANTIC-QUALITY-01`, que permanece
    congelado e não executado.
