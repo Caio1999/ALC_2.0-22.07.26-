@@ -35,13 +35,16 @@ Este é o ponto operacional único para hibernação e cold-resume; ele é um
 ### B. Current Pause Control State
 
 ```text
-G_ALC_PAUSE_01_STATUS=IN_PROGRESS_STAGE_1_DOCUMENTARY_PATCH
+G_ALC_PAUSE_01_STATUS=IN_PROGRESS_POST_PUBLICATION_STATE_SYNC
 LAST_DEVELOPMENT_HEAD=3ecd6b6db064ed50f29b9b6b57307b83d889d908
-CURRENT_PRESERVATION_HEAD=a2789d15ef34a2e915d6eb3049f568adb5a314ee
+CURRENT_PRESERVATION_HEAD=cb879203e51bb3ad8d2131483b54a7069889d448
 LAST_CLOSED_GATE=G-MVP-SEMANTIC-01D
 NEXT_CANONICAL_GATE=G-MVP-SEMANTIC-QUALITY-01
 NEXT_GATE_EXECUTED=FROZEN_UNTIL_COLD_RESUME
-PAUSE_HEAD=PENDING
+SLICE_E=CLOSED / ACCEPTED / PUBLISHED
+SLICE_E_REVIEWED_PUBLICATION_HEAD=cb879203e51bb3ad8d2131483b54a7069889d448
+POST_PUBLICATION_STATE_SYNC=PREPARING_PENDING_PUBLICATION
+PAUSE_CHECKPOINT=PUBLISHED
 PAUSE_TAG=PENDING
 RECOVERY_COHORT=20260902
 RECOVERY_BUNDLE=MATERIAL_PRESERVATION_COMPLETE
@@ -53,10 +56,11 @@ NEO4J_SIGNATURE_CHECK=NOT_REPRODUCED
 MODEL_PRESERVATION=PRESERVED
 RAW_CANDIDATES=VERIFIED_CANDIDATE_ONLY
 GIT_PRE_FREEZE_BUNDLE=VERIFIED
+GIT_BUNDLE_CHECKPOINT=VERIFIED / REFRESH_PENDING_FOR_SYNC_PUBLICATION
 CHECKSUM_VERIFICATION=PASS
 RESTORE_PROOF=PASS
 COLD_RESUME_PROOF=PENDING
-NEXT_ON_RESUME=INDEPENDENT_REVIEW_OF_SLICE_E_DOCUMENTARY_DIFF
+NEXT_ON_RESUME=G-ALC-PAUSE-01 / Slice F — independent cold resume (after sync publication and recovery refresh)
 RECOVERY_ROOT_CURRENT_MACHINE=C:\Users\Caio\Documents\ALC_PAUSE_01_RECOVERY
 ```
 
@@ -64,12 +68,12 @@ RECOVERY_ROOT_CURRENT_MACHINE=C:\Users\Caio\Documents\ALC_PAUSE_01_RECOVERY
 
 O locator `RECOVERY_ROOT_CURRENT_MACHINE` é metadata operacional desta máquina,
 não um destino portável de recovery. Uma IA retomando não deve executar
-`G-MVP-SEMANTIC-QUALITY-01` nem trabalho de feature. Deve primeiro verificar os
-checksums do bundle e seguir os gates restantes E/F. O `PAUSE_HEAD` ainda não
-foi publicado; a tag e a prova independente de cold-resume também permanecem
-pendentes. Somente então poderá considerar `NEXT_CANONICAL_GATE`. Enquanto
-`G-ALC-PAUSE-01` não estiver fechado, não alegar cold-resume completo nem
-executar Quality-01.
+`G-MVP-SEMANTIC-QUALITY-01` nem trabalho de feature. O Slice E publicado não
+deve ser repetido. Antes do Slice F, deve verificar Git, manifest e checksums,
+confirmar que o recovery bundle contém o checkpoint de controle vigente e
+publicar este sync com o refresh correspondente. A tag e a prova independente
+de cold-resume permanecem pendentes. Somente após o fechamento da pausa poderá
+considerar `NEXT_CANONICAL_GATE`; nunca executar Quality-01 antes disso.
 
 ### D. State Classes Confirmed by Preflight
 
@@ -92,7 +96,7 @@ executar Quality-01.
 - Modelo: `intfloat/multilingual-e5-small` em `614241f622f53c4eeff9890bdc4f31cfecc418b3`, manifest material `b61c0dea1d7e8925e6bd8e1ccd46218eea8b09d96160f9971f63bd8b35a80d8b`; bytes preservados e autenticados no cohort de recovery.
 - Senhas de banco são `RECREATE_VALUE`, não material de backup. [`.env.example`](../.env.example) descreve somente a forma da configuração.
 - Git permanece o control plane versionado. O bundle/manifest foi atualizado,
-  contém 16 entradas em `SHA256SUMS` e sua verificação passou.
+  contém 17 entradas em `SHA256SUMS` e sua verificação passou.
 
 ### F. Recovery Cohort 20260902 — Completed Material Preservation
 
@@ -125,8 +129,9 @@ executar Quality-01.
 
 ### H. Remaining Pause Boundary
 
-Material preservation e restore proof estão concluídos, mas este Stage 1 ainda
-é um patch documental revisável. `PAUSE_HEAD`, `PAUSE_TAG` e cold-resume
+Material preservation, restore proof e a publicação revisada do Slice E estão
+concluídos. Este sync pós-publicação ainda é um patch documental revisável e
+deve atualizar bundle/manifest após sua publicação. `PAUSE_TAG` e cold-resume
 independente permanecem `PENDING`; `G-MVP-SEMANTIC-QUALITY-01` permanece
-congelado e não executado. `RATIONALE_SYNC_PENDING=true` até a futura
-publicação do `PAUSE_HEAD`.
+congelado e não executado. `RATIONALE_SYNC_PENDING=true` até a publicação deste
+sync.

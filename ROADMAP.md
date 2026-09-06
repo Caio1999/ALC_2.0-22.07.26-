@@ -28,11 +28,11 @@
 
 > **Atualização de execução: 2026-08-31 — G-MVP-SEMANTIC-01D / B+C+D = CLOSED / ACCEPTED:** o preflight canônico autenticou localmente o model/spec/manifest e confirmou 7.982 elegíveis, 7.950 faltantes e zero estado partial/inconsistent; isso removeu a proteção proporcional que justificava manter apenas 32/7.984 CoreRecords cobertos e autorizou o full backfill. O runner reproduziu canonicamente os 32 registros/59 chunks existentes e concluiu 994 batches de no máximo 8 CoreRecords: 7.950 novos CoreRecords e 24.072 novos chunks, finalizando em 24.131 chunks e 7.982 CoreRecords cobertos, sem mutar o Core ou Neo4j, chamadas externas ao corpus ou reparos automáticos. A validação independente posterior confirmou cobertura 7.982/7.982, integridade estrutural e equivalência Reader/SQL em 5 queries. No ambiente local com cache natural, DB cosine exact observou p50/p95 de 24,007/25,197 ms sobre 24.131 vetores; HNSW/IVFFlat está **deferred / not justified at current scale**, sem SLA ou threshold fixo. Isto não demonstra Recall@K, precision, threshold, confidence ou qualidade global; hybrid e Query Engine completo permanecem pendentes. **NEXT = G-MVP-SEMANTIC-QUALITY-01.**
 
-## G-ALC-PAUSE-01 — PAUSE_HEAD PENDING
+## G-ALC-PAUSE-01 — POST-PUBLICATION STATE SYNC
 
-- `STATUS=IN_PROGRESS / STAGE_1_DOCUMENTARY_PATCH`
+- `STATUS=IN_PROGRESS / POST_PUBLICATION_STATE_SYNC`
 - `LAST_DEVELOPMENT_HEAD=3ecd6b6db064ed50f29b9b6b57307b83d889d908`
-- `CURRENT_PRESERVATION_HEAD=a2789d15ef34a2e915d6eb3049f568adb5a314ee`
+- `CURRENT_PRESERVATION_HEAD=cb879203e51bb3ad8d2131483b54a7069889d448`
 - `LAST_CLOSED_GATE=G-MVP-SEMANTIC-01D`
 - `NEXT_CANONICAL_GATE=G-MVP-SEMANTIC-QUALITY-01`
 - `NEXT_GATE_EXECUTION=FROZEN_UNTIL_COLD_RESUME`
@@ -41,6 +41,9 @@
 - `B2=CLOSED / PUBLISHED`
 - `SLICE_C=CLOSED / ACCEPTED`
 - `SLICE_D=CLOSED / ACCEPTED`
+- `SLICE_E=CLOSED / ACCEPTED / PUBLISHED`
+- `SLICE_E_REVIEWED_PUBLICATION_HEAD=cb879203e51bb3ad8d2131483b54a7069889d448`
+- `POST_PUBLICATION_STATE_SYNC=PREPARING / PENDING_PUBLICATION`
 - `RECOVERY_COHORT=20260902`
 - `POSTGRES_BACKUP=VERIFIED`
 - `POSTGRES_RESTORE_PROOF=PASS`
@@ -50,22 +53,26 @@
 - `MODEL_RECOVERY_PRESERVED=true`
 - `RAW_CANDIDATES=VERIFIED_CANDIDATE_ONLY / HISTORICAL_IDENTITY_NOT_PROVEN`
 - `RECOVERY_MANIFEST=UPDATED`
-- `CHECKSUMS=PASS / 16_ENTRIES`
+- `CHECKSUMS=PASS / 17_ENTRIES`
 - `GIT_BUNDLE_VERIFY=PASS`
-- `PAUSE_HEAD=PENDING`
+- `PAUSE_CHECKPOINT=PUBLISHED`
 - `PAUSE_TAG=PENDING`
 - `COLD_RESUME_PROOF=PENDING`
+- `NEXT=G-ALC-PAUSE-01 / Slice F — independent cold resume`
 
-`3ecd6b6d` fecha `G-MVP-SEMANTIC-01D`; não é `PAUSE_HEAD`. O cohort de
-recovery `20260902` preserva o estado material e tem proof descartável de
-restore para PostgreSQL e Neo4j; Daylio e ChatGPT continuam somente
-`CANDIDATE_ONLY` e não são pré-requisito para recuperar o Core dos dumps. A
-assinatura Neo4j não foi reproduzida, mas todas as invariantes explícitas de
-restore coincidiram. O gate de pausa permanece aberto. Próximos passos:
+`3ecd6b6d` fecha `G-MVP-SEMANTIC-01D`; `cb879203` é o checkpoint publicado
+da revisão do Slice E. O cohort de recovery `20260902` preserva o estado
+material e tem proof descartável de restore para PostgreSQL e Neo4j; Daylio e
+ChatGPT continuam somente `CANDIDATE_ONLY` e não são pré-requisito para
+recuperar o Core dos dumps. A assinatura Neo4j não foi reproduzida, mas todas
+as invariantes explícitas de restore coincidiram. Git é a autoridade para a
+identidade exata do checkpoint; o manifest externo a registra após publicação.
+O gate de pausa permanece aberto. Próximos passos:
 
-1. revisar independentemente o patch documental do Slice E;
-2. publicar o futuro `PAUSE_HEAD` somente após essa revisão;
-3. provar cold-resume independente e criar a futura tag `alc-pause-01`;
+1. publicar este sync pós-publicação e atualizar o bundle/manifest para o
+   checkpoint de controle vigente;
+2. executar o Slice F de cold-resume independente;
+3. criar a futura tag `alc-pause-01` somente no gate aplicável;
 4. somente então considerar `G-MVP-SEMANTIC-QUALITY-01`, que permanece
    congelado e não executado.
 
