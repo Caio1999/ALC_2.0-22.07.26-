@@ -35,19 +35,18 @@ Este é o ponto operacional único para hibernação e cold-resume; ele é um
 ### B. Current Pause Control State
 
 ```text
-G_ALC_PAUSE_01_STATUS=IN_PROGRESS_COLD_RESUME_PENDING
+G_ALC_PAUSE_01_STATUS=CLOSED_ACCEPTED
 LAST_DEVELOPMENT_HEAD=3ecd6b6db064ed50f29b9b6b57307b83d889d908
-LAST_CLOSED_GATE=G-MVP-SEMANTIC-01D
+LAST_CLOSED_DEVELOPMENT_GATE=G-MVP-SEMANTIC-01D
 NEXT_CANONICAL_GATE=G-MVP-SEMANTIC-QUALITY-01
-NEXT_GATE_EXECUTED=FROZEN_UNTIL_COLD_RESUME
-QUALITY_01_FROZEN=true
+QUALITY_01_STATUS=NOT_EXECUTED
 SLICE_E=CLOSED / ACCEPTED / PUBLISHED
 SLICE_E_REVIEWED_PUBLICATION_HEAD=cb879203e51bb3ad8d2131483b54a7069889d448
+SLICE_F=CLOSED_ACCEPTED_PASS
 POST_PUBLICATION_STATE_SYNC_CONTENT=COMPLETE
-CHECKPOINT_IDENTITY_AUTHORITY=GIT_HEAD + UPSTREAM + RECOVERY_MANIFEST + GIT_BUNDLE + SHA256SUMS
-CURRENT_PAUSE_CONTROL_HEAD=RESOLVE_AND_VERIFY_EXTERNALLY
-PAUSE_CHECKPOINT=PUBLISHED
-PAUSE_TAG=PENDING
+CHECKPOINT_IDENTITY_AUTHORITY=GIT_HEAD + UPSTREAM + RECOVERY_MANIFEST + GIT_BUNDLE + SHA256SUMS + PAUSE_TAG
+PAUSE_TAG_NAME=alc-pause-01
+PAUSE_TAG_IDENTITY=VERIFY_EXTERNALLY
 RECOVERY_COHORT=20260902
 RECOVERY_BUNDLE=MATERIAL_PRESERVATION_COMPLETE
 POSTGRES_BACKUP=VERIFIED
@@ -60,22 +59,17 @@ RAW_CANDIDATES=VERIFIED_CANDIDATE_ONLY
 GIT_PRE_FREEZE_BUNDLE=VERIFIED
 RECOVERY_INTEGRITY=VERIFY_CURRENT_MANIFEST_BUNDLE_AND_SHA256SUMS
 RESTORE_PROOF=PASS
-COLD_RESUME_PROOF=PENDING
-NEXT_ON_RESUME=G-ALC-PAUSE-01 / Slice F — independent cold resume
+COLD_RESUME_PROOF=PASS
 RECOVERY_ROOT_CURRENT_MACHINE=C:\Users\Caio\Documents\ALC_PAUSE_01_RECOVERY
 ```
 
-### C. Hard Resume Boundary
+### C. Post-Pause Development Boundary
 
 O locator `RECOVERY_ROOT_CURRENT_MACHINE` é metadata operacional desta máquina,
-não um destino portável de recovery. Uma IA retomando não deve executar
-`G-MVP-SEMANTIC-QUALITY-01` nem trabalho de feature. O Slice E publicado não
-deve ser repetido. Antes do Slice F, deve verificar Git, manifest e checksums,
-confirmar que o recovery bundle contém o checkpoint de controle vigente e
-passar integralmente pelo gate read-only da seção I. A tag e a prova
-independente de cold-resume permanecem pendentes. Somente após o fechamento da
-pausa poderá considerar `NEXT_CANONICAL_GATE`; nunca executar Quality-01 antes
-disso.
+não um destino portável de recovery. A pausa está fechada e o próximo gate
+canônico é `G-MVP-SEMANTIC-QUALITY-01`, que continua `NOT_EXECUTED`. Antes de
+iniciá-lo após esta hibernação, aplicar a verificação mínima da seção J; não
+repetir Slices C/D nem restaurar qualquer banco canônico.
 
 ### D. State Classes Confirmed by Preflight
 
@@ -131,18 +125,18 @@ disso.
 - O load é exclusivamente descartável: nunca carregar em volume/store
   canônico.
 
-### H. Remaining Pause Boundary
+### H. Historical Pause Boundary — Satisfied
 
-Material preservation, restore proof e a publicação revisada do Slice E estão
-concluídos. O conteúdo do sync pós-publicação está completo e não codifica a
-identidade do commit que o contém. `PAUSE_TAG` e cold-resume independente
-permanecem `PENDING`; `G-MVP-SEMANTIC-QUALITY-01` permanece congelado e não
-executado.
+Material preservation, restore proof, publicação revisada do Slice E e Slice F
+independente estão concluídos. A antiga boundary pré-Slice-F foi satisfeita sem
+repetir Slices C/D, sem restaurar bancos canônicos e sem mutações durante o
+Slice F. O conteúdo versionado não codifica a identidade do próprio checkpoint:
+ela permanece autoridade externa.
 
-### I. Pre-Slice-F Read-Only Verification Gate
+### I. Historical Pre-Slice-F Read-Only Verification Gate — Passed
 
-Antes de qualquer execução do Slice F, verificar exclusivamente em modo
-read-only, sem repetir os Slices C ou D:
+Antes da execução agora concluída do Slice F, foi verificado exclusivamente em
+modo read-only, sem repetir os Slices C ou D:
 
 1. a branch ativa é a branch esperada;
 2. o HEAD real é obtido do Git;
@@ -158,6 +152,22 @@ read-only, sem repetir os Slices C ou D:
 11. a tag de pausa ainda está ausente;
 12. `G-MVP-SEMANTIC-QUALITY-01` não foi executado.
 
-Falha ou ambiguidade em qualquer item implica `STOP`, preservação do estado e
-diagnóstico antes de nova ação. Somente todos os itens aprovados permitem
-declarar `SLICE_F_ELIGIBLE=true` e iniciar o Slice F independente.
+Falha ou ambiguidade em qualquer item implicava `STOP`, preservação do estado e
+diagnóstico antes de nova ação. Todos os itens passaram; o resultado histórico
+é `SLICE_F=CLOSED_ACCEPTED_PASS` e `COLD_RESUME_PROOF=PASS`.
+
+### J. Minimum Boundary Before Quality-01
+
+Antes de iniciar `G-MVP-SEMANTIC-QUALITY-01` após esta hibernação:
+
+1. obter a tag `alc-pause-01`;
+2. verificar que ela resolve para o closure checkpoint preservado no recovery
+   manifest;
+3. verificar que a ref remota da tag existe;
+4. verificar recovery manifest, bundle e `SHA256SUMS` se houver dúvida ou
+   retomada após nova pausa;
+5. confirmar que Quality-01 continua `NOT_EXECUTED`.
+
+Não repetir Slices C/D, não restaurar banco canônico e não exigir que o HEAD
+da branch permaneça para sempre igual à tag depois que o desenvolvimento
+avançar.
