@@ -1,0 +1,6497 @@
+[
+  {
+    "tema_id": "T001",
+    "termos": [
+      "dormi",
+      "sono",
+      "cansaço",
+      "8h-9h",
+      "sim"
+    ],
+    "docs_estimados": 136,
+    "query": "dormi sono cansaço 8h-9h sim",
+    "sim_top1": 0.8909,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T002",
+    "termos": [
+      "encontro",
+      "mast",
+      "darling",
+      "sexo",
+      "300mg"
+    ],
+    "docs_estimados": 174,
+    "query": "encontro mast darling sexo 300mg",
+    "sim_top1": 0.8997,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T003",
+    "termos": [
+      "irritabilidade",
+      "tristeza",
+      "apatia",
+      "---",
+      "alta"
+    ],
+    "docs_estimados": 164,
+    "query": "irritabilidade tristeza apatia --- alta",
+    "sim_top1": 0.882,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T004",
+    "termos": [
+      "nicotina",
+      "600mg",
+      "30mg",
+      "6h-7h",
+      "cimetidina"
+    ],
+    "docs_estimados": 136,
+    "query": "nicotina 600mg 30mg 6h-7h cimetidina",
+    "sim_top1": 0.8961,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T005",
+    "termos": [
+      "fontes",
+      "informações",
+      "caio",
+      "users",
+      "prompt"
+    ],
+    "docs_estimados": 686,
+    "query": "fontes informações caio users prompt",
+    "sim_top1": 0.8999,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T006",
+    "termos": [
+      "talvez",
+      "usuário",
+      "garantir",
+      "parece",
+      "citações"
+    ],
+    "docs_estimados": 706,
+    "query": "talvez usuário garantir parece citações",
+    "sim_top1": 0.897,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T007",
+    "termos": [
+      "rheny",
+      "fomos",
+      "fui",
+      "mãe",
+      "divertido"
+    ],
+    "docs_estimados": 111,
+    "query": "rheny fomos fui mãe divertido",
+    "sim_top1": 0.8921,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T008",
+    "termos": [
+      "ódio",
+      "ciúmes",
+      "discutimos",
+      "foda-se",
+      "cachorros"
+    ],
+    "docs_estimados": 65,
+    "query": "ódio ciúmes discutimos foda-se cachorros",
+    "sim_top1": 0.8717,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T009",
+    "termos": [
+      "projeto",
+      "powershell",
+      "csv",
+      "zip",
+      "txt"
+    ],
+    "docs_estimados": 569,
+    "query": "projeto powershell csv zip txt",
+    "sim_top1": 0.9195,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T010",
+    "termos": [
+      "tédio",
+      "ansiedade",
+      "dor",
+      "emocional"
+    ],
+    "docs_estimados": 45,
+    "query": "tédio ansiedade dor emocional",
+    "sim_top1": 0.8929,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T011",
+    "termos": [
+      "verificar",
+      "oficiais",
+      "shizuku",
+      "buscando",
+      "confirmar"
+    ],
+    "docs_estimados": 449,
+    "query": "verificar oficiais shizuku buscando confirmar",
+    "sim_top1": 0.8871,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T012",
+    "termos": [
+      "disse",
+      "antes",
+      "tempo",
+      "apenas",
+      "mim"
+    ],
+    "docs_estimados": 111,
+    "query": "disse antes tempo apenas mim",
+    "sim_top1": 0.8665,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T013",
+    "termos": [
+      "tomei",
+      "didn",
+      "diazepam",
+      "20mg",
+      "acordei"
+    ],
+    "docs_estimados": 61,
+    "query": "tomei didn diazepam 20mg acordei",
+    "sim_top1": 0.8785,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T014",
+    "termos": [
+      "necessário",
+      "criar",
+      "incluir",
+      "citar",
+      "instruções"
+    ],
+    "docs_estimados": 456,
+    "query": "necessário criar incluir citar instruções",
+    "sim_top1": 0.9008,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T015",
+    "termos": [
+      "script",
+      "adb",
+      "conteúdo",
+      "final",
+      "código"
+    ],
+    "docs_estimados": 462,
+    "query": "script adb conteúdo final código",
+    "sim_top1": 0.8958,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T016",
+    "termos": [
+      "chat",
+      "novo",
+      "project",
+      "texto",
+      "precisa"
+    ],
+    "docs_estimados": 304,
+    "query": "chat novo project texto precisa",
+    "sim_top1": 0.9124,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T017",
+    "termos": [
+      "radical",
+      "conversando",
+      "she",
+      "viemos",
+      "incrível"
+    ],
+    "docs_estimados": 45,
+    "query": "radical conversando she viemos incrível",
+    "sim_top1": 0.8774,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T018",
+    "termos": [
+      "linhas",
+      "linha",
+      "citação",
+      "fonte",
+      "caioaiarchive"
+    ],
+    "docs_estimados": 373,
+    "query": "linhas linha citação fonte caioaiarchive",
+    "sim_top1": 0.8978,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T019",
+    "termos": [
+      "uso",
+      "dados",
+      "crise",
+      "cafeína",
+      "resposta"
+    ],
+    "docs_estimados": 660,
+    "query": "uso dados crise cafeína resposta",
+    "sim_top1": 0.8931,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T020",
+    "termos": [
+      "buscar",
+      "confiáveis",
+      "audio_asset_pointer",
+      "expiry_datetime",
+      "pubmed"
+    ],
+    "docs_estimados": 283,
+    "query": "buscar confiáveis audio_asset_pointer expiry_datetime pubmed",
+    "sim_top1": 0.8957,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T021",
+    "termos": [
+      "200mg",
+      "saudades"
+    ],
+    "docs_estimados": 37,
+    "query": "200mg saudades",
+    "sim_top1": 0.8864,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T022",
+    "termos": [
+      "casa",
+      "pai",
+      "real",
+      "ficar",
+      "comprei"
+    ],
+    "docs_estimados": 117,
+    "query": "casa pai real ficar comprei",
+    "sim_top1": 0.8596,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T023",
+    "termos": [
+      "ontem",
+      "entrei",
+      "desmame",
+      "50mg"
+    ],
+    "docs_estimados": 47,
+    "query": "ontem entrei desmame 50mg",
+    "sim_top1": 0.8817,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T024",
+    "termos": [
+      "downloads",
+      "passo",
+      "abrir",
+      "data",
+      "erro"
+    ],
+    "docs_estimados": 158,
+    "query": "downloads passo abrir data erro",
+    "sim_top1": 0.8958,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T025",
+    "termos": [
+      "versão",
+      "amor",
+      "completo",
+      "todos",
+      "deve"
+    ],
+    "docs_estimados": 423,
+    "query": "versão amor completo todos deve",
+    "sim_top1": 0.8615,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T026",
+    "termos": [
+      "pdf",
+      "gerar",
+      "páginas",
+      "documento",
+      "docx"
+    ],
+    "docs_estimados": 165,
+    "query": "pdf gerar páginas documento docx",
+    "sim_top1": 0.8852,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T027",
+    "termos": [
+      "detalhes",
+      "usamos",
+      "oferecer",
+      "usarei"
+    ],
+    "docs_estimados": 233,
+    "query": "detalhes usamos oferecer usarei",
+    "sim_top1": 0.8772,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T028",
+    "termos": [
+      "quer",
+      "importante",
+      "ableton",
+      "opção",
+      "dentro"
+    ],
+    "docs_estimados": 372,
+    "query": "quer importante ableton opção dentro",
+    "sim_top1": 0.8968,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T029",
+    "termos": [
+      "vamos",
+      "write-host",
+      "próximo",
+      "resultado",
+      "ps1"
+    ],
+    "docs_estimados": 277,
+    "query": "vamos write-host próximo resultado ps1",
+    "sim_top1": 0.893,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T030",
+    "termos": [
+      "podemos",
+      "precisamos",
+      "passos",
+      "devemos",
+      "planejando"
+    ],
+    "docs_estimados": 239,
+    "query": "podemos precisamos passos devemos planejando",
+    "sim_top1": 0.8752,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T031",
+    "termos": [
+      "python",
+      "usando",
+      "scripts",
+      "api",
+      "criação"
+    ],
+    "docs_estimados": 274,
+    "query": "python usando scripts api criação",
+    "sim_top1": 0.9092,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T032",
+    "termos": [
+      "olanzapina",
+      "cocaína",
+      "risco",
+      "contexto",
+      "aripiprazol"
+    ],
+    "docs_estimados": 123,
+    "query": "olanzapina cocaína risco contexto aripiprazol",
+    "sim_top1": 0.9153,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T033",
+    "termos": [
+      "10mg",
+      "caps"
+    ],
+    "docs_estimados": 31,
+    "query": "10mg caps",
+    "sim_top1": 0.8828,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T034",
+    "termos": [
+      "libido",
+      "zinco",
+      "cite",
+      "forte",
+      "baixa"
+    ],
+    "docs_estimados": 36,
+    "query": "libido zinco cite forte baixa",
+    "sim_top1": 0.8896,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T035",
+    "termos": [
+      "ver",
+      "device",
+      "problema",
+      "celular",
+      "devices"
+    ],
+    "docs_estimados": 274,
+    "query": "ver device problema celular devices",
+    "sim_top1": 0.8873,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T036",
+    "termos": [
+      "análise",
+      "json",
+      "subir",
+      "analisar",
+      "html"
+    ],
+    "docs_estimados": 373,
+    "query": "análise json subir analisar html",
+    "sim_top1": 0.8965,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T037",
+    "termos": [
+      "fizemos",
+      "gozei",
+      "terminamos"
+    ],
+    "docs_estimados": 52,
+    "query": "fizemos gozei terminamos",
+    "sim_top1": 0.862,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T038",
+    "termos": [
+      "após",
+      "são",
+      "dias",
+      "efeito",
+      "dose"
+    ],
+    "docs_estimados": 302,
+    "query": "após são dias efeito dose",
+    "sim_top1": 0.8926,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T039",
+    "termos": [
+      "5mg",
+      "60mg",
+      "depakene"
+    ],
+    "docs_estimados": 30,
+    "query": "5mg 60mg depakene",
+    "sim_top1": 0.8856,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T040",
+    "termos": [
+      "pesquisa",
+      "busca",
+      "resultados",
+      "relevantes",
+      "bpd"
+    ],
+    "docs_estimados": 232,
+    "query": "pesquisa busca resultados relevantes bpd",
+    "sim_top1": 0.8897,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T041",
+    "termos": [
+      "indo",
+      "enquanto",
+      "cogumelos",
+      "veterinário"
+    ],
+    "docs_estimados": 50,
+    "query": "indo enquanto cogumelos veterinário",
+    "sim_top1": 0.873,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T042",
+    "termos": [
+      "procurar",
+      "atualizadas",
+      "achar",
+      "variações",
+      "precisas"
+    ],
+    "docs_estimados": 220,
+    "query": "procurar atualizadas achar variações precisas",
+    "sim_top1": 0.8915,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T043",
+    "termos": [
+      "fornecer",
+      "detalhadas",
+      "solicitado",
+      "atualizados",
+      "utilizar"
+    ],
+    "docs_estimados": 201,
+    "query": "fornecer detalhadas solicitado atualizados utilizar",
+    "sim_top1": 0.8914,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T044",
+    "termos": [
+      "corretamente",
+      "shell",
+      "pandoc",
+      "connect",
+      "garantindo"
+    ],
+    "docs_estimados": 294,
+    "query": "corretamente shell pandoc connect garantindo",
+    "sim_top1": 0.8813,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T045",
+    "termos": [
+      "need",
+      "file",
+      "files",
+      "portuguese",
+      "like"
+    ],
+    "docs_estimados": 155,
+    "query": "need file files portuguese like",
+    "sim_top1": 0.8855,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T046",
+    "termos": [
+      "amiga",
+      "ficou",
+      "vez",
+      "violão",
+      "explicar"
+    ],
+    "docs_estimados": 26,
+    "query": "amiga ficou vez violão explicar",
+    "sim_top1": 0.8714,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T047",
+    "termos": [
+      "seria",
+      "quanto",
+      "acho",
+      "comprar",
+      "possível"
+    ],
+    "docs_estimados": 365,
+    "query": "seria quanto acho comprar possível",
+    "sim_top1": 0.8771,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T048",
+    "termos": [
+      "considerando",
+      "mencionar",
+      "sertralina",
+      "entanto",
+      "kwh"
+    ],
+    "docs_estimados": 311,
+    "query": "considerando mencionar sertralina entanto kwh",
+    "sim_top1": 0.8874,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T049",
+    "termos": [
+      "pacote",
+      "cubase",
+      "objetivo",
+      "mnt",
+      "denso"
+    ],
+    "docs_estimados": 153,
+    "query": "pacote cubase objetivo mnt denso",
+    "sim_top1": 0.8908,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T050",
+    "termos": [
+      "referências",
+      "abstract",
+      "amplie",
+      "citadas"
+    ],
+    "docs_estimados": 177,
+    "query": "referências abstract amplie citadas",
+    "sim_top1": 0.8899,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T051",
+    "termos": [
+      "partição",
+      "write",
+      "disco",
+      "windows",
+      "testdisk"
+    ],
+    "docs_estimados": 120,
+    "query": "partição write disco windows testdisk",
+    "sim_top1": 0.9202,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T052",
+    "termos": [
+      "comecei",
+      "duloxetina",
+      "25mg",
+      "240mg",
+      "ando"
+    ],
+    "docs_estimados": 26,
+    "query": "comecei duloxetina 25mg 240mg ando",
+    "sim_top1": 0.8952,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T053",
+    "termos": [
+      "subi",
+      "chatgpt",
+      "dois"
+    ],
+    "docs_estimados": 32,
+    "query": "subi chatgpt dois",
+    "sim_top1": 0.8848,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T054",
+    "termos": [
+      "encontrar",
+      "procurando"
+    ],
+    "docs_estimados": 147,
+    "query": "encontrar procurando",
+    "sim_top1": 0.8733,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T055",
+    "termos": [
+      "dar",
+      "pregabalina",
+      "ponto",
+      "alguns",
+      "line-in"
+    ],
+    "docs_estimados": 189,
+    "query": "dar pregabalina ponto alguns line-in",
+    "sim_top1": 0.887,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T056",
+    "termos": [
+      "asset_pointer",
+      "sediment",
+      "size_bytes",
+      "gizmo",
+      "sanitized"
+    ],
+    "docs_estimados": 94,
+    "query": "asset_pointer sediment size_bytes gizmo sanitized",
+    "sim_top1": 0.894,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T057",
+    "termos": [
+      "pronto",
+      "principal",
+      "baixar",
+      "sandbox",
+      "cole"
+    ],
+    "docs_estimados": 164,
+    "query": "pronto principal baixar sandbox cole",
+    "sim_top1": 0.8726,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T058",
+    "termos": [
+      "todas",
+      "primeiro",
+      "vst3",
+      "acordes",
+      "visualização"
+    ],
+    "docs_estimados": 150,
+    "query": "todas primeiro vst3 acordes visualização",
+    "sim_top1": 0.9008,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T059",
+    "termos": [
+      "números",
+      "mclick",
+      "obter",
+      "marcadores",
+      "incluem"
+    ],
+    "docs_estimados": 133,
+    "query": "números mclick obter marcadores incluem",
+    "sim_top1": 0.9023,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T060",
+    "termos": [
+      "amanhã",
+      "parte",
+      "estado",
+      "reduzir",
+      "central"
+    ],
+    "docs_estimados": 45,
+    "query": "amanhã parte estado reduzir central",
+    "sim_top1": 0.8553,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T061",
+    "termos": [
+      "evitar",
+      "riscos",
+      "dormir",
+      "necessidade",
+      "mês"
+    ],
+    "docs_estimados": 320,
+    "query": "evitar riscos dormir necessidade mês",
+    "sim_top1": 0.8832,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T062",
+    "termos": [
+      "caso",
+      "minutos",
+      "via",
+      "midi",
+      "usb"
+    ],
+    "docs_estimados": 399,
+    "query": "caso minutos via midi usb",
+    "sim_top1": 0.8709,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T063",
+    "termos": [
+      "opções",
+      "guitarra",
+      "guitar",
+      "alternativas",
+      "plugins"
+    ],
+    "docs_estimados": 221,
+    "query": "opções guitarra guitar alternativas plugins",
+    "sim_top1": 0.893,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T064",
+    "termos": [
+      "todo",
+      "sistema",
+      "simples",
+      "fica",
+      "qualquer"
+    ],
+    "docs_estimados": 165,
+    "query": "todo sistema simples fica qualquer",
+    "sim_top1": 0.8851,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T065",
+    "termos": [
+      "tentar",
+      "dmde",
+      "setor",
+      "inicialização",
+      "boot"
+    ],
+    "docs_estimados": 257,
+    "query": "tentar dmde setor inicialização boot",
+    "sim_top1": 0.9248,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T066",
+    "termos": [
+      "precisar",
+      "ouvir",
+      "virtual",
+      "pagar",
+      "sonho"
+    ],
+    "docs_estimados": 200,
+    "query": "precisar ouvir virtual pagar sonho",
+    "sim_top1": 0.8664,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T067",
+    "termos": [
+      "upload",
+      "sources"
+    ],
+    "docs_estimados": 134,
+    "query": "upload sources",
+    "sim_top1": 0.8617,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T068",
+    "termos": [
+      "segurança",
+      "medicamentos",
+      "substâncias",
+      "quetiapina",
+      "útil"
+    ],
+    "docs_estimados": 336,
+    "query": "segurança medicamentos substâncias quetiapina útil",
+    "sim_top1": 0.9078,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T069",
+    "termos": [
+      "pasta",
+      "ocr",
+      "local",
+      "atual",
+      "comando"
+    ],
+    "docs_estimados": 296,
+    "query": "pasta ocr local atual comando",
+    "sim_top1": 0.8972,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T070",
+    "termos": [
+      "web",
+      "extensões",
+      "vídeo",
+      "pesquisou",
+      "ram"
+    ],
+    "docs_estimados": 154,
+    "query": "web extensões vídeo pesquisou ram",
+    "sim_top1": 0.8904,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T071",
+    "termos": [
+      "esteja",
+      "cansado",
+      "sentindo",
+      "tendo",
+      "planilha"
+    ],
+    "docs_estimados": 141,
+    "query": "esteja cansado sentindo tendo planilha",
+    "sim_top1": 0.876,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T072",
+    "termos": [
+      "ajudar",
+      "podem",
+      "especialmente",
+      "explique",
+      "raiva"
+    ],
+    "docs_estimados": 169,
+    "query": "ajudar podem especialmente explique raiva",
+    "sim_top1": 0.8812,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T073",
+    "termos": [
+      "base",
+      "etapa",
+      "apagar",
+      "conversa",
+      "iniciar"
+    ],
+    "docs_estimados": 385,
+    "query": "base etapa apagar conversa iniciar",
+    "sim_top1": 0.8803,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T074",
+    "termos": [
+      "além",
+      "disso",
+      "querer",
+      "ajude",
+      "lxd"
+    ],
+    "docs_estimados": 245,
+    "query": "além disso querer ajude lxd",
+    "sim_top1": 0.8869,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T075",
+    "termos": [
+      "fiz",
+      "medo",
+      "merda"
+    ],
+    "docs_estimados": 32,
+    "query": "fiz medo merda",
+    "sim_top1": 0.8803,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T076",
+    "termos": [
+      "precise",
+      "obw"
+    ],
+    "docs_estimados": 121,
+    "query": "precise obw",
+    "sim_top1": 0.8368,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T077",
+    "termos": [
+      "oficial",
+      "página",
+      "claude",
+      "cinema",
+      "documentação"
+    ],
+    "docs_estimados": 191,
+    "query": "oficial página claude cinema documentação",
+    "sim_top1": 0.8863,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T078",
+    "termos": [
+      "boa",
+      "provavelmente",
+      "lamotrigina",
+      "ideia",
+      "pouco"
+    ],
+    "docs_estimados": 246,
+    "query": "boa provavelmente lamotrigina ideia pouco",
+    "sim_top1": 0.9018,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T079",
+    "termos": [
+      "veio",
+      "irritado",
+      "consegui",
+      "wilson",
+      "felicidade"
+    ],
+    "docs_estimados": 77,
+    "query": "veio irritado consegui wilson felicidade",
+    "sim_top1": 0.8548,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T080",
+    "termos": [
+      "diretamente",
+      "teclado",
+      "hipomania",
+      "música",
+      "inglês"
+    ],
+    "docs_estimados": 249,
+    "query": "diretamente teclado hipomania música inglês",
+    "sim_top1": 0.8815,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T081",
+    "termos": [
+      "_04_indices_relatorios",
+      "estrutura",
+      "relatorio",
+      "técnico",
+      "caminho"
+    ],
+    "docs_estimados": 196,
+    "query": "_04_indices_relatorios estrutura relatorio técnico caminho",
+    "sim_top1": 0.9086,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T082",
+    "termos": [
+      "noite",
+      "vezes",
+      "acordar",
+      "sedação",
+      "eixo"
+    ],
+    "docs_estimados": 79,
+    "query": "noite vezes acordar sedação eixo",
+    "sim_top1": 0.8899,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T083",
+    "termos": [
+      "please",
+      "language"
+    ],
+    "docs_estimados": 19,
+    "query": "please language",
+    "sim_top1": 0.8574,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T084",
+    "termos": [
+      "markdown",
+      "conversão",
+      "converter",
+      "libreoffice",
+      "snapshot"
+    ],
+    "docs_estimados": 149,
+    "query": "markdown conversão converter libreoffice snapshot",
+    "sim_top1": 0.9059,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T085",
+    "termos": [
+      "espaço",
+      "seguro",
+      "filecite",
+      "próxima",
+      "ffmpeg"
+    ],
+    "docs_estimados": 174,
+    "query": "espaço seguro filecite próxima ffmpeg",
+    "sim_top1": 0.8879,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T086",
+    "termos": [
+      "incluindo",
+      "transtorno",
+      "detalhado",
+      "tabelas",
+      "receptores"
+    ],
+    "docs_estimados": 228,
+    "query": "incluindo transtorno detalhado tabelas receptores",
+    "sim_top1": 0.8787,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T087",
+    "termos": [
+      "sugerir",
+      "continuar",
+      "devo",
+      "facebook",
+      "frente"
+    ],
+    "docs_estimados": 188,
+    "query": "sugerir continuar devo facebook frente",
+    "sim_top1": 0.8789,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T088",
+    "termos": [
+      "pensando",
+      "porra"
+    ],
+    "docs_estimados": 113,
+    "query": "pensando porra",
+    "sim_top1": 0.865,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T089",
+    "termos": [
+      "estar",
+      "comigo",
+      "sei",
+      "saber",
+      "frase"
+    ],
+    "docs_estimados": 216,
+    "query": "estar comigo sei saber frase",
+    "sim_top1": 0.8738,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T090",
+    "termos": [
+      "efeitos",
+      "tratamento",
+      "paranoia",
+      "estudos",
+      "doses"
+    ],
+    "docs_estimados": 185,
+    "query": "efeitos tratamento paranoia estudos doses",
+    "sim_top1": 0.8945,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T091",
+    "termos": [
+      "pediu",
+      "desculpas",
+      "falei",
+      "rude"
+    ],
+    "docs_estimados": 98,
+    "query": "pediu desculpas falei rude",
+    "sim_top1": 0.8907,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T092",
+    "termos": [
+      "baixo",
+      "cordas",
+      "colocar",
+      "duas",
+      "direto"
+    ],
+    "docs_estimados": 238,
+    "query": "baixo cordas colocar duas direto",
+    "sim_top1": 0.8838,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T093",
+    "termos": [
+      "adicionar",
+      "piezos",
+      "utilizando",
+      "nativo",
+      "adicione"
+    ],
+    "docs_estimados": 174,
+    "query": "adicionar piezos utilizando nativo adicione",
+    "sim_top1": 0.8684,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T094",
+    "termos": [
+      "image_asset_pointer",
+      "fovea",
+      "asset_pointer_link",
+      "container_pixel_height",
+      "container_pixel_width"
+    ],
+    "docs_estimados": 55,
+    "query": "image_asset_pointer fovea asset_pointer_link container_pixel_height container_pixel_width",
+    "sim_top1": 0.92,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T095",
+    "termos": [
+      "dalle",
+      "emu_omit_glimpse_image",
+      "emu_patches_override",
+      "is_no_auth_placeholder",
+      "lpe_delta_encoding_channel"
+    ],
+    "docs_estimados": 55,
+    "query": "dalle emu_omit_glimpse_image emu_patches_override is_no_auth_placeholder lpe_delta_encoding_channel",
+    "sim_top1": 0.9288,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T096",
+    "termos": [
+      "lpe_keep_patch_ijhw",
+      "watermarked_asset_pointer",
+      "height",
+      "generation",
+      "width"
+    ],
+    "docs_estimados": 55,
+    "query": "lpe_keep_patch_ijhw watermarked_asset_pointer height generation width",
+    "sim_top1": 0.9093,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T097",
+    "termos": [
+      "desde",
+      "cofre",
+      "gosto",
+      "suspense"
+    ],
+    "docs_estimados": 97,
+    "query": "desde cofre gosto suspense",
+    "sim_top1": 0.8667,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T098",
+    "termos": [
+      "processo",
+      "abas",
+      "cpu",
+      "renderização",
+      "tirou"
+    ],
+    "docs_estimados": 177,
+    "query": "processo abas cpu renderização tirou",
+    "sim_top1": 0.8787,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T099",
+    "termos": [
+      "formato",
+      "namorada",
+      "openai_conversations_2026",
+      "mensagens",
+      "conversas"
+    ],
+    "docs_estimados": 234,
+    "query": "formato namorada openai_conversations_2026 mensagens conversas",
+    "sim_top1": 0.9044,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T100",
+    "termos": [
+      "ntfs",
+      "tela",
+      "backup",
+      "print",
+      "tamanho"
+    ],
+    "docs_estimados": 102,
+    "query": "ntfs tela backup print tamanho",
+    "sim_top1": 0.8985,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T101",
+    "termos": [
+      "relatório",
+      "matriz",
+      "evidências",
+      "evidência",
+      "atualizar"
+    ],
+    "docs_estimados": 233,
+    "query": "relatório matriz evidências evidência atualizar",
+    "sim_top1": 0.904,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T102",
+    "termos": [
+      "começar",
+      "exatamente",
+      "voltamos",
+      "swap",
+      "maju"
+    ],
+    "docs_estimados": 157,
+    "query": "começar exatamente voltamos swap maju",
+    "sim_top1": 0.8887,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T103",
+    "termos": [
+      "online",
+      "demorou",
+      "faithcore-os",
+      "estando"
+    ],
+    "docs_estimados": 69,
+    "query": "online demorou faithcore-os estando",
+    "sim_top1": 0.8925,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T104",
+    "termos": [
+      "entender",
+      "passou",
+      "sou",
+      "queria",
+      "variant"
+    ],
+    "docs_estimados": 138,
+    "query": "entender passou sou queria variant",
+    "sim_top1": 0.8795,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T105",
+    "termos": [
+      "responder",
+      "chamou",
+      "falou",
+      "pessoa",
+      "dizendo"
+    ],
+    "docs_estimados": 143,
+    "query": "responder chamou falou pessoa dizendo",
+    "sim_top1": 0.878,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T106",
+    "termos": [
+      "deu",
+      "certo",
+      "abra",
+      "irmos"
+    ],
+    "docs_estimados": 67,
+    "query": "deu certo abra irmos",
+    "sim_top1": 0.8719,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T107",
+    "termos": [
+      "versões"
+    ],
+    "docs_estimados": 98,
+    "query": "versões",
+    "sim_top1": 0.8907,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T108",
+    "termos": [
+      "mandar",
+      "mensagem",
+      "grande",
+      "faça",
+      "aparecer"
+    ],
+    "docs_estimados": 119,
+    "query": "mandar mensagem grande faça aparecer",
+    "sim_top1": 0.8736,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T109",
+    "termos": [
+      "seguir",
+      "copilot",
+      "plug"
+    ],
+    "docs_estimados": 150,
+    "query": "seguir copilot plug",
+    "sim_top1": 0.8656,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T110",
+    "termos": [
+      "analisando"
+    ],
+    "docs_estimados": 191,
+    "query": "analisando",
+    "sim_top1": 0.8848,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T111",
+    "termos": [
+      "devido",
+      "truncada",
+      "exibição"
+    ],
+    "docs_estimados": 99,
+    "query": "devido truncada exibição",
+    "sim_top1": 0.884,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T112",
+    "termos": [
+      "tive",
+      "holambra"
+    ],
+    "docs_estimados": 32,
+    "query": "tive holambra",
+    "sim_top1": 0.8391,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T113",
+    "termos": [
+      "levar",
+      "dexter",
+      "existe",
+      "maior",
+      "psiquiatra"
+    ],
+    "docs_estimados": 79,
+    "query": "levar dexter existe maior psiquiatra",
+    "sim_top1": 0.858,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T114",
+    "termos": [
+      "embora",
+      "possa",
+      "sinto",
+      "perdi",
+      "crises"
+    ],
+    "docs_estimados": 168,
+    "query": "embora possa sinto perdi crises",
+    "sim_top1": 0.869,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T115",
+    "termos": [
+      "irei"
+    ],
+    "docs_estimados": 24,
+    "query": "irei",
+    "sim_top1": 0.8441,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T116",
+    "termos": [
+      "memantina",
+      "relevante",
+      "tdah",
+      "bupropiona",
+      "interações"
+    ],
+    "docs_estimados": 72,
+    "query": "memantina relevante tdah bupropiona interações",
+    "sim_top1": 0.9069,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T117",
+    "termos": [
+      "might",
+      "but",
+      "without",
+      "include",
+      "using"
+    ],
+    "docs_estimados": 92,
+    "query": "might but without include using",
+    "sim_top1": 0.8511,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T118",
+    "termos": [
+      "calma",
+      "sensação"
+    ],
+    "docs_estimados": 43,
+    "query": "calma sensação",
+    "sim_top1": 0.87,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T119",
+    "termos": [
+      "conforme",
+      "gasta"
+    ],
+    "docs_estimados": 151,
+    "query": "conforme gasta",
+    "sim_top1": 0.8512,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T120",
+    "termos": [
+      "falar",
+      "relação",
+      "quase",
+      "dizer",
+      "tentando"
+    ],
+    "docs_estimados": 63,
+    "query": "falar relação quase dizer tentando",
+    "sim_top1": 0.8796,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T121",
+    "termos": [
+      "favor",
+      "fala",
+      "verdade"
+    ],
+    "docs_estimados": 34,
+    "query": "favor fala verdade",
+    "sim_top1": 0.8723,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T122",
+    "termos": [
+      "tabela",
+      "resumo",
+      "elicit",
+      "leitura",
+      "off-label"
+    ],
+    "docs_estimados": 182,
+    "query": "tabela resumo elicit leitura off-label",
+    "sim_top1": 0.9126,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T123",
+    "termos": [
+      "tratar",
+      "separar",
+      "controle",
+      "demais",
+      "segura"
+    ],
+    "docs_estimados": 116,
+    "query": "tratar separar controle demais segura",
+    "sim_top1": 0.8841,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T124",
+    "termos": [
+      "lista",
+      "clique",
+      "candidatos",
+      "pastas",
+      "notas"
+    ],
+    "docs_estimados": 243,
+    "query": "lista clique candidatos pastas notas",
+    "sim_top1": 0.8919,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T125",
+    "termos": [
+      "monitor",
+      "total",
+      "chrome",
+      "consumo",
+      "botão"
+    ],
+    "docs_estimados": 89,
+    "query": "monitor total chrome consumo botão",
+    "sim_top1": 0.8945,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T126",
+    "termos": [
+      "rodar",
+      "colar",
+      "exports",
+      "manualmente",
+      "log"
+    ],
+    "docs_estimados": 200,
+    "query": "rodar colar exports manualmente log",
+    "sim_top1": 0.8808,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T127",
+    "termos": [
+      "manter",
+      "vivaldi",
+      "remover",
+      "extensão",
+      "principais"
+    ],
+    "docs_estimados": 255,
+    "query": "manter vivaldi remover extensão principais",
+    "sim_top1": 0.901,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T128",
+    "termos": [
+      "download",
+      "sdcard",
+      "zy22k49kjg",
+      "android_backup",
+      "pull"
+    ],
+    "docs_estimados": 93,
+    "query": "download sdcard zy22k49kjg android_backup pull",
+    "sim_top1": 0.9136,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T129",
+    "termos": [
+      "foco",
+      "objetivos",
+      "metilfenidato",
+      "lisdexanfetamina",
+      "brasil"
+    ],
+    "docs_estimados": 172,
+    "query": "foco objetivos metilfenidato lisdexanfetamina brasil",
+    "sim_top1": 0.9126,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T130",
+    "termos": [
+      "perfeito",
+      "android",
+      "esp32",
+      "cmd",
+      "app"
+    ],
+    "docs_estimados": 202,
+    "query": "perfeito android esp32 cmd app",
+    "sim_top1": 0.8963,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T131",
+    "termos": [
+      "pergunta",
+      "energia",
+      "clonidina",
+      "borderline",
+      "médico"
+    ],
+    "docs_estimados": 175,
+    "query": "pergunta energia clonidina borderline médico",
+    "sim_top1": 0.9015,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T132",
+    "termos": [
+      "saída",
+      "entrada",
+      "identificar",
+      "filme",
+      "compressor"
+    ],
+    "docs_estimados": 207,
+    "query": "saída entrada identificar filme compressor",
+    "sim_top1": 0.8854,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T133",
+    "termos": [
+      "poderia",
+      "plaintext",
+      "significa",
+      "prática",
+      "sentido"
+    ],
+    "docs_estimados": 103,
+    "query": "poderia plaintext significa prática sentido",
+    "sim_top1": 0.8637,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T134",
+    "termos": [
+      "diga",
+      "mandei",
+      "parei",
+      "gere",
+      "quiser"
+    ],
+    "docs_estimados": 136,
+    "query": "diga mandei parei gere quiser",
+    "sim_top1": 0.8724,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T135",
+    "termos": [
+      "criando",
+      "echo",
+      "diversas",
+      "readme"
+    ],
+    "docs_estimados": 189,
+    "query": "criando echo diversas readme",
+    "sim_top1": 0.8754,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T136",
+    "termos": [
+      "verificando",
+      "olhada"
+    ],
+    "docs_estimados": 136,
+    "query": "verificando olhada",
+    "sim_top1": 0.8737,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T137",
+    "termos": [
+      "específicas"
+    ],
+    "docs_estimados": 105,
+    "query": "específicas",
+    "sim_top1": 0.8749,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T138",
+    "termos": [
+      "sendo",
+      "humor",
+      "amplo",
+      "daylio",
+      "mapa"
+    ],
+    "docs_estimados": 193,
+    "query": "sendo humor amplo daylio mapa",
+    "sim_top1": 0.8815,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T139",
+    "termos": [
+      "focar"
+    ],
+    "docs_estimados": 82,
+    "query": "focar",
+    "sim_top1": 0.847,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T140",
+    "termos": [
+      "desse"
+    ],
+    "docs_estimados": 86,
+    "query": "desse",
+    "sim_top1": 0.9042,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T141",
+    "termos": [
+      "outras",
+      "padrão",
+      "houver",
+      "economizar",
+      "euforia"
+    ],
+    "docs_estimados": 149,
+    "query": "outras padrão houver economizar euforia",
+    "sim_top1": 0.8764,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T142",
+    "termos": [
+      "projetos",
+      "atlas",
+      "automação",
+      "testar",
+      "projects"
+    ],
+    "docs_estimados": 135,
+    "query": "projetos atlas automação testar projects",
+    "sim_top1": 0.8946,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T143",
+    "termos": [
+      "start",
+      "serviço",
+      "format",
+      "out",
+      "end"
+    ],
+    "docs_estimados": 147,
+    "query": "start serviço format out end",
+    "sim_top1": 0.873,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T144",
+    "termos": [
+      "primeira",
+      "função",
+      "tarde",
+      "cedo",
+      "melhore"
+    ],
+    "docs_estimados": 187,
+    "query": "primeira função tarde cedo melhore",
+    "sim_top1": 0.8728,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T145",
+    "termos": [
+      "revisar"
+    ],
+    "docs_estimados": 125,
+    "query": "revisar",
+    "sim_top1": 0.8661,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T146",
+    "termos": [
+      "considerar"
+    ],
+    "docs_estimados": 127,
+    "query": "considerar",
+    "sim_top1": 0.8696,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T147",
+    "termos": [
+      "documentos",
+      "obsidian"
+    ],
+    "docs_estimados": 109,
+    "query": "documentos obsidian",
+    "sim_top1": 0.8896,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T148",
+    "termos": [
+      "ris",
+      "memória",
+      "nomes",
+      "revisão",
+      "diagnóstico"
+    ],
+    "docs_estimados": 91,
+    "query": "ris memória nomes revisão diagnóstico",
+    "sim_top1": 0.8931,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T149",
+    "termos": [
+      "did"
+    ],
+    "docs_estimados": 11,
+    "query": "did",
+    "sim_top1": 0.8607,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T150",
+    "termos": [
+      "ajustando",
+      "formatação",
+      "sairá"
+    ],
+    "docs_estimados": 133,
+    "query": "ajustando formatação sairá",
+    "sim_top1": 0.8786,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T151",
+    "termos": [
+      "informação"
+    ],
+    "docs_estimados": 92,
+    "query": "informação",
+    "sim_top1": 0.8829,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T152",
+    "termos": [
+      "100mg"
+    ],
+    "docs_estimados": 15,
+    "query": "100mg",
+    "sim_top1": 0.8674,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T153",
+    "termos": [
+      "tenha",
+      "sido",
+      "passado"
+    ],
+    "docs_estimados": 130,
+    "query": "tenha sido passado",
+    "sim_top1": 0.898,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T154",
+    "termos": [
+      "problemas",
+      "hiperfoco"
+    ],
+    "docs_estimados": 128,
+    "query": "problemas hiperfoco",
+    "sim_top1": 0.8885,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T155",
+    "termos": [
+      "caracteres",
+      "partir",
+      "painel",
+      "imagens",
+      "concluido"
+    ],
+    "docs_estimados": 89,
+    "query": "caracteres partir painel imagens concluido",
+    "sim_top1": 0.8922,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T156",
+    "termos": [
+      "fiquei"
+    ],
+    "docs_estimados": 33,
+    "query": "fiquei",
+    "sim_top1": 0.8611,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T157",
+    "termos": [
+      "gemini",
+      "conta",
+      "corpus",
+      "registros",
+      "a52s"
+    ],
+    "docs_estimados": 125,
+    "query": "gemini conta corpus registros a52s",
+    "sim_top1": 0.8942,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T158",
+    "termos": [
+      "line",
+      "name",
+      "seems",
+      "citation",
+      "since"
+    ],
+    "docs_estimados": 87,
+    "query": "line name seems citation since",
+    "sim_top1": 0.8535,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T159",
+    "termos": [
+      "sejam"
+    ],
+    "docs_estimados": 93,
+    "query": "sejam",
+    "sim_top1": 0.8642,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T160",
+    "termos": [
+      "falta",
+      "tomar",
+      "banho",
+      "horas",
+      "mda"
+    ],
+    "docs_estimados": 198,
+    "query": "falta tomar banho horas mda",
+    "sim_top1": 0.8811,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T161",
+    "termos": [
+      "máximo",
+      "ideal",
+      "geladeira",
+      "exemplo",
+      "transformar"
+    ],
+    "docs_estimados": 110,
+    "query": "máximo ideal geladeira exemplo transformar",
+    "sim_top1": 0.8969,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T162",
+    "termos": [
+      "ajustar",
+      "hds"
+    ],
+    "docs_estimados": 118,
+    "query": "ajustar hds",
+    "sim_top1": 0.8608,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T163",
+    "termos": [
+      "algumas",
+      "aumenta",
+      "estranho",
+      "chat_message",
+      "saiu"
+    ],
+    "docs_estimados": 177,
+    "query": "algumas aumenta estranho chat_message saiu",
+    "sim_top1": 0.8881,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T164",
+    "termos": [
+      "mantendo"
+    ],
+    "docs_estimados": 93,
+    "query": "mantendo",
+    "sim_top1": 0.8667,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T165",
+    "termos": [
+      "manual",
+      "teste",
+      "macrodroid"
+    ],
+    "docs_estimados": 105,
+    "query": "manual teste macrodroid",
+    "sim_top1": 0.892,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T166",
+    "termos": [
+      "nome",
+      "campos",
+      "crie",
+      "imagem",
+      "título"
+    ],
+    "docs_estimados": 218,
+    "query": "nome campos crie imagem título",
+    "sim_top1": 0.8619,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T167",
+    "termos": [
+      "salvar",
+      "lote",
+      "all",
+      "venv"
+    ],
+    "docs_estimados": 138,
+    "query": "salvar lote all venv",
+    "sim_top1": 0.8523,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T168",
+    "termos": [
+      "áudio",
+      "estiver",
+      "modo",
+      "notebook",
+      "track"
+    ],
+    "docs_estimados": 107,
+    "query": "áudio estiver modo notebook track",
+    "sim_top1": 0.8971,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T169",
+    "termos": [
+      "anterior",
+      "completa",
+      "nova",
+      "operacional",
+      "ação"
+    ],
+    "docs_estimados": 230,
+    "query": "anterior completa nova operacional ação",
+    "sim_top1": 0.8789,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T170",
+    "termos": [
+      "rápido",
+      "pressão",
+      "faz",
+      "teclas",
+      "porta"
+    ],
+    "docs_estimados": 181,
+    "query": "rápido pressão faz teclas porta",
+    "sim_top1": 0.891,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T171",
+    "termos": [
+      "valproato",
+      "aumentar",
+      "tpb",
+      "estudo",
+      "sintomas"
+    ],
+    "docs_estimados": 66,
+    "query": "valproato aumentar tpb estudo sintomas",
+    "sim_top1": 0.924,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T172",
+    "termos": [
+      "possíveis",
+      "categorias",
+      "clínico",
+      "critérios",
+      "acha"
+    ],
+    "docs_estimados": 139,
+    "query": "possíveis categorias clínico critérios acha",
+    "sim_top1": 0.8947,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T173",
+    "termos": [
+      "copiar",
+      "personalizadas",
+      "macro",
+      "-foregroundcolor",
+      "pendrive"
+    ],
+    "docs_estimados": 145,
+    "query": "copiar personalizadas macro -foregroundcolor pendrive",
+    "sim_top1": 0.8859,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T174",
+    "termos": [
+      "ferramentas",
+      "manus"
+    ],
+    "docs_estimados": 120,
+    "query": "ferramentas manus",
+    "sim_top1": 0.8834,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T175",
+    "termos": [
+      "correto",
+      "rodando",
+      "reais",
+      "montar",
+      "correção"
+    ],
+    "docs_estimados": 261,
+    "query": "correto rodando reais montar correção",
+    "sim_top1": 0.8763,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T176",
+    "termos": [
+      "mostra",
+      "letra",
+      "aparece",
+      "gib",
+      "matar"
+    ],
+    "docs_estimados": 172,
+    "query": "mostra letra aparece gib matar",
+    "sim_top1": 0.8638,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T177",
+    "termos": [
+      "referência"
+    ],
+    "docs_estimados": 126,
+    "query": "referência",
+    "sim_top1": 0.885,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T178",
+    "termos": [
+      "original",
+      "cima",
+      "textos",
+      "hash",
+      "cópia"
+    ],
+    "docs_estimados": 186,
+    "query": "original cima textos hash cópia",
+    "sim_top1": 0.8809,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T179",
+    "termos": [
+      "validação",
+      "sensível",
+      "enviar",
+      "keep",
+      "índice"
+    ],
+    "docs_estimados": 167,
+    "query": "validação sensível enviar keep índice",
+    "sim_top1": 0.9014,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T180",
+    "termos": [
+      "fez",
+      "mandou"
+    ],
+    "docs_estimados": 88,
+    "query": "fez mandou",
+    "sim_top1": 0.864,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T181",
+    "termos": [
+      "inspecionar"
+    ],
+    "docs_estimados": 56,
+    "query": "inspecionar",
+    "sim_top1": 0.8708,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T182",
+    "termos": [
+      "dessa"
+    ],
+    "docs_estimados": 84,
+    "query": "dessa",
+    "sim_top1": 0.9029,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T183",
+    "termos": [
+      "cadê",
+      "assisti",
+      "chave"
+    ],
+    "docs_estimados": 6,
+    "query": "cadê assisti chave",
+    "sim_top1": 0.8665,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T184",
+    "termos": [
+      "português",
+      "tutorial"
+    ],
+    "docs_estimados": 117,
+    "query": "português tutorial",
+    "sim_top1": 0.8907,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T185",
+    "termos": [
+      "deixar",
+      "gain",
+      "letras",
+      "rig",
+      "deixe"
+    ],
+    "docs_estimados": 157,
+    "query": "deixar gain letras rig deixe",
+    "sim_top1": 0.8792,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T186",
+    "termos": [
+      "diretrizes",
+      "clínica"
+    ],
+    "docs_estimados": 71,
+    "query": "diretrizes clínica",
+    "sim_top1": 0.8848,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T187",
+    "termos": [
+      "seções"
+    ],
+    "docs_estimados": 54,
+    "query": "seções",
+    "sim_top1": 0.8769,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T188",
+    "termos": [
+      "nesse",
+      "fazendo",
+      "magnésio",
+      "mudança",
+      "agudas"
+    ],
+    "docs_estimados": 187,
+    "query": "nesse fazendo magnésio mudança agudas",
+    "sim_top1": 0.8945,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T189",
+    "termos": [
+      "min",
+      "inverno",
+      "chuveiro",
+      "estimativa",
+      "aproximadamente"
+    ],
+    "docs_estimados": 93,
+    "query": "min inverno chuveiro estimativa aproximadamente",
+    "sim_top1": 0.8937,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T190",
+    "termos": [
+      "link",
+      "compartilhar",
+      "reverb"
+    ],
+    "docs_estimados": 78,
+    "query": "link compartilhar reverb",
+    "sim_top1": 0.8536,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T191",
+    "termos": [
+      "melhores",
+      "funciona"
+    ],
+    "docs_estimados": 53,
+    "query": "melhores funciona",
+    "sim_top1": 0.8772,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T192",
+    "termos": [
+      "meio",
+      "fora",
+      "leve",
+      "muda",
+      "cabo"
+    ],
+    "docs_estimados": 79,
+    "query": "meio fora leve muda cabo",
+    "sim_top1": 0.8711,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T193",
+    "termos": [
+      "vários",
+      "juntos",
+      "provável",
+      "principalmente"
+    ],
+    "docs_estimados": 108,
+    "query": "vários juntos provável principalmente",
+    "sim_top1": 0.8629,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T194",
+    "termos": [
+      "disponível",
+      "bash"
+    ],
+    "docs_estimados": 129,
+    "query": "disponível bash",
+    "sim_top1": 0.8778,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T195",
+    "termos": [
+      "consigo",
+      "pessoas"
+    ],
+    "docs_estimados": 84,
+    "query": "consigo pessoas",
+    "sim_top1": 0.8736,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T196",
+    "termos": [
+      "abordagem"
+    ],
+    "docs_estimados": 88,
+    "query": "abordagem",
+    "sim_top1": 0.867,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T197",
+    "termos": [
+      "aumentei",
+      "150mg",
+      "social"
+    ],
+    "docs_estimados": 6,
+    "query": "aumentei 150mg social",
+    "sim_top1": 0.8836,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T198",
+    "termos": [
+      "atuais"
+    ],
+    "docs_estimados": 103,
+    "query": "atuais",
+    "sim_top1": 0.8722,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T199",
+    "termos": [
+      "parque",
+      "vegan"
+    ],
+    "docs_estimados": 8,
+    "query": "parque vegan",
+    "sim_top1": 0.8527,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T200",
+    "termos": [
+      "codeina"
+    ],
+    "docs_estimados": 5,
+    "query": "codeina",
+    "sim_top1": 0.8519,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T201",
+    "termos": [
+      "clara",
+      "direta"
+    ],
+    "docs_estimados": 100,
+    "query": "clara direta",
+    "sim_top1": 0.8558,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T202",
+    "termos": [
+      "ferramenta",
+      "sex"
+    ],
+    "docs_estimados": 105,
+    "query": "ferramenta sex",
+    "sim_top1": 0.8611,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T203",
+    "termos": [
+      "captura",
+      "screenshot"
+    ],
+    "docs_estimados": 79,
+    "query": "captura screenshot",
+    "sim_top1": 0.8675,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T204",
+    "termos": [
+      "corrigir",
+      "michael"
+    ],
+    "docs_estimados": 120,
+    "query": "corrigir michael",
+    "sim_top1": 0.8601,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T205",
+    "termos": [
+      "cerca",
+      "semana",
+      "menor",
+      "d-anfetamina",
+      "usei"
+    ],
+    "docs_estimados": 122,
+    "query": "cerca semana menor d-anfetamina usei",
+    "sim_top1": 0.8822,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T206",
+    "termos": [
+      "plano",
+      "prompts",
+      "perguntas",
+      "limites",
+      "fato"
+    ],
+    "docs_estimados": 170,
+    "query": "plano prompts perguntas limites fato",
+    "sim_top1": 0.8847,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T207",
+    "termos": [
+      "vim"
+    ],
+    "docs_estimados": 9,
+    "query": "vim",
+    "sim_top1": 0.8386,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T208",
+    "termos": [
+      "explicando"
+    ],
+    "docs_estimados": 107,
+    "query": "explicando",
+    "sim_top1": 0.9042,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T209",
+    "termos": [
+      "dentista",
+      "ajuda",
+      "fumar",
+      "redução",
+      "extração"
+    ],
+    "docs_estimados": 18,
+    "query": "dentista ajuda fumar redução extração",
+    "sim_top1": 0.9147,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T210",
+    "termos": [
+      "questão"
+    ],
+    "docs_estimados": 68,
+    "query": "questão",
+    "sim_top1": 0.8899,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T211",
+    "termos": [
+      "ficamos"
+    ],
+    "docs_estimados": 18,
+    "query": "ficamos",
+    "sim_top1": 0.8635,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T212",
+    "termos": [
+      "partes",
+      "namorados"
+    ],
+    "docs_estimados": 109,
+    "query": "partes namorados",
+    "sim_top1": 0.8754,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T213",
+    "termos": [
+      "necessárias"
+    ],
+    "docs_estimados": 56,
+    "query": "necessárias",
+    "sim_top1": 0.8854,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T214",
+    "termos": [
+      "sair",
+      "deprimido",
+      "senti",
+      "morrer",
+      "nathália"
+    ],
+    "docs_estimados": 118,
+    "query": "sair deprimido senti morrer nathália",
+    "sim_top1": 0.8694,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T215",
+    "termos": [
+      "legal",
+      "campo",
+      "ruim"
+    ],
+    "docs_estimados": 22,
+    "query": "legal campo ruim",
+    "sim_top1": 0.8564,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T216",
+    "termos": [
+      "rota",
+      "gpt",
+      "novos",
+      "code",
+      "técnica"
+    ],
+    "docs_estimados": 160,
+    "query": "rota gpt novos code técnica",
+    "sim_top1": 0.8892,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T217",
+    "termos": [
+      "longo",
+      "baseado",
+      "manhã",
+      "temperatura",
+      "inicial"
+    ],
+    "docs_estimados": 130,
+    "query": "longo baseado manhã temperatura inicial",
+    "sim_top1": 0.8729,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T218",
+    "termos": [
+      "acredito"
+    ],
+    "docs_estimados": 49,
+    "query": "acredito",
+    "sim_top1": 0.8738,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T219",
+    "termos": [
+      "kratom"
+    ],
+    "docs_estimados": 10,
+    "query": "kratom",
+    "sim_top1": 0.8587,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T220",
+    "termos": [
+      "suficiente",
+      "marcar",
+      "voltou",
+      "naltrexona"
+    ],
+    "docs_estimados": 160,
+    "query": "suficiente marcar voltou naltrexona",
+    "sim_top1": 0.8861,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T221",
+    "termos": [
+      "claro",
+      "risperidona"
+    ],
+    "docs_estimados": 148,
+    "query": "claro risperidona",
+    "sim_top1": 0.8679,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T222",
+    "termos": [
+      "segundo",
+      "geral",
+      "comum",
+      "finalmente"
+    ],
+    "docs_estimados": 100,
+    "query": "segundo geral comum finalmente",
+    "sim_top1": 0.8704,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T223",
+    "termos": [
+      "list",
+      "package",
+      "false",
+      "adb-zy22k49kjg-zegk7s",
+      "count"
+    ],
+    "docs_estimados": 148,
+    "query": "list package false adb-zy22k49kjg-zegk7s count",
+    "sim_top1": 0.908,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T224",
+    "termos": [
+      "porém",
+      "impulsividade"
+    ],
+    "docs_estimados": 83,
+    "query": "porém impulsividade",
+    "sim_top1": 0.8791,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T225",
+    "termos": [
+      "precisão"
+    ],
+    "docs_estimados": 100,
+    "query": "precisão",
+    "sim_top1": 0.884,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T226",
+    "termos": [
+      "diferença",
+      "enorme",
+      "sentiu",
+      "semitons",
+      "som"
+    ],
+    "docs_estimados": 140,
+    "query": "diferença enorme sentiu semitons som",
+    "sim_top1": 0.8923,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T227",
+    "termos": [
+      "solução",
+      "dashboard",
+      "apps",
+      "fio",
+      "diy"
+    ],
+    "docs_estimados": 164,
+    "query": "solução dashboard apps fio diy",
+    "sim_top1": 0.8922,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T228",
+    "termos": [
+      "conferir"
+    ],
+    "docs_estimados": 65,
+    "query": "conferir",
+    "sim_top1": 0.8744,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T229",
+    "termos": [
+      "específicos"
+    ],
+    "docs_estimados": 80,
+    "query": "específicos",
+    "sim_top1": 0.8771,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T230",
+    "termos": [
+      "janela",
+      "escolha",
+      "live",
+      "partições",
+      "insert"
+    ],
+    "docs_estimados": 114,
+    "query": "janela escolha live partições insert",
+    "sim_top1": 0.88,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T231",
+    "termos": [
+      "modelo",
+      "modelos",
+      "toda",
+      "motor",
+      "foto"
+    ],
+    "docs_estimados": 138,
+    "query": "modelo modelos toda motor foto",
+    "sim_top1": 0.8723,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T232",
+    "termos": [
+      "posto"
+    ],
+    "docs_estimados": 9,
+    "query": "posto",
+    "sim_top1": 0.8653,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T233",
+    "termos": [
+      "correta",
+      "erros",
+      "valor",
+      "nunca",
+      "ordem"
+    ],
+    "docs_estimados": 250,
+    "query": "correta erros valor nunca ordem",
+    "sim_top1": 0.8862,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T234",
+    "termos": [
+      "also",
+      "relevant",
+      "evidence",
+      "create",
+      "ensure"
+    ],
+    "docs_estimados": 79,
+    "query": "also relevant evidence create ensure",
+    "sim_top1": 0.8476,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T235",
+    "termos": [
+      "exatas",
+      "v6c"
+    ],
+    "docs_estimados": 52,
+    "query": "exatas v6c",
+    "sim_top1": 0.8618,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T236",
+    "termos": [
+      "zero"
+    ],
+    "docs_estimados": 96,
+    "query": "zero",
+    "sim_top1": 0.8726,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T237",
+    "termos": [
+      "bloco",
+      "prints",
+      "hora",
+      "jsonl",
+      "string"
+    ],
+    "docs_estimados": 176,
+    "query": "bloco prints hora jsonl string",
+    "sim_top1": 0.8737,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T238",
+    "termos": [
+      "entrar",
+      "regra",
+      "aspirador",
+      "quarto",
+      "jogo"
+    ],
+    "docs_estimados": 103,
+    "query": "entrar regra aspirador quarto jogo",
+    "sim_top1": 0.8673,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T239",
+    "termos": [
+      "organizar"
+    ],
+    "docs_estimados": 120,
+    "query": "organizar",
+    "sim_top1": 0.8642,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T240",
+    "termos": [
+      "dailymed",
+      "70mg"
+    ],
+    "docs_estimados": 37,
+    "query": "dailymed 70mg",
+    "sim_top1": 0.8833,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T241",
+    "termos": [
+      "normal",
+      "mãos",
+      "estranha",
+      "eta",
+      "04_scripts"
+    ],
+    "docs_estimados": 133,
+    "query": "normal mãos estranha eta 04_scripts",
+    "sim_top1": 0.8917,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T242",
+    "termos": [
+      "15mg"
+    ],
+    "docs_estimados": 6,
+    "query": "15mg",
+    "sim_top1": 0.8813,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T243",
+    "termos": [
+      "terminar",
+      "coloquei",
+      "chegar"
+    ],
+    "docs_estimados": 105,
+    "query": "terminar coloquei chegar",
+    "sim_top1": 0.8841,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T244",
+    "termos": [
+      "apareceu",
+      "rode",
+      "triagem"
+    ],
+    "docs_estimados": 97,
+    "query": "apareceu rode triagem",
+    "sim_top1": 0.8704,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T245",
+    "termos": [
+      "itens",
+      "trechos",
+      "paddleocr",
+      "validar",
+      "google"
+    ],
+    "docs_estimados": 118,
+    "query": "itens trechos paddleocr validar google",
+    "sim_top1": 0.8956,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T246",
+    "termos": [
+      "número",
+      "sites",
+      "recursos"
+    ],
+    "docs_estimados": 114,
+    "query": "número sites recursos",
+    "sim_top1": 0.878,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T247",
+    "termos": [
+      "codeína",
+      "morfina"
+    ],
+    "docs_estimados": 10,
+    "query": "codeína morfina",
+    "sim_top1": 0.8995,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T248",
+    "termos": [
+      "estejam"
+    ],
+    "docs_estimados": 48,
+    "query": "estejam",
+    "sim_top1": 0.8615,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T249",
+    "termos": [
+      "várias",
+      "última",
+      "scaler",
+      "últimos",
+      "aluno"
+    ],
+    "docs_estimados": 116,
+    "query": "várias última scaler últimos aluno",
+    "sim_top1": 0.873,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T250",
+    "termos": [
+      "clicar",
+      "linux",
+      "pareamento",
+      "punch",
+      "pairing"
+    ],
+    "docs_estimados": 103,
+    "query": "clicar linux pareamento punch pairing",
+    "sim_top1": 0.8775,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T251",
+    "termos": [
+      "único",
+      "rodei",
+      "wi-fi"
+    ],
+    "docs_estimados": 129,
+    "query": "único rodei wi-fi",
+    "sim_top1": 0.8575,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T252",
+    "termos": [
+      "corretas"
+    ],
+    "docs_estimados": 51,
+    "query": "corretas",
+    "sim_top1": 0.886,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T253",
+    "termos": [
+      "interface",
+      "latência"
+    ],
+    "docs_estimados": 112,
+    "query": "interface latência",
+    "sim_top1": 0.8788,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T254",
+    "termos": [
+      "recuperação",
+      "sector",
+      "minitool",
+      "setores",
+      "volumes"
+    ],
+    "docs_estimados": 107,
+    "query": "recuperação sector minitool setores volumes",
+    "sim_top1": 0.8922,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T255",
+    "termos": [
+      "adequado"
+    ],
+    "docs_estimados": 81,
+    "query": "adequado",
+    "sim_top1": 0.8836,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T256",
+    "termos": [
+      "passar"
+    ],
+    "docs_estimados": 89,
+    "query": "passar",
+    "sim_top1": 0.8685,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T257",
+    "termos": [
+      "wav",
+      "audio_transcription",
+      "decoding_id",
+      "end_timestamp",
+      "interruptions"
+    ],
+    "docs_estimados": 46,
+    "query": "wav audio_transcription decoding_id end_timestamp interruptions",
+    "sim_top1": 0.8966,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T258",
+    "termos": [
+      "tanto",
+      "odeio",
+      "depende",
+      "corpo",
+      "tão"
+    ],
+    "docs_estimados": 64,
+    "query": "tanto odeio depende corpo tão",
+    "sim_top1": 0.8694,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T259",
+    "termos": [
+      "vazio",
+      "tolerância",
+      "achei",
+      "splitting",
+      "depuração"
+    ],
+    "docs_estimados": 161,
+    "query": "vazio tolerância achei splitting depuração",
+    "sim_top1": 0.8747,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T260",
+    "termos": [
+      "ambos",
+      "aumento"
+    ],
+    "docs_estimados": 52,
+    "query": "ambos aumento",
+    "sim_top1": 0.8727,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T261",
+    "termos": [
+      "perder",
+      "frases",
+      "costuma"
+    ],
+    "docs_estimados": 111,
+    "query": "perder frases costuma",
+    "sim_top1": 0.8627,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T262",
+    "termos": [
+      "acessar"
+    ],
+    "docs_estimados": 60,
+    "query": "acessar",
+    "sim_top1": 0.8874,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T263",
+    "termos": [
+      "original_audio_source",
+      "pretokenized_vq",
+      "start_timestamp",
+      "word_transcription",
+      "tool_audio_direction"
+    ],
+    "docs_estimados": 39,
+    "query": "original_audio_source pretokenized_vq start_timestamp word_transcription tool_audio_direction",
+    "sim_top1": 0.9485,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T264",
+    "termos": [
+      "comandos",
+      "git"
+    ],
+    "docs_estimados": 116,
+    "query": "comandos git",
+    "sim_top1": 0.8851,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T265",
+    "termos": [
+      "comparar",
+      "trabalho",
+      "comparação"
+    ],
+    "docs_estimados": 58,
+    "query": "comparar trabalho comparação",
+    "sim_top1": 0.878,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T266",
+    "termos": [
+      "transcription",
+      "direction",
+      "hospital",
+      "audio_start_timestamp",
+      "real_time_user_audio_video_asset_pointer"
+    ],
+    "docs_estimados": 40,
+    "query": "transcription direction hospital audio_start_timestamp real_time_user_audio_video_asset_pointer",
+    "sim_top1": 0.9163,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T267",
+    "termos": [
+      "parar",
+      "repetindo"
+    ],
+    "docs_estimados": 114,
+    "query": "parar repetindo",
+    "sim_top1": 0.8836,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T268",
+    "termos": [
+      "muita",
+      "bastante"
+    ],
+    "docs_estimados": 91,
+    "query": "muita bastante",
+    "sim_top1": 0.8779,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T269",
+    "termos": [
+      "exportar",
+      "pedir",
+      "export",
+      "hipótese",
+      "longitudinal"
+    ],
+    "docs_estimados": 69,
+    "query": "exportar pedir export hipótese longitudinal",
+    "sim_top1": 0.8835,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T270",
+    "termos": [
+      "algum",
+      "criou",
+      "fazemos",
+      "appdata"
+    ],
+    "docs_estimados": 153,
+    "query": "algum criou fazemos appdata",
+    "sim_top1": 0.8777,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T271",
+    "termos": [
+      "regras",
+      "etapas",
+      "bruto",
+      "trabalhar",
+      "ias"
+    ],
+    "docs_estimados": 122,
+    "query": "regras etapas bruto trabalhar ias",
+    "sim_top1": 0.8836,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T272",
+    "termos": [
+      "limite"
+    ],
+    "docs_estimados": 136,
+    "query": "limite",
+    "sim_top1": 0.8707,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T273",
+    "termos": [
+      "rótulo",
+      "ldx",
+      "fda"
+    ],
+    "docs_estimados": 48,
+    "query": "rótulo ldx fda",
+    "sim_top1": 0.8699,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T274",
+    "termos": [
+      "nenhum",
+      "-path",
+      "path",
+      "arquivo_longitudinal_caio_trabalho",
+      "conteudo"
+    ],
+    "docs_estimados": 150,
+    "query": "nenhum -path path arquivo_longitudinal_caio_trabalho conteudo",
+    "sim_top1": 0.9274,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T275",
+    "termos": [
+      "realizar"
+    ],
+    "docs_estimados": 41,
+    "query": "realizar",
+    "sim_top1": 0.874,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T276",
+    "termos": [
+      "atualização"
+    ],
+    "docs_estimados": 59,
+    "query": "atualização",
+    "sim_top1": 0.8992,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T277",
+    "termos": [
+      "aberto",
+      "continua",
+      "mão"
+    ],
+    "docs_estimados": 112,
+    "query": "aberto continua mão",
+    "sim_top1": 0.8736,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T278",
+    "termos": [
+      "próximos"
+    ],
+    "docs_estimados": 119,
+    "query": "próximos",
+    "sim_top1": 0.8832,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T279",
+    "termos": [
+      "diferentes",
+      "clip"
+    ],
+    "docs_estimados": 109,
+    "query": "diferentes clip",
+    "sim_top1": 0.8706,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T280",
+    "termos": [
+      "ler",
+      "botões",
+      "chatbot"
+    ],
+    "docs_estimados": 121,
+    "query": "ler botões chatbot",
+    "sim_top1": 0.8899,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T281",
+    "termos": [
+      "shopping",
+      "joguei"
+    ],
+    "docs_estimados": 7,
+    "query": "shopping joguei",
+    "sim_top1": 0.829,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T282",
+    "termos": [
+      "nível",
+      "arquitetura",
+      "whatsapp",
+      "profissional",
+      "personalidade"
+    ],
+    "docs_estimados": 172,
+    "query": "nível arquitetura whatsapp profissional personalidade",
+    "sim_top1": 0.8796,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T283",
+    "termos": [
+      "maneira"
+    ],
+    "docs_estimados": 47,
+    "query": "maneira",
+    "sim_top1": 0.87,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T284",
+    "termos": [
+      "dosagem"
+    ],
+    "docs_estimados": 40,
+    "query": "dosagem",
+    "sim_top1": 0.8866,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T285",
+    "termos": [
+      "vir"
+    ],
+    "docs_estimados": 52,
+    "query": "vir",
+    "sim_top1": 0.8531,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T286",
+    "termos": [
+      "progresso"
+    ],
+    "docs_estimados": 45,
+    "query": "progresso",
+    "sim_top1": 0.8658,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T287",
+    "termos": [
+      "disponíveis"
+    ],
+    "docs_estimados": 74,
+    "query": "disponíveis",
+    "sim_top1": 0.8781,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T288",
+    "termos": [
+      "enviado"
+    ],
+    "docs_estimados": 54,
+    "query": "enviado",
+    "sim_top1": 0.8772,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T289",
+    "termos": [
+      "next",
+      "avoid",
+      "after",
+      "uploaded",
+      "first"
+    ],
+    "docs_estimados": 65,
+    "query": "next avoid after uploaded first",
+    "sim_top1": 0.8539,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T290",
+    "termos": [
+      "recomendação",
+      "pdfs",
+      "máxima",
+      "usa",
+      "interessante"
+    ],
+    "docs_estimados": 194,
+    "query": "recomendação pdfs máxima usa interessante",
+    "sim_top1": 0.8872,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T291",
+    "termos": [
+      "recentes"
+    ],
+    "docs_estimados": 89,
+    "query": "recentes",
+    "sim_top1": 0.8798,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T292",
+    "termos": [
+      "junto",
+      "pânico",
+      "ligado",
+      "privação",
+      "coração"
+    ],
+    "docs_estimados": 109,
+    "query": "junto pânico ligado privação coração",
+    "sim_top1": 0.8752,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T293",
+    "termos": [
+      "estilo"
+    ],
+    "docs_estimados": 92,
+    "query": "estilo",
+    "sim_top1": 0.8613,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T294",
+    "termos": [
+      "exata"
+    ],
+    "docs_estimados": 89,
+    "query": "exata",
+    "sim_top1": 0.8482,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T295",
+    "termos": [
+      "artigo"
+    ],
+    "docs_estimados": 27,
+    "query": "artigo",
+    "sim_top1": 0.8831,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T296",
+    "termos": [
+      "pedi"
+    ],
+    "docs_estimados": 8,
+    "query": "pedi",
+    "sim_top1": 0.8528,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T297",
+    "termos": [
+      "recente",
+      "diários",
+      "sensíveis",
+      "sódio",
+      "amostra"
+    ],
+    "docs_estimados": 133,
+    "query": "recente diários sensíveis sódio amostra",
+    "sim_top1": 0.8829,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T298",
+    "termos": [
+      "orientação",
+      "mdma",
+      "confusão",
+      "combinação"
+    ],
+    "docs_estimados": 83,
+    "query": "orientação mdma confusão combinação",
+    "sim_top1": 0.8803,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T299",
+    "termos": [
+      "adendo",
+      "devem",
+      "suba",
+      "imprimir",
+      "localmente"
+    ],
+    "docs_estimados": 41,
+    "query": "adendo devem suba imprimir localmente",
+    "sim_top1": 0.8796,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T300",
+    "termos": [
+      "carregado"
+    ],
+    "docs_estimados": 43,
+    "query": "carregado",
+    "sim_top1": 0.89,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T301",
+    "termos": [
+      "recomendações"
+    ],
+    "docs_estimados": 49,
+    "query": "recomendações",
+    "sim_top1": 0.9,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T302",
+    "termos": [
+      "vejo"
+    ],
+    "docs_estimados": 48,
+    "query": "vejo",
+    "sim_top1": 0.8474,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T303",
+    "termos": [
+      "certeza",
+      "lógica",
+      "inteiro",
+      "peso",
+      "agudo"
+    ],
+    "docs_estimados": 90,
+    "query": "certeza lógica inteiro peso agudo",
+    "sim_top1": 0.8765,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T304",
+    "termos": [
+      "volume",
+      "size",
+      "mande",
+      "reconstruir",
+      "músicas"
+    ],
+    "docs_estimados": 122,
+    "query": "volume size mande reconstruir músicas",
+    "sim_top1": 0.8736,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T305",
+    "termos": [
+      "system32",
+      "select-object",
+      "get-childitem",
+      "----",
+      "length"
+    ],
+    "docs_estimados": 39,
+    "query": "system32 select-object get-childitem ---- length",
+    "sim_top1": 0.8688,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T306",
+    "termos": [
+      "conversamos"
+    ],
+    "docs_estimados": 9,
+    "query": "conversamos",
+    "sim_top1": 0.8877,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T307",
+    "termos": [
+      "faço"
+    ],
+    "docs_estimados": 24,
+    "query": "faço",
+    "sim_top1": 0.8664,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T308",
+    "termos": [
+      "horário",
+      "perfil",
+      "pico",
+      "bula",
+      "frequência"
+    ],
+    "docs_estimados": 45,
+    "query": "horário perfil pico bula frequência",
+    "sim_top1": 0.8706,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T309",
+    "termos": [
+      "anteriores",
+      "decisões",
+      "analysis",
+      "padrões",
+      "planos"
+    ],
+    "docs_estimados": 110,
+    "query": "anteriores decisões analysis padrões planos",
+    "sim_top1": 0.8886,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T310",
+    "termos": [
+      "temos"
+    ],
+    "docs_estimados": 81,
+    "query": "temos",
+    "sim_top1": 0.8654,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T311",
+    "termos": [
+      "protocolo",
+      "v6d",
+      "agregado",
+      "candidato"
+    ],
+    "docs_estimados": 101,
+    "query": "protocolo v6d agregado candidato",
+    "sim_top1": 0.9062,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T312",
+    "termos": [
+      "gerado",
+      "gerou",
+      "criado",
+      "sha256",
+      "utf-8"
+    ],
+    "docs_estimados": 107,
+    "query": "gerado gerou criado sha256 utf-8",
+    "sim_top1": 0.9,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T313",
+    "termos": [
+      "instalação",
+      "instalar"
+    ],
+    "docs_estimados": 54,
+    "query": "instalação instalar",
+    "sim_top1": 0.8889,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T314",
+    "termos": [
+      "realmente",
+      "vendo",
+      "visão",
+      "jack"
+    ],
+    "docs_estimados": 170,
+    "query": "realmente vendo visão jack",
+    "sim_top1": 0.8623,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T315",
+    "termos": [
+      "etc"
+    ],
+    "docs_estimados": 149,
+    "query": "etc",
+    "sim_top1": 0.8742,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T316",
+    "termos": [
+      "volta",
+      "museu",
+      "her"
+    ],
+    "docs_estimados": 81,
+    "query": "volta museu her",
+    "sim_top1": 0.8565,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T317",
+    "termos": [
+      "continuidade",
+      "contagem",
+      "fase",
+      "ideias",
+      "próprio"
+    ],
+    "docs_estimados": 111,
+    "query": "continuidade contagem fase ideias próprio",
+    "sim_top1": 0.8812,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T318",
+    "termos": [
+      "avançar",
+      "item",
+      "join-path"
+    ],
+    "docs_estimados": 81,
+    "query": "avançar item join-path",
+    "sim_top1": 0.8858,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T319",
+    "termos": [
+      "auditoria",
+      "colunas",
+      "inventário",
+      "decisão",
+      "consultar"
+    ],
+    "docs_estimados": 119,
+    "query": "auditoria colunas inventário decisão consultar",
+    "sim_top1": 0.8779,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T320",
+    "termos": [
+      "mesma",
+      "fim"
+    ],
+    "docs_estimados": 122,
+    "query": "mesma fim",
+    "sim_top1": 0.8882,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T321",
+    "termos": [
+      "olha",
+      "diz",
+      "ambiente",
+      "perto",
+      "deixa"
+    ],
+    "docs_estimados": 20,
+    "query": "olha diz ambiente perto deixa",
+    "sim_top1": 0.8764,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T322",
+    "termos": [
+      "possivelmente"
+    ],
+    "docs_estimados": 70,
+    "query": "possivelmente",
+    "sim_top1": 0.8816,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T323",
+    "termos": [
+      "decidir"
+    ],
+    "docs_estimados": 110,
+    "query": "decidir",
+    "sim_top1": 0.856,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T324",
+    "termos": [
+      "motivos"
+    ],
+    "docs_estimados": 38,
+    "query": "motivos",
+    "sim_top1": 0.8794,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T325",
+    "termos": [
+      "envolve",
+      "sublingual"
+    ],
+    "docs_estimados": 78,
+    "query": "envolve sublingual",
+    "sim_top1": 0.8973,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T326",
+    "termos": [
+      "metadados",
+      "contagens",
+      "títulos",
+      "raiz",
+      "locais"
+    ],
+    "docs_estimados": 117,
+    "query": "metadados contagens títulos raiz locais",
+    "sim_top1": 0.8823,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T327",
+    "termos": [
+      "novas",
+      "processed",
+      "existentes",
+      "originais"
+    ],
+    "docs_estimados": 96,
+    "query": "novas processed existentes originais",
+    "sim_top1": 0.8828,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T328",
+    "termos": [
+      "check",
+      "help",
+      "inspect"
+    ],
+    "docs_estimados": 53,
+    "query": "check help inspect",
+    "sim_top1": 0.859,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T329",
+    "termos": [
+      "esperado",
+      "root",
+      "cmax",
+      "repetir"
+    ],
+    "docs_estimados": 173,
+    "query": "esperado root cmax repetir",
+    "sim_top1": 0.8759,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T330",
+    "termos": [
+      "perguntou"
+    ],
+    "docs_estimados": 53,
+    "query": "perguntou",
+    "sim_top1": 0.8935,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T331",
+    "termos": [
+      "voltar"
+    ],
+    "docs_estimados": 96,
+    "query": "voltar",
+    "sim_top1": 0.87,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T332",
+    "termos": [
+      "more"
+    ],
+    "docs_estimados": 51,
+    "query": "more",
+    "sim_top1": 0.8696,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T333",
+    "termos": [
+      "extrair",
+      "tee-object",
+      "-append"
+    ],
+    "docs_estimados": 97,
+    "query": "extrair tee-object -append",
+    "sim_top1": 0.8771,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T334",
+    "termos": [
+      "qualidade"
+    ],
+    "docs_estimados": 105,
+    "query": "qualidade",
+    "sim_top1": 0.884,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T335",
+    "termos": [
+      "calcular",
+      "tarifa"
+    ],
+    "docs_estimados": 64,
+    "query": "calcular tarifa",
+    "sim_top1": 0.8682,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T336",
+    "termos": [
+      "report",
+      "pop",
+      "about",
+      "provide",
+      "steps"
+    ],
+    "docs_estimados": 69,
+    "query": "report pop about provide steps",
+    "sim_top1": 0.8438,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T337",
+    "termos": [
+      "xlsx",
+      "planilhas"
+    ],
+    "docs_estimados": 43,
+    "query": "xlsx planilhas",
+    "sim_top1": 0.896,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T338",
+    "termos": [
+      "eficácia"
+    ],
+    "docs_estimados": 41,
+    "query": "eficácia",
+    "sim_top1": 0.8808,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T339",
+    "termos": [
+      "lidar"
+    ],
+    "docs_estimados": 42,
+    "query": "lidar",
+    "sim_top1": 0.8463,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T340",
+    "termos": [
+      "cuidado",
+      "psicose",
+      "bons",
+      "sentir"
+    ],
+    "docs_estimados": 134,
+    "query": "cuidado psicose bons sentir",
+    "sim_top1": 0.8696,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T341",
+    "termos": [
+      "novamente"
+    ],
+    "docs_estimados": 92,
+    "query": "novamente",
+    "sim_top1": 0.8796,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T342",
+    "termos": [
+      "consulta",
+      "custo"
+    ],
+    "docs_estimados": 66,
+    "query": "consulta custo",
+    "sim_top1": 0.8745,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T343",
+    "termos": [
+      "focando"
+    ],
+    "docs_estimados": 36,
+    "query": "focando",
+    "sim_top1": 0.8563,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T344",
+    "termos": [
+      "fluxo",
+      "configuração",
+      "eficiente",
+      "filtro"
+    ],
+    "docs_estimados": 128,
+    "query": "fluxo configuração eficiente filtro",
+    "sim_top1": 0.8683,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T345",
+    "termos": [
+      "documents",
+      "fullname",
+      "utf8",
+      "-encoding"
+    ],
+    "docs_estimados": 87,
+    "query": "documents fullname utf8 -encoding",
+    "sim_top1": 0.8676,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T346",
+    "termos": [
+      "específico",
+      "mecanismo"
+    ],
+    "docs_estimados": 158,
+    "query": "específico mecanismo",
+    "sim_top1": 0.8585,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T347",
+    "termos": [
+      "aba",
+      "site",
+      "navegador",
+      "liberar"
+    ],
+    "docs_estimados": 96,
+    "query": "aba site navegador liberar",
+    "sim_top1": 0.8754,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T348",
+    "termos": [
+      "preços"
+    ],
+    "docs_estimados": 28,
+    "query": "preços",
+    "sim_top1": 0.887,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T349",
+    "termos": [
+      "fique"
+    ],
+    "docs_estimados": 53,
+    "query": "fique",
+    "sim_top1": 0.8754,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T350",
+    "termos": [
+      "attached",
+      "_adb-tls-connect",
+      "_tcp"
+    ],
+    "docs_estimados": 32,
+    "query": "attached _adb-tls-connect _tcp",
+    "sim_top1": 0.9208,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T351",
+    "termos": [
+      "enter",
+      "somente",
+      "mostrar"
+    ],
+    "docs_estimados": 47,
+    "query": "enter somente mostrar",
+    "sim_top1": 0.8722,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T352",
+    "termos": [
+      "fácil"
+    ],
+    "docs_estimados": 70,
+    "query": "fácil",
+    "sim_top1": 0.8851,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T353",
+    "termos": [
+      "interação",
+      "exposição",
+      "cyp2d6",
+      "causar",
+      "dopamina"
+    ],
+    "docs_estimados": 95,
+    "query": "interação exposição cyp2d6 causar dopamina",
+    "sim_top1": 0.8992,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T354",
+    "termos": [
+      "gerando"
+    ],
+    "docs_estimados": 83,
+    "query": "gerando",
+    "sim_top1": 0.8638,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T355",
+    "termos": [
+      "estimulantes",
+      "monitoramento",
+      "bpm",
+      "sinal",
+      "discutir"
+    ],
+    "docs_estimados": 99,
+    "query": "estimulantes monitoramento bpm sinal discutir",
+    "sim_top1": 0.8909,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T356",
+    "termos": [
+      "solicitação"
+    ],
+    "docs_estimados": 47,
+    "query": "solicitação",
+    "sim_top1": 0.8903,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T357",
+    "termos": [
+      "focus",
+      "only"
+    ],
+    "docs_estimados": 60,
+    "query": "focus only",
+    "sim_top1": 0.8292,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T358",
+    "termos": [
+      "confiável",
+      "tornar"
+    ],
+    "docs_estimados": 107,
+    "query": "confiável tornar",
+    "sim_top1": 0.8656,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T359",
+    "termos": [
+      "writing",
+      "papa"
+    ],
+    "docs_estimados": 73,
+    "query": "writing papa",
+    "sim_top1": 0.8236,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T360",
+    "termos": [
+      "citando"
+    ],
+    "docs_estimados": 57,
+    "query": "citando",
+    "sim_top1": 0.8713,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T361",
+    "termos": [
+      "escrita",
+      "buscou"
+    ],
+    "docs_estimados": 106,
+    "query": "escrita buscou",
+    "sim_top1": 0.869,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T362",
+    "termos": [
+      "acesso",
+      "oferece"
+    ],
+    "docs_estimados": 105,
+    "query": "acesso oferece",
+    "sim_top1": 0.8647,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T363",
+    "termos": [
+      "there",
+      "which",
+      "proceed"
+    ],
+    "docs_estimados": 43,
+    "query": "there which proceed",
+    "sim_top1": 0.849,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T364",
+    "termos": [
+      "substituir"
+    ],
+    "docs_estimados": 82,
+    "query": "substituir",
+    "sim_top1": 0.8836,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T365",
+    "termos": [
+      "sumiu"
+    ],
+    "docs_estimados": 16,
+    "query": "sumiu",
+    "sim_top1": 0.8404,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T366",
+    "termos": [
+      "mp4",
+      "format-table"
+    ],
+    "docs_estimados": 26,
+    "query": "mp4 format-table",
+    "sim_top1": 0.8433,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T367",
+    "termos": [
+      "acabo"
+    ],
+    "docs_estimados": 9,
+    "query": "acabo",
+    "sim_top1": 0.8601,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T368",
+    "termos": [
+      "ampla",
+      "scispace"
+    ],
+    "docs_estimados": 66,
+    "query": "ampla scispace",
+    "sim_top1": 0.8387,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T369",
+    "termos": [
+      "diferenças"
+    ],
+    "docs_estimados": 29,
+    "query": "diferenças",
+    "sim_top1": 0.9013,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T370",
+    "termos": [
+      "carregados"
+    ],
+    "docs_estimados": 37,
+    "query": "carregados",
+    "sim_top1": 0.8765,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T371",
+    "termos": [
+      "três",
+      "respostas"
+    ],
+    "docs_estimados": 133,
+    "query": "três respostas",
+    "sim_top1": 0.8866,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T372",
+    "termos": [
+      "importantes",
+      "depressão"
+    ],
+    "docs_estimados": 144,
+    "query": "importantes depressão",
+    "sim_top1": 0.8944,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T373",
+    "termos": [
+      "densa"
+    ],
+    "docs_estimados": 48,
+    "query": "densa",
+    "sim_top1": 0.8491,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T374",
+    "termos": [
+      "rápida",
+      "rapidamente"
+    ],
+    "docs_estimados": 112,
+    "query": "rápida rapidamente",
+    "sim_top1": 0.8952,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T375",
+    "termos": [
+      "motivado"
+    ],
+    "docs_estimados": 10,
+    "query": "motivado",
+    "sim_top1": 0.8664,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T376",
+    "termos": [
+      "detalhada"
+    ],
+    "docs_estimados": 44,
+    "query": "detalhada",
+    "sim_top1": 0.8888,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T377",
+    "termos": [
+      "caractere"
+    ],
+    "docs_estimados": 31,
+    "query": "caractere",
+    "sim_top1": 0.8619,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T378",
+    "termos": [
+      "ajudará"
+    ],
+    "docs_estimados": 19,
+    "query": "ajudará",
+    "sim_top1": 0.8945,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T379",
+    "termos": [
+      "pede"
+    ],
+    "docs_estimados": 55,
+    "query": "pede",
+    "sim_top1": 0.8585,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T380",
+    "termos": [
+      "caminhos",
+      "png",
+      "info",
+      "-filepath",
+      "logs"
+    ],
+    "docs_estimados": 140,
+    "query": "caminhos png info -filepath logs",
+    "sim_top1": 0.8952,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T381",
+    "termos": [
+      "inclui"
+    ],
+    "docs_estimados": 105,
+    "query": "inclui",
+    "sim_top1": 0.8692,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T382",
+    "termos": [
+      "them",
+      "don",
+      "numbers",
+      "extract"
+    ],
+    "docs_estimados": 46,
+    "query": "them don numbers extract",
+    "sim_top1": 0.8424,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T383",
+    "termos": [
+      "termos"
+    ],
+    "docs_estimados": 112,
+    "query": "termos",
+    "sim_top1": 0.8747,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T384",
+    "termos": [
+      "diretórios"
+    ],
+    "docs_estimados": 34,
+    "query": "diretórios",
+    "sim_top1": 0.8911,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T385",
+    "termos": [
+      "entendi"
+    ],
+    "docs_estimados": 55,
+    "query": "entendi",
+    "sim_top1": 0.8703,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T386",
+    "termos": [
+      "deva"
+    ],
+    "docs_estimados": 28,
+    "query": "deva",
+    "sim_top1": 0.8431,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T387",
+    "termos": [
+      "física",
+      "funcional"
+    ],
+    "docs_estimados": 92,
+    "query": "física funcional",
+    "sim_top1": 0.8571,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T388",
+    "termos": [
+      "completas"
+    ],
+    "docs_estimados": 38,
+    "query": "completas",
+    "sim_top1": 0.8718,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T389",
+    "termos": [
+      "lines"
+    ],
+    "docs_estimados": 30,
+    "query": "lines",
+    "sim_top1": 0.8548,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T390",
+    "termos": [
+      "pacotes"
+    ],
+    "docs_estimados": 42,
+    "query": "pacotes",
+    "sim_top1": 0.8719,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T391",
+    "termos": [
+      "gravação",
+      "gravar"
+    ],
+    "docs_estimados": 53,
+    "query": "gravação gravar",
+    "sim_top1": 0.8894,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T392",
+    "termos": [
+      "fretboard",
+      "plugin",
+      "braço",
+      "nota"
+    ],
+    "docs_estimados": 27,
+    "query": "fretboard plugin braço nota",
+    "sim_top1": 0.9041,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T393",
+    "termos": [
+      "blocos"
+    ],
+    "docs_estimados": 81,
+    "query": "blocos",
+    "sim_top1": 0.8708,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T394",
+    "termos": [
+      "específica"
+    ],
+    "docs_estimados": 100,
+    "query": "específica",
+    "sim_top1": 0.8745,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T395",
+    "termos": [
+      "sugiro"
+    ],
+    "docs_estimados": 45,
+    "query": "sugiro",
+    "sim_top1": 0.8496,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T396",
+    "termos": [
+      "suggest",
+      "they"
+    ],
+    "docs_estimados": 46,
+    "query": "suggest they",
+    "sim_top1": 0.8625,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T397",
+    "termos": [
+      "nessa"
+    ],
+    "docs_estimados": 89,
+    "query": "nessa",
+    "sim_top1": 0.8741,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T398",
+    "termos": [
+      "necessários"
+    ],
+    "docs_estimados": 44,
+    "query": "necessários",
+    "sim_top1": 0.8981,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T399",
+    "termos": [
+      "verificação"
+    ],
+    "docs_estimados": 83,
+    "query": "verificação",
+    "sim_top1": 0.8814,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T400",
+    "termos": [
+      "única"
+    ],
+    "docs_estimados": 118,
+    "query": "única",
+    "sim_top1": 0.8728,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T401",
+    "termos": [
+      "claras"
+    ],
+    "docs_estimados": 39,
+    "query": "claras",
+    "sim_top1": 0.8513,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T402",
+    "termos": [
+      "medicação",
+      "estimulante"
+    ],
+    "docs_estimados": 52,
+    "query": "medicação estimulante",
+    "sim_top1": 0.9032,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T403",
+    "termos": [
+      "finais"
+    ],
+    "docs_estimados": 89,
+    "query": "finais",
+    "sim_top1": 0.8712,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T404",
+    "termos": [
+      "indica"
+    ],
+    "docs_estimados": 69,
+    "query": "indica",
+    "sim_top1": 0.8516,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T405",
+    "termos": [
+      "toquei",
+      "graves"
+    ],
+    "docs_estimados": 9,
+    "query": "toquei graves",
+    "sim_top1": 0.8689,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T406",
+    "termos": [
+      "dependendo"
+    ],
+    "docs_estimados": 112,
+    "query": "dependendo",
+    "sim_top1": 0.8585,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T407",
+    "termos": [
+      "maybe"
+    ],
+    "docs_estimados": 35,
+    "query": "maybe",
+    "sim_top1": 0.8603,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T408",
+    "termos": [
+      "contém"
+    ],
+    "docs_estimados": 114,
+    "query": "contém",
+    "sim_top1": 0.8807,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T409",
+    "termos": [
+      "valores"
+    ],
+    "docs_estimados": 76,
+    "query": "valores",
+    "sim_top1": 0.8713,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T410",
+    "termos": [
+      "relacionados"
+    ],
+    "docs_estimados": 48,
+    "query": "relacionados",
+    "sim_top1": 0.8795,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T411",
+    "termos": [
+      "seguida"
+    ],
+    "docs_estimados": 41,
+    "query": "seguida",
+    "sim_top1": 0.8732,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T412",
+    "termos": [
+      "aviso"
+    ],
+    "docs_estimados": 51,
+    "query": "aviso",
+    "sim_top1": 0.8624,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T413",
+    "termos": [
+      "sintaxe"
+    ],
+    "docs_estimados": 40,
+    "query": "sintaxe",
+    "sim_top1": 0.8642,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T414",
+    "termos": [
+      "normalmente"
+    ],
+    "docs_estimados": 102,
+    "query": "normalmente",
+    "sim_top1": 0.8798,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T415",
+    "termos": [
+      "raw"
+    ],
+    "docs_estimados": 51,
+    "query": "raw",
+    "sim_top1": 0.8564,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T416",
+    "termos": [
+      "exato"
+    ],
+    "docs_estimados": 109,
+    "query": "exato",
+    "sim_top1": 0.8497,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T417",
+    "termos": [
+      "lembro"
+    ],
+    "docs_estimados": 15,
+    "query": "lembro",
+    "sim_top1": 0.8475,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T418",
+    "termos": [
+      "encontrei"
+    ],
+    "docs_estimados": 55,
+    "query": "encontrei",
+    "sim_top1": 0.8509,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T419",
+    "termos": [
+      "farei"
+    ],
+    "docs_estimados": 16,
+    "query": "farei",
+    "sim_top1": 0.8292,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T420",
+    "termos": [
+      "velocidade"
+    ],
+    "docs_estimados": 63,
+    "query": "velocidade",
+    "sim_top1": 0.9013,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T421",
+    "termos": [
+      "área",
+      "full"
+    ],
+    "docs_estimados": 115,
+    "query": "área full",
+    "sim_top1": 0.8617,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T422",
+    "termos": [
+      "tarefa"
+    ],
+    "docs_estimados": 92,
+    "query": "tarefa",
+    "sim_top1": 0.8704,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T423",
+    "termos": [
+      "destacar"
+    ],
+    "docs_estimados": 33,
+    "query": "destacar",
+    "sim_top1": 0.8699,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T424",
+    "termos": [
+      "exe"
+    ],
+    "docs_estimados": 55,
+    "query": "exe",
+    "sim_top1": 0.8584,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T425",
+    "termos": [
+      "consolidado",
+      "mestre"
+    ],
+    "docs_estimados": 67,
+    "query": "consolidado mestre",
+    "sim_top1": 0.8699,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T426",
+    "termos": [
+      "parâmetros"
+    ],
+    "docs_estimados": 49,
+    "query": "parâmetros",
+    "sim_top1": 0.8762,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T427",
+    "termos": [
+      "visíveis"
+    ],
+    "docs_estimados": 34,
+    "query": "visíveis",
+    "sim_top1": 0.8816,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T428",
+    "termos": [
+      "cortar",
+      "visual",
+      "corte"
+    ],
+    "docs_estimados": 36,
+    "query": "cortar visual corte",
+    "sim_top1": 0.8554,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T429",
+    "termos": [
+      "funcionar"
+    ],
+    "docs_estimados": 141,
+    "query": "funcionar",
+    "sim_top1": 0.8755,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T430",
+    "termos": [
+      "densas"
+    ],
+    "docs_estimados": 21,
+    "query": "densas",
+    "sim_top1": 0.8664,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T431",
+    "termos": [
+      "everything"
+    ],
+    "docs_estimados": 39,
+    "query": "everything",
+    "sim_top1": 0.8692,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T432",
+    "termos": [
+      "acessível"
+    ],
+    "docs_estimados": 38,
+    "query": "acessível",
+    "sim_top1": 0.8975,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T433",
+    "termos": [
+      "evitando"
+    ],
+    "docs_estimados": 54,
+    "query": "evitando",
+    "sim_top1": 0.8602,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T434",
+    "termos": [
+      "essencial"
+    ],
+    "docs_estimados": 89,
+    "query": "essencial",
+    "sim_top1": 0.8875,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T435",
+    "termos": [
+      "alterar"
+    ],
+    "docs_estimados": 82,
+    "query": "alterar",
+    "sim_top1": 0.8668,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T436",
+    "termos": [
+      "contrário"
+    ],
+    "docs_estimados": 35,
+    "query": "contrário",
+    "sim_top1": 0.8847,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T437",
+    "termos": [
+      "find"
+    ],
+    "docs_estimados": 54,
+    "query": "find",
+    "sim_top1": 0.8655,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T438",
+    "termos": [
+      "rótulos"
+    ],
+    "docs_estimados": 33,
+    "query": "rótulos",
+    "sim_top1": 0.8754,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T439",
+    "termos": [
+      "mudar",
+      "aglomerado"
+    ],
+    "docs_estimados": 122,
+    "query": "mudar aglomerado",
+    "sim_top1": 0.8659,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T440",
+    "termos": [
+      "mencionou"
+    ],
+    "docs_estimados": 43,
+    "query": "mencionou",
+    "sim_top1": 0.8928,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T441",
+    "termos": [
+      "ajuste"
+    ],
+    "docs_estimados": 97,
+    "query": "ajuste",
+    "sim_top1": 0.8741,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T442",
+    "termos": [
+      "instrução"
+    ],
+    "docs_estimados": 56,
+    "query": "instrução",
+    "sim_top1": 0.8884,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T443",
+    "termos": [
+      "alternativa"
+    ],
+    "docs_estimados": 86,
+    "query": "alternativa",
+    "sim_top1": 0.8767,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T444",
+    "termos": [
+      "execução"
+    ],
+    "docs_estimados": 103,
+    "query": "execução",
+    "sim_top1": 0.8959,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T445",
+    "termos": [
+      "causado"
+    ],
+    "docs_estimados": 31,
+    "query": "causado",
+    "sim_top1": 0.8692,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T446",
+    "termos": [
+      "orientações"
+    ],
+    "docs_estimados": 41,
+    "query": "orientações",
+    "sim_top1": 0.8824,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T447",
+    "termos": [
+      "assistindo"
+    ],
+    "docs_estimados": 9,
+    "query": "assistindo",
+    "sim_top1": 0.8793,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T448",
+    "termos": [
+      "desses"
+    ],
+    "docs_estimados": 52,
+    "query": "desses",
+    "sim_top1": 0.8889,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T449",
+    "termos": [
+      "faixas",
+      "faixa"
+    ],
+    "docs_estimados": 36,
+    "query": "faixas faixa",
+    "sim_top1": 0.8703,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T450",
+    "termos": [
+      "sesc"
+    ],
+    "docs_estimados": 5,
+    "query": "sesc",
+    "sim_top1": 0.8593,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T451",
+    "termos": [
+      "aplicar"
+    ],
+    "docs_estimados": 67,
+    "query": "aplicar",
+    "sim_top1": 0.8624,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T452",
+    "termos": [
+      "explicação",
+      "deixou"
+    ],
+    "docs_estimados": 85,
+    "query": "explicação deixou",
+    "sim_top1": 0.8771,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T453",
+    "termos": [
+      "ficaram"
+    ],
+    "docs_estimados": 33,
+    "query": "ficaram",
+    "sim_top1": 0.8771,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T454",
+    "termos": [
+      "direito",
+      "superior",
+      "inferior"
+    ],
+    "docs_estimados": 94,
+    "query": "direito superior inferior",
+    "sim_top1": 0.8815,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T455",
+    "termos": [
+      "necessária"
+    ],
+    "docs_estimados": 50,
+    "query": "necessária",
+    "sim_top1": 0.8809,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T456",
+    "termos": [
+      "automaticamente",
+      "rag"
+    ],
+    "docs_estimados": 142,
+    "query": "automaticamente rag",
+    "sim_top1": 0.8771,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T457",
+    "termos": [
+      "assistimos"
+    ],
+    "docs_estimados": 9,
+    "query": "assistimos",
+    "sim_top1": 0.8603,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T458",
+    "termos": [
+      "msearch"
+    ],
+    "docs_estimados": 20,
+    "query": "msearch",
+    "sim_top1": 0.8539,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T459",
+    "termos": [
+      "ajustes"
+    ],
+    "docs_estimados": 66,
+    "query": "ajustes",
+    "sim_top1": 0.8891,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T460",
+    "termos": [
+      "sure",
+      "make"
+    ],
+    "docs_estimados": 30,
+    "query": "sure make",
+    "sim_top1": 0.8442,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T461",
+    "termos": [
+      "css"
+    ],
+    "docs_estimados": 20,
+    "query": "css",
+    "sim_top1": 0.9084,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T462",
+    "termos": [
+      "listar"
+    ],
+    "docs_estimados": 56,
+    "query": "listar",
+    "sim_top1": 0.8655,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T463",
+    "termos": [
+      "automatizar"
+    ],
+    "docs_estimados": 27,
+    "query": "automatizar",
+    "sim_top1": 0.8618,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T464",
+    "termos": [
+      "nac",
+      "ketamina"
+    ],
+    "docs_estimados": 38,
+    "query": "nac ketamina",
+    "sim_top1": 0.8746,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T465",
+    "termos": [
+      "melhorar"
+    ],
+    "docs_estimados": 83,
+    "query": "melhorar",
+    "sim_top1": 0.9065,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T466",
+    "termos": [
+      "consertar",
+      "curto"
+    ],
+    "docs_estimados": 13,
+    "query": "consertar curto",
+    "sim_top1": 0.8696,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T467",
+    "termos": [
+      "usado",
+      "serve"
+    ],
+    "docs_estimados": 161,
+    "query": "usado serve",
+    "sim_top1": 0.8614,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T468",
+    "termos": [
+      "dado",
+      "citrato"
+    ],
+    "docs_estimados": 91,
+    "query": "dado citrato",
+    "sim_top1": 0.8624,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T469",
+    "termos": [
+      "manifesto",
+      "hashes",
+      "encontrado"
+    ],
+    "docs_estimados": 78,
+    "query": "manifesto hashes encontrado",
+    "sim_top1": 0.866,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T470",
+    "termos": [
+      "configurar"
+    ],
+    "docs_estimados": 47,
+    "query": "configurar",
+    "sim_top1": 0.8631,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T471",
+    "termos": [
+      "muitos"
+    ],
+    "docs_estimados": 110,
+    "query": "muitos",
+    "sim_top1": 0.9007,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T472",
+    "termos": [
+      "complementar"
+    ],
+    "docs_estimados": 37,
+    "query": "complementar",
+    "sim_top1": 0.8705,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T473",
+    "termos": [
+      "alterações"
+    ],
+    "docs_estimados": 66,
+    "query": "alterações",
+    "sim_top1": 0.885,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T474",
+    "termos": [
+      "separados"
+    ],
+    "docs_estimados": 37,
+    "query": "separados",
+    "sim_top1": 0.8565,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T475",
+    "termos": [
+      "conseguir"
+    ],
+    "docs_estimados": 79,
+    "query": "conseguir",
+    "sim_top1": 0.8673,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T476",
+    "termos": [
+      "metformina"
+    ],
+    "docs_estimados": 17,
+    "query": "metformina",
+    "sim_top1": 0.8757,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T477",
+    "termos": [
+      "aparentemente"
+    ],
+    "docs_estimados": 39,
+    "query": "aparentemente",
+    "sim_top1": 0.8633,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T478",
+    "termos": [
+      "exportação"
+    ],
+    "docs_estimados": 59,
+    "query": "exportação",
+    "sim_top1": 0.881,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T479",
+    "termos": [
+      "haja"
+    ],
+    "docs_estimados": 29,
+    "query": "haja",
+    "sim_top1": 0.8436,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T480",
+    "termos": [
+      "semanas",
+      "início"
+    ],
+    "docs_estimados": 56,
+    "query": "semanas início",
+    "sim_top1": 0.8893,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T481",
+    "termos": [
+      "mft",
+      "scan"
+    ],
+    "docs_estimados": 41,
+    "query": "mft scan",
+    "sim_top1": 0.838,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T482",
+    "termos": [
+      "concentrar"
+    ],
+    "docs_estimados": 21,
+    "query": "concentrar",
+    "sim_top1": 0.8562,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T483",
+    "termos": [
+      "artefatos"
+    ],
+    "docs_estimados": 49,
+    "query": "artefatos",
+    "sim_top1": 0.8996,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T484",
+    "termos": [
+      "houve",
+      "teve"
+    ],
+    "docs_estimados": 97,
+    "query": "houve teve",
+    "sim_top1": 0.8842,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T485",
+    "termos": [
+      "antigos"
+    ],
+    "docs_estimados": 73,
+    "query": "antigos",
+    "sim_top1": 0.8779,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T486",
+    "termos": [
+      "iremos"
+    ],
+    "docs_estimados": 5,
+    "query": "iremos",
+    "sim_top1": 0.8523,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T487",
+    "termos": [
+      "configurações"
+    ],
+    "docs_estimados": 69,
+    "query": "configurações",
+    "sim_top1": 0.8829,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T488",
+    "termos": [
+      "output"
+    ],
+    "docs_estimados": 66,
+    "query": "output",
+    "sim_top1": 0.8554,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T489",
+    "termos": [
+      "adequada"
+    ],
+    "docs_estimados": 49,
+    "query": "adequada",
+    "sim_top1": 0.883,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T490",
+    "termos": [
+      "vale"
+    ],
+    "docs_estimados": 93,
+    "query": "vale",
+    "sim_top1": 0.858,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T491",
+    "termos": [
+      "esperar"
+    ],
+    "docs_estimados": 61,
+    "query": "esperar",
+    "sim_top1": 0.8933,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T492",
+    "termos": [
+      "sequência"
+    ],
+    "docs_estimados": 95,
+    "query": "sequência",
+    "sim_top1": 0.8674,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T493",
+    "termos": [
+      "definir"
+    ],
+    "docs_estimados": 56,
+    "query": "definir",
+    "sim_top1": 0.8629,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T494",
+    "termos": [
+      "antigas"
+    ],
+    "docs_estimados": 89,
+    "query": "antigas",
+    "sim_top1": 0.8765,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T495",
+    "termos": [
+      "links"
+    ],
+    "docs_estimados": 48,
+    "query": "links",
+    "sim_top1": 0.8699,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T496",
+    "termos": [
+      "get",
+      "import",
+      "max"
+    ],
+    "docs_estimados": 39,
+    "query": "get import max",
+    "sim_top1": 0.8504,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T497",
+    "termos": [
+      "escolher"
+    ],
+    "docs_estimados": 94,
+    "query": "escolher",
+    "sim_top1": 0.9019,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T498",
+    "termos": [
+      "anexo"
+    ],
+    "docs_estimados": 32,
+    "query": "anexo",
+    "sim_top1": 0.8681,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T499",
+    "termos": [
+      "contendo"
+    ],
+    "docs_estimados": 41,
+    "query": "contendo",
+    "sim_top1": 0.8716,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T500",
+    "termos": [
+      "esclarecer"
+    ],
+    "docs_estimados": 24,
+    "query": "esclarecer",
+    "sim_top1": 0.8905,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T501",
+    "termos": [
+      "totalmente"
+    ],
+    "docs_estimados": 73,
+    "query": "totalmente",
+    "sim_top1": 0.8826,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T502",
+    "termos": [
+      "evite"
+    ],
+    "docs_estimados": 101,
+    "query": "evite",
+    "sim_top1": 0.8553,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T503",
+    "termos": [
+      "escrever"
+    ],
+    "docs_estimados": 74,
+    "query": "escrever",
+    "sim_top1": 0.8837,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T504",
+    "termos": [
+      "frames_asset_pointers",
+      "video_container_asset_pointer"
+    ],
+    "docs_estimados": 19,
+    "query": "frames_asset_pointers video_container_asset_pointer",
+    "sim_top1": 0.9221,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T505",
+    "termos": [
+      "dispositivos"
+    ],
+    "docs_estimados": 37,
+    "query": "dispositivos",
+    "sim_top1": 0.8807,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T506",
+    "termos": [
+      "tentamos"
+    ],
+    "docs_estimados": 10,
+    "query": "tentamos",
+    "sim_top1": 0.8612,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T507",
+    "termos": [
+      "externas"
+    ],
+    "docs_estimados": 52,
+    "query": "externas",
+    "sim_top1": 0.8845,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T508",
+    "termos": [
+      "markers"
+    ],
+    "docs_estimados": 33,
+    "query": "markers",
+    "sim_top1": 0.8482,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T509",
+    "termos": [
+      "necessary"
+    ],
+    "docs_estimados": 31,
+    "query": "necessary",
+    "sim_top1": 0.8619,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T510",
+    "termos": [
+      "pedido",
+      "percebi"
+    ],
+    "docs_estimados": 68,
+    "query": "pedido percebi",
+    "sim_top1": 0.8735,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T511",
+    "termos": [
+      "dúvida"
+    ],
+    "docs_estimados": 53,
+    "query": "dúvida",
+    "sim_top1": 0.8827,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T512",
+    "termos": [
+      "limitações"
+    ],
+    "docs_estimados": 79,
+    "query": "limitações",
+    "sim_top1": 0.8902,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T513",
+    "termos": [
+      "seção"
+    ],
+    "docs_estimados": 49,
+    "query": "seção",
+    "sim_top1": 0.8764,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T514",
+    "termos": [
+      "suporte"
+    ],
+    "docs_estimados": 82,
+    "query": "suporte",
+    "sim_top1": 0.8703,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T515",
+    "termos": [
+      "terminal"
+    ],
+    "docs_estimados": 88,
+    "query": "terminal",
+    "sim_top1": 0.8603,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T516",
+    "termos": [
+      "feita"
+    ],
+    "docs_estimados": 64,
+    "query": "feita",
+    "sim_top1": 0.8774,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T517",
+    "termos": [
+      "grandes"
+    ],
+    "docs_estimados": 97,
+    "query": "grandes",
+    "sim_top1": 0.8696,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T518",
+    "termos": [
+      "enviou"
+    ],
+    "docs_estimados": 33,
+    "query": "enviou",
+    "sim_top1": 0.8541,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T519",
+    "termos": [
+      "antigo"
+    ],
+    "docs_estimados": 116,
+    "query": "antigo",
+    "sim_top1": 0.8816,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T520",
+    "termos": [
+      "anvisa"
+    ],
+    "docs_estimados": 24,
+    "query": "anvisa",
+    "sim_top1": 0.8708,
+    "precision_at_5": 80.0
+  },
+  {
+    "tema_id": "T521",
+    "termos": [
+      "mencionando"
+    ],
+    "docs_estimados": 25,
+    "query": "mencionando",
+    "sim_top1": 0.8827,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T522",
+    "termos": [
+      "respondendo"
+    ],
+    "docs_estimados": 39,
+    "query": "respondendo",
+    "sim_top1": 0.8797,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T523",
+    "termos": [
+      "escala"
+    ],
+    "docs_estimados": 90,
+    "query": "escala",
+    "sim_top1": 0.8544,
+    "precision_at_5": 60.0
+  },
+  {
+    "tema_id": "T524",
+    "termos": [
+      "visualizar"
+    ],
+    "docs_estimados": 26,
+    "query": "visualizar",
+    "sim_top1": 0.8666,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T525",
+    "termos": [
+      "template"
+    ],
+    "docs_estimados": 37,
+    "query": "template",
+    "sim_top1": 0.8634,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T526",
+    "termos": [
+      "pesquisar"
+    ],
+    "docs_estimados": 37,
+    "query": "pesquisar",
+    "sim_top1": 0.8898,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T527",
+    "termos": [
+      "entregar"
+    ],
+    "docs_estimados": 72,
+    "query": "entregar",
+    "sim_top1": 0.8715,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T528",
+    "termos": [
+      "inteira"
+    ],
+    "docs_estimados": 84,
+    "query": "inteira",
+    "sim_top1": 0.8667,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T529",
+    "termos": [
+      "jeito"
+    ],
+    "docs_estimados": 69,
+    "query": "jeito",
+    "sim_top1": 0.8602,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T530",
+    "termos": [
+      "auc",
+      "meia-vida",
+      "concentração"
+    ],
+    "docs_estimados": 30,
+    "query": "auc meia-vida concentração",
+    "sim_top1": 0.8847,
+    "precision_at_5": 100.0
+  },
+  {
+    "tema_id": "T531",
+    "termos": [
+      "diretório"
+    ],
+    "docs_estimados": 34,
+    "query": "diretório",
+    "sim_top1": 0.9012,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T532",
+    "termos": [
+      "recomendo"
+    ],
+    "docs_estimados": 96,
+    "query": "recomendo",
+    "sim_top1": 0.8774,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T533",
+    "termos": [
+      "irá"
+    ],
+    "docs_estimados": 13,
+    "query": "irá",
+    "sim_top1": 0.852,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T534",
+    "termos": [
+      "exatos"
+    ],
+    "docs_estimados": 36,
+    "query": "exatos",
+    "sim_top1": 0.8534,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T535",
+    "termos": [
+      "corretos"
+    ],
+    "docs_estimados": 27,
+    "query": "corretos",
+    "sim_top1": 0.8674,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T536",
+    "termos": [
+      "estável"
+    ],
+    "docs_estimados": 124,
+    "query": "estável",
+    "sim_top1": 0.8751,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T537",
+    "termos": [
+      "atualizada"
+    ],
+    "docs_estimados": 45,
+    "query": "atualizada",
+    "sim_top1": 0.9121,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T538",
+    "termos": [
+      "facilitar"
+    ],
+    "docs_estimados": 28,
+    "query": "facilitar",
+    "sim_top1": 0.8698,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T539",
+    "termos": [
+      "usada"
+    ],
+    "docs_estimados": 85,
+    "query": "usada",
+    "sim_top1": 0.8702,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T540",
+    "termos": [
+      "método"
+    ],
+    "docs_estimados": 112,
+    "query": "método",
+    "sim_top1": 0.8713,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T541",
+    "termos": [
+      "explorar"
+    ],
+    "docs_estimados": 27,
+    "query": "explorar",
+    "sim_top1": 0.8716,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T542",
+    "termos": [
+      "details"
+    ],
+    "docs_estimados": 32,
+    "query": "details",
+    "sim_top1": 0.8784,
+    "precision_at_5": 20.0
+  },
+  {
+    "tema_id": "T543",
+    "termos": [
+      "visando"
+    ],
+    "docs_estimados": 11,
+    "query": "visando",
+    "sim_top1": 0.854,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T544",
+    "termos": [
+      "deseja"
+    ],
+    "docs_estimados": 37,
+    "query": "deseja",
+    "sim_top1": 0.8969,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T545",
+    "termos": [
+      "pesquisando"
+    ],
+    "docs_estimados": 42,
+    "query": "pesquisando",
+    "sim_top1": 0.8889,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T546",
+    "termos": [
+      "patterns"
+    ],
+    "docs_estimados": 35,
+    "query": "patterns",
+    "sim_top1": 0.864,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T547",
+    "termos": [
+      "current"
+    ],
+    "docs_estimados": 38,
+    "query": "current",
+    "sim_top1": 0.8508,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T548",
+    "termos": [
+      "envie"
+    ],
+    "docs_estimados": 79,
+    "query": "envie",
+    "sim_top1": 0.8601,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T549",
+    "termos": [
+      "especificamente"
+    ],
+    "docs_estimados": 50,
+    "query": "especificamente",
+    "sim_top1": 0.8891,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T550",
+    "termos": [
+      "daqui"
+    ],
+    "docs_estimados": 47,
+    "query": "daqui",
+    "sim_top1": 0.8456,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T551",
+    "termos": [
+      "limpo"
+    ],
+    "docs_estimados": 123,
+    "query": "limpo",
+    "sim_top1": 0.8539,
+    "precision_at_5": 40.0
+  },
+  {
+    "tema_id": "T552",
+    "termos": [
+      "migração"
+    ],
+    "docs_estimados": 26,
+    "query": "migração",
+    "sim_top1": 0.8896,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T553",
+    "termos": [
+      "menciona"
+    ],
+    "docs_estimados": 36,
+    "query": "menciona",
+    "sim_top1": 0.8584,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T554",
+    "termos": [
+      "contar"
+    ],
+    "docs_estimados": 37,
+    "query": "contar",
+    "sim_top1": 0.8586,
+    "precision_at_5": 0.0
+  },
+  {
+    "tema_id": "T555",
+    "termos": [
+      "causa"
+    ],
+    "docs_estimados": 102,
+    "query": "causa",
+    "sim_top1": 0.8764,
+    "precision_at_5": 20.0
+  }
+]

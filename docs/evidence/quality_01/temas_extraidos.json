@@ -1,0 +1,183 @@
+[
+  {
+    "tema_id": "T01",
+    "termos": [
+      "activity",
+      "mood",
+      "date",
+      "menos",
+      "mal"
+    ],
+    "docs_estimados": 1834,
+    "query": "activity mood date menos mal"
+  },
+  {
+    "tema_id": "T02",
+    "termos": [
+      "reasoning_recap",
+      "pensou",
+      "thought",
+      "segundos",
+      "11s"
+    ],
+    "docs_estimados": 1023,
+    "query": "reasoning_recap pensou thought segundos 11s"
+  },
+  {
+    "tema_id": "T03",
+    "termos": [
+      "null",
+      "text",
+      "parts",
+      "arquivos",
+      "arquivo"
+    ],
+    "docs_estimados": 193,
+    "query": "null text parts arquivos arquivo"
+  },
+  {
+    "tema_id": "T04",
+    "termos": [
+      "quinta-feira"
+    ],
+    "docs_estimados": 254,
+    "query": "quinta-feira"
+  },
+  {
+    "tema_id": "T05",
+    "termos": [
+      "segunda-feira"
+    ],
+    "docs_estimados": 266,
+    "query": "segunda-feira"
+  },
+  {
+    "tema_id": "T06",
+    "termos": [
+      "sábado"
+    ],
+    "docs_estimados": 263,
+    "query": "sábado"
+  },
+  {
+    "tema_id": "T07",
+    "termos": [
+      "terça-feira"
+    ],
+    "docs_estimados": 259,
+    "query": "terça-feira"
+  },
+  {
+    "tema_id": "T08",
+    "termos": [
+      "domingo"
+    ],
+    "docs_estimados": 265,
+    "query": "domingo"
+  },
+  {
+    "tema_id": "T09",
+    "termos": [
+      "sexta-feira"
+    ],
+    "docs_estimados": 263,
+    "query": "sexta-feira"
+  },
+  {
+    "tema_id": "T10",
+    "termos": [
+      "quarta-feira"
+    ],
+    "docs_estimados": 249,
+    "query": "quarta-feira"
+  },
+  {
+    "tema_id": "T11",
+    "termos": [
+      "setembro"
+    ],
+    "docs_estimados": 185,
+    "query": "setembro"
+  },
+  {
+    "tema_id": "T12",
+    "termos": [
+      "dezembro"
+    ],
+    "docs_estimados": 172,
+    "query": "dezembro"
+  },
+  {
+    "tema_id": "T13",
+    "termos": [
+      "outubro"
+    ],
+    "docs_estimados": 176,
+    "query": "outubro"
+  },
+  {
+    "tema_id": "T14",
+    "termos": [
+      "quero",
+      "usar",
+      "---",
+      "prompt",
+      "melhor"
+    ],
+    "docs_estimados": 325,
+    "query": "quero usar --- prompt melhor"
+  },
+  {
+    "tema_id": "T15",
+    "termos": [
+      "junho"
+    ],
+    "docs_estimados": 204,
+    "query": "junho"
+  },
+  {
+    "tema_id": "T16",
+    "termos": [
+      "novembro"
+    ],
+    "docs_estimados": 153,
+    "query": "novembro"
+  },
+  {
+    "tema_id": "T17",
+    "termos": [
+      "março"
+    ],
+    "docs_estimados": 150,
+    "query": "março"
+  },
+  {
+    "tema_id": "T18",
+    "termos": [
+      "preciso",
+      "fontes",
+      "finished",
+      "chunks",
+      "summary"
+    ],
+    "docs_estimados": 786,
+    "query": "preciso fontes finished chunks summary"
+  },
+  {
+    "tema_id": "T19",
+    "termos": [
+      "encontro",
+      "mast"
+    ],
+    "docs_estimados": 229,
+    "query": "encontro mast"
+  },
+  {
+    "tema_id": "T20",
+    "termos": [
+      "janeiro"
+    ],
+    "docs_estimados": 154,
+    "query": "janeiro"
+  }
+]

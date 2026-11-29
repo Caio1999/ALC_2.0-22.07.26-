@@ -32,7 +32,7 @@ def run_tests() -> bool:
     print("=" * 60)
 
     result = subprocess.run(
-        ["pytest", "tests/", "-v", "--tb=short"],
+        [sys.executable, "-m", "pytest", "tests/", "-v", "--tb=short"],
         capture_output=True,
         text=True,
     )

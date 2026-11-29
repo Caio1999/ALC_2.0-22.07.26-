@@ -33,8 +33,8 @@
 - `G_ALC_PAUSE_01_STATUS=CLOSED / ACCEPTED`
 - `LAST_DEVELOPMENT_HEAD=3ecd6b6db064ed50f29b9b6b57307b83d889d908`
 - `LAST_CLOSED_DEVELOPMENT_GATE=G-MVP-SEMANTIC-01D`
-- `NEXT_CANONICAL_DEVELOPMENT_GATE=G-MVP-SEMANTIC-QUALITY-01`
-- `QUALITY_01_STATUS=NOT_EXECUTED`
+- `NEXT_CANONICAL_DEVELOPMENT_GATE=HYBRID_SEARCH_AND_QUERY_ENGINE`
+- `QUALITY_01_STATUS=CLOSED / ACCEPTED`
 - `QUALITY_01_EXECUTION_BOUNDARY=VERIFY_PAUSE_TAG_BEFORE_EXECUTION`
 - `SLICE_A=CLOSED / PUBLISHED`
 - `B1=CLOSED / ACCEPTED`
@@ -67,8 +67,7 @@ são pré-requisito para recuperar o Core dos dumps. A assinatura Neo4j não foi
 reproduzida, mas todas as invariantes explícitas de restore coincidiram. A
 identidade exata do checkpoint é externa e deve ser verificada por Git HEAD,
 upstream, recovery manifest, Git bundle, `SHA256SUMS` e a tag `alc-pause-01`.
-O próximo gate canônico é `G-MVP-SEMANTIC-QUALITY-01`, elegível mas não
-executado; a execução exige verificar antes a tag de pausa.
+`G-MVP-SEMANTIC-QUALITY-01` foi concluído e aceito (`CLOSED / ACCEPTED`, evidência em `docs/evidence/quality_01/RELATORIO_FINAL_QUALITY_01.md`), liberando a implementação da Busca Híbrida (Fase 5) e do `QueryEngine` (Fase 6).
 
 ## Regra de Ouro
 Antes de qualquer nova etapa, pergunte:
@@ -284,7 +283,7 @@ Os requisitos completos permanecem documentados, mas não são gates automático
 - [x] Gerar embeddings para `content.normalized_text` de cada `CoreRecord` elegível — `G-MVP-SEMANTIC-01D` cobriu 7.982 CoreRecords elegíveis, com 24.131 chunks; 2 CoreRecords com `normalized_text` vazio permanecem legitimamente fora do target
 - [ ] Criar índice vetorial (`ivfflat` ou `hnsw`) — deferred / not justified at current scale; reabrir somente diante de crescimento real do corpus/workload ou gargalo exact mensurável
 - [ ] Implementar busca híbrida (full-text + vetorial)
-- [ ] Avaliar qualidade real da recuperação semântica em cobertura completa — próximo gate planejado: `G-MVP-SEMANTIC-QUALITY-01`; não antecipa hybrid nem Query Engine
+- [x] Avaliar qualidade real da recuperação semântica em cobertura completa — `G-MVP-SEMANTIC-QUALITY-01 = CLOSED / ACCEPTED` (`555` temas automáticos, `610` queries locais read-only, `Recall@5 = 90.0%`, `MRR = 0.8483`, `p50 = 100.81 ms`; evidência arquivada em `docs/evidence/quality_01/RELATORIO_FINAL_QUALITY_01.md`)
 
 **Critério de saída:** consultas por tempo e por significado funcionam de forma independente e combinável.
 
