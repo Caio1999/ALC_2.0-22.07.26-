@@ -5,7 +5,7 @@
 >
 > **Autoridade:** As fontes canônicas permanecem `01_congelado/BLUEPRINT.md`, `01_congelado/ROADMAP.md`, `01_congelado/AGENTS.md` e `01_congelado/docs/GOVERNANCE_LOG.md`. Em caso de conflito, essas fontes vencem. Este manual é uma destilação operacional — não uma fonte de verdade arquitetural independente.
 >
-> **Integridade de 01_congelado/:** O diretório `01_congelado/` é **INTOCÁVEL** sem autorização explícita do Caio e verificação da tag Git `alc-pause-01`. Nunca edite, mova ou apague qualquer arquivo dentro dele.
+> **Integridade de 01_congelado/ e Branch Ativa:** A tag Git `alc-pause-01` (`01b8a89a`) permanece **INTOCÁVEL** como checkpoint congelado de recuperação. O desenvolvimento ativo autorizado ocorre exclusivamente na branch `feat/hybrid-and-query-engine` dentro de `01_congelado/`, mantendo uma cópia sincronizada deste manual em `01_congelado/docs/MANUAL_DO_DIRETOR.md`.
 
 ---
 
@@ -155,6 +155,18 @@ BOUNDARY = VERIFICAR TAG alc-pause-01 ANTES DE EXECUTAR
 
 ---
 
+### 3.5 Estado Atualizado Pós-Retomada Linux Mint (2026-11-29) [CONFIRMADO]
+
+| Item | Valor / Status Real |
+| :--- | :--- |
+| **Host e Hardware Real** | `caio-B75` — Linux Mint 22.3 (Zena), `Intel(R) Core(TM) i5-3470 CPU @ 3.20GHz` (`4` cores), `12 GB` RAM (`11 GiB` utilizável) |
+| **Branch Ativa** | `feat/hybrid-and-query-engine` (criada a partir da tag intacta `alc-pause-01` em `01b8a89a`) |
+| **Gate `G-MVP-SEMANTIC-QUALITY-01`** | `CLOSED / ACCEPTED` (`555` temas automáticos, `610` queries locais read-only, `Recall@1 = 82.0%`, `Recall@5 = 90.0%`, `MRR = 0.8483`, `p50 = 100.81 ms`; evidência em `01_congelado/docs/evidence/quality_01/`) |
+| **Validação Automatizada** | `make validate` ativo via `requirements-linux.lock` (`328 passed, 14 skipped` — `RESULTADO: ACEITO`) |
+| **Foco Imediato (Fases 5 e 6)** | Diagnóstico segmentado (`baseline_v1`) → Busca Híbrida determinística (Full-Text PostgreSQL + `pgvector` RRF) → `QueryEngine` mínimo composável |
+
+---
+
 ## PARTE IV — REGRAS INEGOCIÁVEIS DE OPERAÇÃO
 
 > [!CAUTION]
@@ -254,6 +266,18 @@ O diretório `01_congelado/` contém o estado arquitetural consolidado no checkp
 - Nenhum arquivo dentro de `01_congelado/` pode ser editado, movido ou apagado.
 - Qualquer necessidade de atualização arquitetural deve ser feita nos documentos vivos do repositório de trabalho.
 - Para retomar desenvolvimento: verificar a tag `alc-pause-01` externamente e seguir `01_congelado/docs/OPERATIONAL_RUNBOOK.md`.
+
+---
+
+### 4.7 PROTOCOLO OBRIGATÓRIO DE ALERTA E SINCRONIZAÇÃO (DOCUMENTOS, IAS E OBSIDIAN) [CONFIRMADO — diretriz explícita do Diretor]
+
+Toda IA (Web ou CLI) que operar neste projeto tem a **obrigação explícita** de **alertar, avisar e lembrar o Diretor** na própria resposta sempre que ocorrer qualquer uma das situações abaixo:
+
+1. **Mudança Relevante de Estado ou Arquitetura:** Sempre que um gate for concluído, uma nova branch/fase for aberta ou uma regra operacional for criada/alterada.
+2. **Atualização Necessária dos Documentos de Referência das IAs:** Sempre que houver necessidade clara de atualizar este `MANUAL_DO_DIRETOR.md` (e sua cópia em `01_congelado/docs/MANUAL_DO_DIRETOR.md`), `ROADMAP.md`, `docs/GOVERNANCE_LOG.md` ou os pacotes de contexto entregues a outras IAs para evitar desalinhamento ou perda de conformidade.
+3. **Atualização Necessária do Banco no Obsidian:** Sempre que for necessário registrar um novo **Handoff padronizado de 10 seções** (via `Ctrl + 0` / QuickAdd), arquivar um log relevante ou regenerar notas derivadas no vault Obsidian.
+
+> **Regra prática:** Nunca assumir que o Diretor vai lembrar sozinho de sincronizar o Manual, o contexto das IAs ou o Obsidian após uma mudança grande — o alerta deve vir explícito, claro e acompanhado da ação pronta para execução.
 
 ---
 
@@ -357,8 +381,8 @@ O handoff deve conter:
 3. **Seguir** `01_congelado/docs/OPERATIONAL_RUNBOOK.md` para cold-resume.
 4. **Consultar** `01_congelado/ROADMAP.md` para estado e próximo gate.
 5. **Consultar** `01_congelado/docs/GOVERNANCE_LOG.md` para rationale de decisões.
-6. **Não iniciar feature work** antes de confirmar checkpoint e bundle.
-7. **Não executar** `G-MVP-SEMANTIC-QUALITY-01` sem verificar a tag de pausa primeiro.
+6. **Confirmar a branch ativa** (`feat/hybrid-and-query-engine`) mantendo `alc-pause-01` intacta, e rodar `make validate`.
+7. **Verificar sincronia documental:** checar se houve mudança recente que exija alertar o Diretor para atualizar este manual, os documentos das IAs ou o Obsidian (`G-MVP-SEMANTIC-QUALITY-01` já está `CLOSED / ACCEPTED`).
 
 ### 6.4 Quando uma decisão parece estranha ou subótima [CONFIRMADO — AGENTS.md]
 
@@ -420,7 +444,7 @@ Todas as afirmações sem tag são `[CONFIRMADO]` por terem fonte explícita cit
 
 | Camada | Tecnologia |
 |--------|-----------|
-| Metadados relacionais | PostgreSQL 15 + pgvector |
+| Metadados relacionais | PostgreSQL 16 (`pgvector/pgvector:pg16`) |
 | Grafo de conhecimento | Neo4j Community + APOC |
 | Contratos de dados | Pydantic v2 |
 | Embeddings | `intfloat/multilingual-e5-small` (CPU, local) |
@@ -459,12 +483,13 @@ Todas as afirmações sem tag são `[CONFIRMADO]` por terem fonte explícita cit
 [ ] 3. docs/OPERATIONAL_RUNBOOK.md foi consultado para cold-resume.
 
 [ ] 4. ROADMAP.md foi consultado para o estado real das fases
-       e o próximo gate (G-MVP-SEMANTIC-QUALITY-01).
+       e o próximo gate (Busca Híbrida + QueryEngine).
 
 [ ] 5. docs/GOVERNANCE_LOG.md foi consultado para qualquer
        decisão material relevante à sessão atual.
 
-[ ] 6. Nenhum arquivo dentro de 01_congelado/ será modificado.
+[ ] 6. A tag alc-pause-01 (01b8a89a) permanece intocada; alterações
+       ocorrem apenas na branch feat/hybrid-and-query-engine.
 
 [ ] 7. Nenhum dado pessoal real será enviado em massa para
        serviços externos sem protocolo aprovado.
@@ -477,6 +502,10 @@ Todas as afirmações sem tag são `[CONFIRMADO]` por terem fonte explícita cit
 
 [ ] 10. Handoff ao final da sessão seguirá o padrão de 10 seções
         (handoff_system/PADRAO_HANDOFF.md) + Rationale Preservation Gate.
+
+[ ] 11. O Diretor será explicitamente alertado sempre que houver
+        mudança grande ou necessidade de atualizar este Manual,
+        o contexto das IAs ou o banco de notas no Obsidian.
 ```
 
 ---
