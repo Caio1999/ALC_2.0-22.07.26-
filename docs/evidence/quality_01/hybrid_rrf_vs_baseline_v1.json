@@ -1,0 +1,49 @@
+{
+  "retrieval_mode": "hybrid_rrf_pgvector_fts",
+  "params": {
+    "rrf_k": 60,
+    "semantic_weight": 1.0,
+    "lexical_weight": 1.2,
+    "candidate_pool": 30
+  },
+  "total_themes": 555,
+  "baseline_v1_overall_p5": 42.05,
+  "hybrid_rrf_overall_p5": 73.15,
+  "gain_pp": 31.1,
+  "zero_precision_count": 39,
+  "perfect_precision_count": 282,
+  "latency_p50_ms": 4818.11,
+  "latency_p95_ms": 5737.86,
+  "segments": {
+    "head_docs_ge_50": {
+      "count": 392,
+      "baseline_v1_p5": 48.16,
+      "hybrid_rrf_p5": 76.73,
+      "gain_pp": 28.57
+    },
+    "mid_docs_10_to_49": {
+      "count": 147,
+      "baseline_v1_p5": 27.62,
+      "hybrid_rrf_p5": 66.39,
+      "gain_pp": 38.77
+    },
+    "tail_docs_lt_10": {
+      "count": 16,
+      "baseline_v1_p5": 25.0,
+      "hybrid_rrf_p5": 47.5,
+      "gain_pp": 22.5
+    },
+    "single_term_queries": {
+      "count": 237,
+      "baseline_v1_p5": 10.72,
+      "hybrid_rrf_p5": 60.25,
+      "gain_pp": 49.53
+    },
+    "multi_term_queries": {
+      "count": 318,
+      "baseline_v1_p5": 65.41,
+      "hybrid_rrf_p5": 82.77,
+      "gain_pp": 17.36
+    }
+  }
+}

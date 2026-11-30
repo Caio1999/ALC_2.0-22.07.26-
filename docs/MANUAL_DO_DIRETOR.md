@@ -1,515 +1,265 @@
-# MANUAL DO DIRETOR — ALC 2.0
-### Arquivo Longitudinal do Caio · Manual Mestre de Abertura de Sessão
+# MANUAL DO DIRETOR — ALC 2.0 (Arquivo Longitudinal do Caio)
 
-> **Uso:** Este documento deve ser lido integralmente por qualquer IA (Web ou CLI) ao iniciar uma sessão de trabalho no ALC 2.0. Ele substitui a necessidade de o Caio reexplicar o projeto a cada nova conversa. É o ponto de entrada único para qualquer agente ou assistente que interaja com este repositório.
->
-> **Autoridade:** As fontes canônicas permanecem `01_congelado/BLUEPRINT.md`, `01_congelado/ROADMAP.md`, `01_congelado/AGENTS.md` e `01_congelado/docs/GOVERNANCE_LOG.md`. Em caso de conflito, essas fontes vencem. Este manual é uma destilação operacional — não uma fonte de verdade arquitetural independente.
->
-> **Integridade de 01_congelado/ e Branch Ativa:** A tag Git `alc-pause-01` (`01b8a89a`) permanece **INTOCÁVEL** como checkpoint congelado de recuperação. O desenvolvimento ativo autorizado ocorre exclusivamente na branch `feat/hybrid-and-query-engine` dentro de `01_congelado/`, mantendo uma cópia sincronizada deste manual em `01_congelado/docs/MANUAL_DO_DIRETOR.md`.
+> **USO DESTE DOCUMENTO:** Cole ou anexe este arquivo na primeira mensagem ao iniciar qualquer sessão com IAs (Claude, ChatGPT, Gemini, DeepSeek, Qwen ou CLI). Ele define quem comanda o projeto, o que estamos construindo, o ritmo de entrega e as regras inegociáveis de execução.
 
 ---
 
-## PARTE I — QUEM É O CAIO E QUAL É O SEU PAPEL
-
-### 1.1 O Diretor do Projeto
-
-O Caio é o **idealizador, proprietário e único usuário final** do ALC 2.0. Ele é a pessoa cujos registros digitais formam o corpus do sistema, e é ele quem define o que o sistema deve ser capaz de fazer.
-
-**O que o Caio NÃO é e NÃO faz:** [CONFIRMADO — AGENTS.md + diretriz explícita]
-
-- Não sabe programar e não edita código.
-- Não atua como gerente de cronograma — não acompanha timelines, não cobra etapas diariamente.
-- Não digitará listas manuais de assuntos, temas ou categorias.
-- Não lembrará de cabeça o que está nos dados — o sistema deve descobrir isso automaticamente.
-- Não tomará decisões técnicas que exijam conhecimento de implementação.
-
-**O que o Caio FAZ:**
-
-- Fornece as fontes brutas (exportações de apps, arquivos pessoais).
-- Aprova ou rejeita decisões arquiteturais, contratuais e de escopo.
-- Faz revisão humana obrigatória de hipóteses geradas por IA antes de qualquer aceitação.
-- Dá autorização explícita para operações que exijam (ver §4.3 abaixo).
-- Recebe handoffs padronizados e produtos gerados pelo sistema.
-
-### 1.2 A Relação com as IAs
-
-As IAs executam ou entregam comandos prontos para execução. Nunca se deve exigir que o Caio:
-
-- Digite ou copie comandos parcialmente construídos.
-- Decida entre opções técnicas que ele não pode avaliar sem contexto de implementação.
-- Faça validações manuais que o sistema deveria fazer automaticamente.
-
-Quando uma IA precisar de uma decisão do Caio, ela deve apresentar a situação com clareza suficiente para que uma pessoa não-técnica possa escolher entre opções com impacto compreensível.
+## 1. QUEM É O PROPRIETÁRIO E COMO AS IAS DEVEM TRABALHAR
+- **Papel do Caio:** Idealizador, Diretor do projeto e fornecedor exclusivo das fontes brutas de dados.
+- **Não programador:** O Caio **não** escreve nem edita código manualmente e **não** atua como gerente de cronograma. Toda entrega técnica deve vir em comandos de terminal prontos para copiar/colar ou ser executada diretamente pelo agente autorizado.
+- **Ritmo por Blocos Verticais / Entregas Concretas:** Evitar micro-passos picotados com excesso de cerimônia manual quando uma fatia vertical coesa puder ser entregue e validada de uma vez, mantendo o escopo focado e trazendo ao Diretor apenas: (a) o que ficou pronto, (b) a evidência prática e (c) a próxima decisão.
+- **Automação Total (Zero Tarefas Manuais):** É proibido pedir ao Caio para digitar listas manuais de temas, consultas ou classificações. Extração de temas, benchmarks, validações e pipelines devem ser **100% automatizados** a partir dos dados.
+- **Filtro de Ruído Técnico:** Registros que tratam apenas do desenvolvimento/código do próprio ALC não devem contaminar análises pessoais, temáticas ou comportamentais do Caio.
 
 ---
 
-## PARTE II — O QUE É O ALC 2.0
+## 2. VISÃO E OBJETIVO FINAL DO ALC 2.0 (INEGOCIÁVEL)
+- **Ingestão Contínua e Multifonte:** O ALC 2.0 não é um arquivo estático. Novas fontes digitais, de diversos lugares e formatos (históricos antigos, mensageiros, notas, diários, redes sociais, textos/poemas, registros futuros), serão **continuamente ingeridas e integradas** ao longo do tempo.
+- **Integração Ponta a Ponta:** Toda nova fonte ingerida deve alimentar de forma incremental e determinística:
+  1. **Core Canônico** (PostgreSQL + linhagem/proveniência rastreável e append-only);
+  2. **Grafo de Entidades e Relações** (Neo4j);
+  3. **Motor de Busca Semântica e Híbrida** (`pgvector` + busca textual/temporal);
+  4. **Motores de Evidências, Hipóteses (com hipótese rival obrigatória) e Produtos Regeneráveis** (cobrindo os 10 Eixos / objetivos expandidos).
+- **Escala Atual vs. Visão:** Os registros atuais (Daylio e ChatGPT) são apenas a fatia inicial do MVP para validar os motores antes da ingestão contínua das demais fontes.
 
-### 2.1 Definição [CONFIRMADO — README.md + BLUEPRINT.md §1]
+---
 
-O **Arquivo Longitudinal do Caio (ALC 2.0)** é uma **plataforma de inteligência pessoal** que transforma registros digitais produzidos ao longo de anos em um **Core estruturado de conhecimento** — auditável, reproduzível e semanticamente consultável.
+## 3. ALERTA OBRIGATÓRIO DE SINCRONIZAÇÃO E CONFORMIDADE
+- **Alerta Proativo ao Diretor:** Sempre que ocorrer uma mudança relevante de estado ou arquitetura, houver necessidade clara de atualizar este manual ou outros documentos de referência/contexto das IAs para manter conformidade, ou for preciso atualizar o banco de notas no **Obsidian**, a IA **deve alertar, avisar e lembrar explicitamente o Caio** na resposta.
+- **Não Silenciar Pendências Documentais:** Documentos de referência, logs e handoffs não devem ficar divergentes silenciosamente após mudanças importantes.
 
-Ele **não é**: backup, diário, banco de notas, RAG convencional, chatbot, sistema de diagnóstico, relatório psicológico ou oráculo.
+---
 
-Ele **é**: uma infraestrutura capaz de responder perguntas sobre a história do Caio com rastreabilidade explícita, preservando permanentemente a distinção entre evidência, inferência, hipótese e conhecimento consolidado.
+## 4. REGRAS DE SEGURANÇA, PRIVACIDADE E IMUTABILIDADE
+1. **Privacidade Estrita:** Proibido processar em massa dados pessoais reais do corpus em APIs externas/Cloud sem protocolo específico aprovado. Toda leitura, extração de temas e validação semântica roda **100% localmente**.
+2. **Imutabilidade de `01_congelado/` e `alc-pause-01`:** Preservar a tag `alc-pause-01` intacta como checkpoint de recuperação; alterações de desenvolvimento seguem apenas nas branches/rotinas autorizadas e com validação registrada.
+3. **Sem Alucinação de Estado:** Toda afirmação técnica deve usar as tags `[CONFIRMADO]`, `[OBSERVADO]`, `[HIPÓTESE]` ou `[NÃO VERIFICADO]`. Não declarar gate concluído sem evidência objetiva.
+4. **Protocolo de Continuidade:** Toda sessão deve encerrar com o **Handoff padronizado de 10 seções** (`handoff_system/PADRAO_HANDOFF.md`) + campos de sincronização decisória (`AGENTS.md`) pronto para registro no Obsidian (`Ctrl+0` / `HANDOFF.md`).
 
-### 2.2 O Core: a única fonte de verdade [CONFIRMADO — BLUEPRINT.md §4.2]
+---
 
-Toda informação permanente do sistema existe exclusivamente no **Core** (PostgreSQL + Neo4j). Nenhum produto, documento ou visualização armazena conhecimento exclusivo. Se um produto for apagado hoje, pode ser reconstruído amanhã a partir do Core sem perda de informação.
+## 5. REFERÊNCIA ORIGINAL DO PROJETO (`01_congelado/README.md`)
+# ALC 2.0 — Arquivo Longitudinal do Caio
 
-**O que pertence ao Core:**
-- Corpus normalizado (`core_records`)
-- Entidades, Eventos e Relações (`ONTOLOGY.md`)
-- Proveniência de cada registro
-- Hipóteses aprovadas (com `status == "revised"`)
-- Embeddings derivados (`embedding_specs` + `core_record_embeddings`)
+Um sistema para transformar anos de registros digitais em um Core estruturado de conhecimento, capaz de gerar análises, memória semântica e produtos derivados sob demanda.
 
-**O que NÃO pertence ao Core:**
-- Atlas, RIS, Matrizes, Dossiês, Painéis, Timelines, Relatórios
-- Notas do vault Obsidian
-- Respostas de LLM, sessões temporárias, caches
-- Configurações do Continue (`.continue/`)
+> **Hibernação e cold-resume:** o procedimento operacional de retomada está em
+> [`docs/OPERATIONAL_RUNBOOK.md`](docs/OPERATIONAL_RUNBOOK.md).
 
-### 2.3 O Fluxo Universal [CONFIRMADO — README.md + BLUEPRINT.md §6]
+## O que é o ALC?
+
+O **Arquivo Longitudinal do Caio (ALC)** é uma plataforma de inteligência pessoal construída para integrar, organizar e interpretar registros digitais produzidos ao longo de anos.
+
+Seu objetivo não é simplesmente armazenar arquivos, realizar buscas por palavras-chave ou conversar com uma IA. O objetivo do ALC é construir um **Core**: uma representação estruturada, incremental, rastreável e semanticamente organizada da trajetória registrada ao longo do tempo.
+
+Esse Core torna possível consultar o passado, identificar padrões, reconstruir contextos, comparar períodos, acompanhar projetos e gerar diferentes formas de visualização do conhecimento sem depender da estrutura original das fontes.
+
+## Objetivo
+
+O ALC existe para permitir que toda informação produzida ao longo da vida digital possa ser integrada em um único sistema de conhecimento, permitindo reconstruir, com base em evidências: o que foi escrito, perguntado, aprendido, esquecido, repetido, evitado, criado, abandonado, retomado; como projetos evoluíram; como interesses mudaram; como estratégias surgiram e desapareceram; como diferentes fases da vida se relacionam.
+
+O objetivo não é produzir respostas definitivas sobre a pessoa. O objetivo é preservar contexto suficiente para permitir interpretações prudentes, rastreáveis e continuamente revisáveis.
+
+## O que mudou no ALC 2.0
+
+As versões anteriores eram organizadas em torno de produtos intermediários (RIS → Matriz → Atlas → Painéis → Engine). No ALC 2.0 essa lógica foi abandonada. O sistema passa a ser organizado em torno de um único elemento permanente: **o Core.**
+
+RIS, Atlas, Dossiês, Matrizes, Dashboards, Painéis, Timelines e qualquer outro artefato deixam de fazer parte do pipeline obrigatório. Todos passam a ser **produtos derivados**, que podem ser gerados, descartados e regenerados a qualquer momento. O conhecimento continua existindo apenas no Core.
+
+## Filosofia
+
+1. **Existe apenas uma fonte de verdade.** Todo conhecimento do sistema existe exclusivamente no Core. Nenhum produto derivado armazena conhecimento exclusivo.
+
+2. **Produtos são temporários.** RIS, Atlas, Dossiês, Painéis, Dashboards, Relatórios são diferentes formas de visualizar o mesmo conhecimento — se apagados hoje, podem ser reconstruídos amanhã sem perda de informação.
+
+3. **O conhecimento é incremental.** O sistema nunca precisa ser reconstruído do zero. Novos registros apenas ampliam o conhecimento existente.
+
+4. **A arquitetura é estável.** Novas fontes exigem apenas um novo parser, nunca uma mudança de arquitetura.
+
+5. **Os dados originais são preservados.** Nunca resumidos, nunca sobrescritos. Toda transformação acontece sobre cópias estruturadas.
+
+6. **Toda inferência deve possuir evidências.** Nenhuma hipótese existe isoladamente — toda conclusão aponta para os documentos, eventos e limitações que a sustentam, e para as hipóteses rivais ainda plausíveis.
+
+7. **O sistema é independente da IA utilizada.** Modelos de linguagem podem ser substituídos; a arquitetura, não. O conhecimento pertence ao ALC, não ao modelo que o analisa.
+
+## Fluxo Geral
 
 ```
 Qualquer Fonte → Parser → Normalização → Core → Análise → Produtos
 ```
 
-Este fluxo nunca muda, independentemente da origem dos dados. Adicionar uma nova fonte exige apenas um novo parser — nunca uma mudança de arquitetura.
+Esse fluxo nunca muda, independentemente da origem dos dados. Ver `BLUEPRINT.md` §6 para o diagrama completo de camadas (Ingestão → Consolidação → Enriquecimento → Core → Infraestrutura → Evidências → Temporal/Semântico → Query Engine → Hipóteses → Product Engine → Obsidian).
 
-### 2.4 Os 10 Eixos de Descoberta (horizonte de longo prazo) [CONFIRMADO — README.md + BLUEPRINT.md §19.1]
+## Fontes
 
-| #   | Eixo                               |
-| --- | ---------------------------------- |
-| 1   | Cronologia e fases da vida         |
-| 2   | Temas recorrentes                  |
-| 3   | Padrões emocionais textuais        |
-| 4   | Padrões relacionais                |
-| 5   | Memória e narrativa de si          |
-| 6   | Criatividade, poesia e linguagem   |
-| 7   | Tomada de decisão e projetos       |
-| 8   | Relação com tecnologia e IAs       |
-| 9   | Autorregulação                     |
-| 10  | Hipóteses longitudinais integradas |
+Google Keep, ChatGPT, Claude, Gemini, WhatsApp, Telegram, Discord, Obsidian, Markdown, TXT, DOCX, PDF, OCR, imagens, áudio, vídeo, Git, histórico de navegação, arquivos locais, e novas fontes futuras. A arquitetura nunca é modificada para acomodar uma nova fonte — apenas um novo parser é desenvolvido (ver `PARSER\_SPECIFICATION.md`).
 
-Estes eixos são o **horizonte**, não entregas simultâneas. Validação incremental por produtos representativos.
+Catálogo completo e status real de ingestão: `docs/Documentação de Fontes do ALC 2.0.md` e `docs/CORPUS\_INGESTION\_STATUS.md`.
 
----
+## Objetivos Expandidos (herdados do V8.1)
 
-## PARTE III — ESTADO ATUAL DO SISTEMA
+O ALC 2.0 não descarta a ambição do objetivo expandido do legado V8.1 — ele muda apenas **como** ela é alcançada (infraestrutura reconsultável em vez de documentos fixos). Mapeamento completo eixo-a-eixo em `BLUEPRINT.md` §19.
 
-### 3.1 Corpus atual [CONFIRMADO — BLUEPRINT.md §8 + ROADMAP.md]
+**10 Eixos de Descoberta:** cronologia e fases; temas recorrentes; padrões emocionais textuais; padrões relacionais; memória e narrativa de si; criatividade/poesia/linguagem; tomada de decisão e projetos; relação com tecnologia e IAs; autorregulação; hipóteses longitudinais integradas.
 
-- **7.982 CoreRecords** no PostgreSQL canônico
-- **Fontes ingeridas:** Daylio (1.806 registros) + ChatGPT/OpenAI (6.178 registros)
-- **Embeddings:** 24.131 chunks de 7.982 CoreRecords elegíveis cobertos por `intfloat/multilingual-e5-small` (revision `614241f622f53c4eeff9890bdc4f31cfecc418b3`)
-- **Neo4j:** 7.986 nós CoreRecord, 3.995 Entity, 12.356 Event, 29.121 relacionamentos
-- **Flyway:** V1–V4 aplicadas e validadas
+**10 Produtos Finais possíveis:** Atlas Longitudinal, Linha do Tempo, Matriz Longitudinal de Padrões, Mapa de Autorregulação, Dossiês de Hipóteses, Antologia comentada de criatividade (futuro), Painel Local de Consulta (Obsidian + Dataview), Memória Semântica Local, Engine de Autoconhecimento, e este próprio conjunto de documentos como Guia de Consulta Futura.
 
-> [!IMPORTANT]
-> Os ~7.982 registros atuais (Daylio + ChatGPT) são apenas a **fatia inicial do MVP**. O sistema foi concebido para ingestão contínua e incremental de diversas fontes ao longo de toda a vida do Caio. Qualquer IA deve tratar esse número como ponto de partida, nunca como limite.
 
-### 3.2 Estado das Fases [CONFIRMADO — ROADMAP.md]
-
-| Fase | Nome | Status |
-|------|------|--------|
-| -1 | Limpeza estrutural | ✅ Concluída |
-| 0 | Infraestrutura local + Ontologia | ⚠️ Parcial (atomicidade PG↔Neo4j não demonstrada) |
-| 1 | Motor de Ingestão generalizado | ✅ Concluída (`G-MVP-VERSION-01` fechado) |
-| 2 | Motor de Consolidação | ⚠️ Parcial (somente merge exato; score/aliases/quarantine pendentes) |
-| 3 | Motor de Enriquecimento | ⚠️ Parcial (prompt alinhado; enforcement pós-resposta e execução em massa pendentes) |
-| 4 | Motor de Evidências | ❌ Não implementado (contrato Pydantic existe; motor ausente) |
-| 5 | Motor Temporal + Motor Semântico | ⚠️ Parcial (backfill semântico concluído; busca híbrida e qualidade pendentes) |
-| 6 | Query Engine | ⚠️ Parcial (primitive factual PostgreSQL-only; orquestrador completo ausente) |
-| 7 | Motor de Hipóteses | ❌ Não implementado (contrato Pydantic existe; motor ausente) |
-| 8 | Product Engine + Obsidian | ❌ Não implementado (especificado; `src/products/` vazio) |
-
-**Value Slice Concluído:** `G-MVP-EXPLORER-00` — ALC Explorer V0 (FastAPI + Jinja2, leitura factual local, PostgreSQL-only, `127.0.0.1`).
-
-### 3.3 Próximo Gate Canônico [CONFIRMADO — ROADMAP.md G-ALC-PAUSE-01]
+## Estrutura Real do Repositório
 
 ```
-NEXT_CANONICAL_DEVELOPMENT_GATE = G-MVP-SEMANTIC-QUALITY-01
-STATUS = NOT_EXECUTED
-BOUNDARY = VERIFICAR TAG alc-pause-01 ANTES DE EXECUTAR
+ALC 2.0/  
+├── .obsidian/                  ← vault Obsidian (raiz do projeto)  
+├── .env                        ← credenciais Docker (nunca commitar)  
+├── BLUEPRINT.md                ← arquitetura oficial (fonte de verdade)  
+├── README.md                   ← este arquivo  
+├── ROADMAP.md                  ← plano de execução por fases  
+├── docs/                       ← todas as especificações (.md/.json)  
+├── infra/  
+│   ├── docker-compose.yml  
+│   └── migrations/              ← DDL PostgreSQL versionado (Flyway)
+├── raw/                        ← corpus bruto por fonte (nunca commitar)  
+├── scripts/                    ← scripts exploratórios/manuais  
+├── snapshot/                   ← auditorias pontuais de árvore/estado  
+├── src/  
+│   ├── core/                   ← schema\_models.py (contratos Pydantic)  
+│   ├── parser/                 ← Fase 1  
+│   ├── products/                ← Fase 8  
+│   └── query/                  ← Fase 6  
+├── tests/                      ← suíte pytest  
+├── .continue/  
+│   ├── config.yaml  
+│   └── rules/01-alc-architecture.md  
+└── venv/                       ← nunca commitar
 ```
 
-**Antes de qualquer trabalho de desenvolvimento:**
-1. Verificar a tag Git `alc-pause-01` externamente (Git HEAD, upstream, recovery manifest, bundle, SHA256SUMS).
-2. Seguir o cold-resume em `01_congelado/docs/OPERATIONAL_RUNBOOK.md`.
-3. Confirmar checkpoint e bundle antes de considerar o próximo gate.
+## Setup Local
 
-### 3.4 Checkpoint de Recovery [CONFIRMADO — ROADMAP.md]
+1. **Docker**: `docker compose -f infra/docker-compose.yml --env-file .env up -d postgres neo4j` sobe PostgreSQL+pgvector e Neo4j+APOC. O `--env-file .env` é obrigatório neste setup — sem ele, o Compose não carrega `POSTGRES\_PASSWORD`/`NEO4J\_PASSWORD` automaticamente e os bancos sobem com senha em branco.
 
-| Item | Valor/Status |
-|------|------|
-| `LAST_DEVELOPMENT_HEAD` | `3ecd6b6db064ed50f29b9b6b57307b83d889d908` |
-| `LAST_CLOSED_DEVELOPMENT_GATE` | `G-MVP-SEMANTIC-01D` |
-| `RECOVERY_COHORT` | `20260902` |
-| `POSTGRES_BACKUP` | VERIFIED |
-| `NEO4J_BACKUP` | VERIFIED |
-| `MODEL_RECOVERY_PRESERVED` | true |
-| `PAUSE_TAG_NAME` | `alc-pause-01` |
-| `G-ALC-PAUSE-01` | CLOSED / ACCEPTED |
+2. **`.env`**: use [`.env.example`](.env.example) como o template somente dos nomes de configuração. Defina valores locais para `POSTGRES\_PASSWORD` e `NEO4J\_PASSWORD`; eles nunca são commitados e são recriados, não copiados, durante recovery.
 
----
+3. **Python (cold-resume atual)**: crie um `venv` e instale primeiro a base: `pip install -r requirements-core.txt`. Instale capacidades opcionais somente depois da base: semântica com `pip install -r requirements-semantic-01b.txt`; Explorer com `pip install -r requirements-explorer.txt`.
 
-### 3.5 Estado Atualizado Pós-Retomada Linux Mint (2026-11-29) [CONFIRMADO]
+4. **Schema PostgreSQL novo**: após o PostgreSQL ficar saudável, execute `docker compose -f infra/docker-compose.yml --env-file .env --profile migrations run --rm flyway migrate` e depois o mesmo comando trocando `migrate` por `validate`. Flyway é o único proprietário do DDL versionado em `infra/migrations/`; `baselineOnMigrate` permanece `false`.
 
-| Item | Valor / Status Real |
-| :--- | :--- |
-| **Host e Hardware Real** | `caio-B75` — Linux Mint 22.3 (Zena), `Intel(R) Core(TM) i5-3470 CPU @ 3.20GHz` (`4` cores), `12 GB` RAM (`11 GiB` utilizável) |
-| **Branch Ativa** | `feat/hybrid-and-query-engine` (criada a partir da tag intacta `alc-pause-01` em `01b8a89a`) |
-| **Gate `G-MVP-SEMANTIC-QUALITY-01`** | `CLOSED / ACCEPTED` (`555` temas automáticos, `610` queries locais read-only, `Recall@1 = 82.0%`, `Recall@5 = 90.0%`, `MRR = 0.8483`, `p50 = 100.81 ms`; evidência em `01_congelado/docs/evidence/quality_01/`) |
-| **Validação Automatizada** | `make validate` ativo via `requirements-linux.lock` (`328 passed, 14 skipped` — `RESULTADO: ACEITO`) |
-| **Foco Imediato (Fases 5 e 6)** | Diagnóstico segmentado (`baseline_v1`) → Busca Híbrida determinística (Full-Text PostgreSQL + `pgvector` RRF) → `QueryEngine` mínimo composável |
+5. **Banco PostgreSQL existente**: não execute `migrate` diretamente. Com backup verificado e autorização operacional, execute `./scripts/postgres_migrations.ps1 -Action preflight` e, somente se ele passar, `./scripts/postgres_migrations.ps1 -Action adopt`. O fluxo explícito registra baseline `1`, aplica V2 e valida; ele não é parte do bootstrap desta remediação.
 
----
+6. **Verificação Python**: rode `pytest tests/test\_schema.py -v` — todos os testes devem passar antes de escrever qualquer parser novo.
 
-## PARTE IV — REGRAS INEGOCIÁVEIS DE OPERAÇÃO
+## ALC Explorer V0 (local)
 
-> [!CAUTION]
-> As regras desta seção refletem tanto as diretrizes explícitas do Diretor quanto os princípios arquiteturais canônicos. Violá-las não é uma escolha operacional — é uma quebra de contrato com o projeto.
+Instale a superfície local com `pip install -r requirements-explorer.txt` e execute `python -m uvicorn src.explorer.app:app --host 127.0.0.1 --port 8765`. O V0 renderiza Overview, Browse Records e Record Detail factuais a partir do PostgreSQL, em sessão read-only; não oferece API JSON, hipóteses ou inferências. PostgreSQL e Neo4j são publicados somente em `127.0.0.1` pelo Compose.
 
-### 4.1 AUTOMAÇÃO TOTAL — Zero Manual [CONFIRMADO — diretriz explícita do Diretor]
+## Continue (VS Code) — desenvolvimento assistido por IA
 
-**É terminantemente proibido:**
-- Exigir que o Caio digite listas manuais de assuntos, temas ou categorias.
-- Pedir que ele lembre de cabeça o conteúdo dos seus dados.
-- Entregar sistemas que dependam de entrada manual recorrente do Caio para funcionar.
-- Marcar como "concluída" qualquer etapa que ainda exija intervenção manual humana para produzir resultados rotineiros.
+`ROADMAP.md` e `BLUEPRINT.md` são as fontes que o Continue deve carregar automaticamente a cada sessão via `.continue/rules/01-alc-architecture.md` — você não precisa colar nada manualmente. Use `/fase` ou `/convergencia` (definidos em `.continue/config.yaml`) para um checkpoint explícito.
 
-**Todo o seguinte deve ser 100% automatizado:**
-- Extração de temas e padrões dos dados
-- Benchmarks e métricas do corpus
-- Ingestão e normalização de novas fontes
-- Validações de integridade do Core
-- Geração de produtos derivados
+**Nota de transparência:** o Continue foi adquirido pela Cursor em junho de 2026; a v2.0.0 (19/06/2026) é a última versão lançada e o repositório está read-only, mas a extensão continua 100% funcional e local-first.
 
-### 4.2 INGESTÃO CONTÍNUA E MULTIFONTE [CONFIRMADO — README.md + BLUEPRINT.md §4.6]
+## Hardware e escolha de modelos
 
-O sistema foi concebido para crescer continuamente. Fontes previstas (além de Daylio e ChatGPT):
+Com Ryzen 5 5600G / 16GB RAM DDR4 dual-channel / sem GPU dedicada, a RAM é compartilhada com Postgres+Neo4j em Docker. Essa restrição, confirmada na prática ao planejar as Fases 3 (Motor de Enriquecimento) e 7 (Motor de Hipóteses), inviabiliza rodar uma LLM generativa local em runtime com qualidade suficiente para extração de entidades/relações e formulação de hipóteses sem (a) competir por RAM com os dois bancos já em execução, ou (b) aceitar um modelo pequeno/quantizado demais para a nuance metodológica exigida pelo `docs/HYPOTHESIS\_AND\_INFERENCE\_FRAMEWORK.md` (rival hypothesis obrigatório, confidence auditável, não-oracularidade).
 
-> Google Keep, Claude, Gemini, WhatsApp, Telegram, Discord, Obsidian, Markdown, TXT, DOCX, PDF, OCR, imagens, áudio, vídeo, Git, histórico de navegação, arquivos locais, e novas fontes futuras.
+A partir de 2026-07-16, o projeto adota o **Plano Misto**: a IA é dividida por onde cada função roda, não por qual delas é "mais importante".
 
-**Regra:** a adição de qualquer nova fonte requer apenas um novo parser. A arquitetura nunca é modificada para acomodar uma nova fonte.
+**Permanece 100% local, sempre:**
 
-**Pipeline de ingestão contínua:**
-```
-Fonte nova → Parser dedicado → CoreRecord (Pydantic) → PostgreSQL + Neo4j
-```
+- Parsers (Fase 1) e Motor de Consolidação (Fase 2) — determinísticos, sem LLM em nenhuma etapa (`docs/PARSER\_SPECIFICATION.md` §20 — Regras de Determinismo e Zips Aninhados).
 
-Toda ingestão deve ser: idempotente, determinística, append-only, com proveniência completa.
+- O Core em si: `raw/`, PostgreSQL, Neo4j, `.env` — nada disso depende de rede para existir ou ser consultado.
 
-### 4.3 APROVAÇÕES HUMANAS OBRIGATÓRIAS [CONFIRMADO — AGENTS.md]
+- Embeddings (Fase 5) — modelo leve (família MiniLM/BGE-small) via `sentence-transformers` em CPU.
 
-O Caio deve ser consultado antes de qualquer uma das seguintes ações:
+- Autocomplete no Continue (dev) — `qwen2.5-coder:1.5b` via Ollama.
 
-| Ação que exige aprovação explícita |
-|------------------------------------|
-| Alterar propósito ou objetivo final do ALC |
-| Alterar arquitetura ou fronteiras entre camadas |
-| Alterar a ontologia canônica (`docs/ONTOLOGY.md`) |
-| Alterar contratos de dados (`schema_models.py`) |
-| Alterar escopo ou critério de conclusão de fase |
-| Transformar uma decisão provisória em regra permanente |
-| Processar em massa dados pessoais reais por serviço externo |
-| Executar migração ou operação destrutiva sobre o Core |
-| Criar branch, worktree, stash, commit, push ou pull request (salvo `STANDING_OPERATIONAL_AUTHORIZATION=ACTIVE`) |
-| Aceitar qualquer `Hypothesis` gerada por IA (revisão humana obrigatória) |
+- Autocomplete no Continue continua sendo o único papel do Continue garantido 100% local (ver "Passa a usar API Cloud" abaixo para chat/edição/agente, atualizado em 2026-07-19).
 
-**`STANDING_OPERATIONAL_AUTHORIZATION=ACTIVE`** cobre, sem nova confirmação, apenas:
-- Validações e testes proporcionais
-- Bancos, containers e volumes **descartáveis**
-- Stage, commit e push forward-only de branch de trabalho para patch já aprovado/revisado
-- Cleanup de recursos descartáveis criados pelo próprio gate
+**Passa a usar API Cloud (free tier), a partir desta revisão:**
 
-### 4.4 FILTRO DE RUÍDO META-TÉCNICO [CONFIRMADO — diretriz explícita do Diretor]
+- Enriquecimento (Fase 3) — extração assistida de entidades/relações sobre texto já normalizado pelo parser.
 
-Conversas sobre o desenvolvimento, código, bugs ou arquitetura do próprio ALC **não devem contaminar** as análises pessoais, temáticas ou comportamentais do Caio.
+- Formulação de hipóteses (Fase 7) — geração assistida sobre resultados do Motor de Evidências + Query Engine, sempre com **revisão humana obrigatória** antes de aceitar qualquer `Hypothesis` gerada (checklist de `docs/HYPOTHESIS\_AND\_INFERENCE\_FRAMEWORK.md`, inalterado).
 
-**Implementação obrigatória:** qualquer parser ou sistema de ingestão deve ser capaz de identificar e filtrar registros cuja origem seja sessões de desenvolvimento do ALC, impedindo que eles apareçam em análises de padrões pessoais, eixos de descoberta ou hipóteses comportamentais.
+- **Chat/edição/agente no Continue (dev), a partir de 2026-07-19** — `qwen3:7b-instruct-q4\_K\_M` local mostrou-se lento demais para uso interativo no editor; migrado para OpenRouter free tier: `tencent/hy3:free`, `poolside/laguna-xs-2.1:free`, `cohere/north-mini-code:free`, `nvidia/nemotron-3-ultra-550b-a55b:free`. Autocomplete permanece `qwen2.5-coder:1.5b` local (latência crítica nesse papel). **Risco**: as 4 entradas compartilham uma única API key da OpenRouter, sujeita ao limite de conta de 50 requisições/dia (1000/dia com US\$10 em créditos) e 20/minuto fixo — ver `ROADMAP.md` ("Uso do Continue por Fase") e `docs/GOVERNANCE\_LOG.md` (2026-07-19).
 
-> [!NOTE]
-> Este filtro é especialmente crítico porque o Caio usa intensamente IAs (ChatGPT, Claude, Gemini) tanto para conversas pessoais quanto para o desenvolvimento do próprio ALC. Sem esse filtro, análises de "padrões de uso de IA" ou "projetos recorrentes" ficariam enviesadas pelo volume de conversas técnicas do próprio projeto.
+Essas duas fases passam a chamar a LLM generativa através de um módulo abstrato único, `src/core/model\_provider.py`, em vez de falar diretamente com Ollama. Isso isola o resto do sistema da escolha de provedor: trocar de API Cloud, ou voltar a um modelo local se o hardware mudar (upgrade de RAM, GPU dedicada), é uma mudança de configuração dentro desse módulo — nunca uma mudança de arquitetura ou de contrato de dados (`Evidence`/`Hypothesis` continuam Pydantic e validados do mesmo jeito, independente de quem gerou o texto que os originou).
 
-### 4.5 PRIVACIDADE E LOCAL-FIRST [CONFIRMADO — BLUEPRINT.md §4.7 + AGENTS.md]
+**Por que isso não viola o Princípio 4.7 (Local-first) do `BLUEPRINT.md`:** o princípio afirma que serviços externos nunca são dependência estrutural. O Core continua íntegro, consultável e reconstruível 100% offline mesmo que a API Cloud fique permanentemente indisponível — as Fases 3 e 7 simplesmente pausam; nenhum dado já persistido depende da API para continuar existindo. A LLM cloud é uma ferramenta de processamento substituível, não o banco de dados nem a fonte de verdade.
 
-**O Core pertence ao Caio e reside na máquina dele.** O sistema assume funcionamento local (Docker/PostgreSQL/Neo4j). Serviços externos podem existir, mas nunca são dependência estrutural.
+**O que o Local-first *não* cobre — política provisória:** enviar texto do corpus a uma API externa durante as Fases 3 e 7 é uma mudança real de superfície de exposição de dados, independente de a arquitetura permanecer local-first em termos de armazenamento. Enquanto não houver protocolo específico aprovado, fica bloqueado somente o processamento em massa de dados pessoais reais por LLM cloud ou outro serviço externo. Continuam permitidos leitura e análise local, testes unitários, mocks, fixtures sintéticas, inspeção estática e exemplos anonimizados expressamente aprovados; essa permissão não autoriza o processamento do corpus pessoal real. Nenhum provedor ou protocolo cloud é escolhido nesta revisão.
 
-**Política de dados pessoais (provisória, vigente):**
+**Estado real de implementação:** `src/core/model\_provider.py` deixou de ser um placeholder — `CloudLLMProvider` já executa a chamada HTTP real via SDK `openai`, e `src/core/enrichment.py` (`EnrichmentEngine`) implementa extração e persistência transacional no Neo4j, com testes unitários e integração de um registro. O `ENRICHMENT_SYSTEM_PROMPT` está alinhado aos 9 tipos de entidade e 10 tipos de relação de `docs/ONTOLOGY.md`, mas esse alinhamento ainda não possui enforcement completo após a resposta: os conjuntos canônicos declarados no módulo não são aplicados para rejeitar tipos fora da Ontologia antes da persistência. A execução em massa contra o corpus completo também não está confirmada. Portanto, a Fase 3 permanece parcial; Enrichment não é gate obrigatório do próximo MVP.
 
-| Permitido | Proibido sem protocolo aprovado |
-|-----------|--------------------------------|
-| Leitura e análise local | Processamento em massa de dados pessoais reais por LLM cloud |
-| Testes unitários com fixtures sintéticas | Envio do corpus pessoal real a qualquer serviço externo em massa |
-| Mocks e dados anonimizados expressamente aprovados | |
-| Inspeção estática de código e documentação | |
+**Dependências Python e variáveis de ambiente da Fase 3 (conforme lido no código, 2026-07-18):**
 
-**Plano Misto (aprovado em 2026-07-16):** [CONFIRMADO — README.md + ROADMAP.md]
+- Dependências adicionais: `openai` (SDK usado por `src/core/model\_provider.py`) e `python-dotenv` (carrega o `.env` em `scripts/run\_phase3\_enrichment.py` e `scripts/test\_phase3\_integration.py`), além de `psycopg2` e `neo4j` (driver oficial), já usadas no restante do Core.
+- `LLM\_API\_KEY` — chave única, lida por `CloudLLMProvider` quando instanciado sem argumentos (usada por `scripts/test\_phase3\_integration.py`).
+- `LLM\_API\_KEYS` — **plural**, lida apenas por `scripts/run\_phase3\_enrichment.py` (orquestrador em massa): lista de chaves separadas por vírgula, uma por worker/thread.
+- `LLM\_BASE\_URL` — default `https://openrouter.ai/api/v1` em `CloudLLMProvider`; o orquestrador de massa usa `https://api.groq.com/openai/v1` como default próprio.
+- `LLM\_MODEL` — default `gpt-3.5-turbo` em `CloudLLMProvider`; o orquestrador de massa usa `llama-3.1-70b-versatile` como default próprio (Groq).
 
-| Função | Onde roda |
-|--------|-----------|
-| Parsers (Fase 1) e Consolidação (Fase 2) | 100% local, determinístico, sem LLM |
-| Embeddings (Fase 5) | Local, CPU (`intfloat/multilingual-e5-small`) |
-| Enriquecimento (Fase 3) | API Cloud (free tier) via `src/core/model_provider.py` — processamento em massa pendente de protocolo |
-| Hipóteses (Fase 7) | API Cloud (free tier) via `src/core/model_provider.py` — com revisão humana obrigatória |
-| Autocomplete (Continue) | `qwen2.5-coder:1.5b` local via Ollama |
+Papéis de modelo, todos organizados por fase e ferramenta:
 
-**Risco registrado e não mitigado:** texto do corpus (humor, conversas, potencial teor psicofarmacológico) é enviado a provedor externo nas Fases 3/7. Protocolo de privacidade específico ainda não definido.
+- **Autocomplete no Continue** → `qwen2.5-coder:1.5b`, local via Ollama — latência importa mais que qualidade aqui.
 
-### 4.6 IMUTABILIDADE DO REPOSITÓRIO CONGELADO [CONFIRMADO — diretriz explícita + AGENTS.md]
+- **Chat/edição/agente no Continue** → API Cloud free tier via OpenRouter (`tencent/hy3:free`, `poolside/laguna-xs-2.1:free`, `cohere/north-mini-code:free`, `nvidia/nemotron-3-ultra-550b-a55b:free`), desde 2026-07-19 — ferramenta de desenvolvimento, não faz parte do runtime do ALC, mas deixou de ser 100% local (ver "Hardware e escolha de modelos" acima). Autocomplete continua `qwen2.5-coder:1.5b` local.
 
-O diretório `01_congelado/` contém o estado arquitetural consolidado no checkpoint `G-ALC-PAUSE-01`. Ele é **intocável**:
+- **Enriquecimento em runtime (Fase 3)** → API Cloud (free tier) via `src/core/model\_provider.py` — ver Plano Misto acima.
 
-- Nenhum arquivo dentro de `01_congelado/` pode ser editado, movido ou apagado.
-- Qualquer necessidade de atualização arquitetural deve ser feita nos documentos vivos do repositório de trabalho.
-- Para retomar desenvolvimento: verificar a tag `alc-pause-01` externamente e seguir `01_congelado/docs/OPERATIONAL_RUNBOOK.md`.
+- **Formulação de hipóteses em runtime (Fase 7)** → API Cloud (free tier) via `src/core/model\_provider.py`, **sempre com revisão humana obrigatória** antes de aceitar qualquer `Hypothesis` gerada, seguindo o checklist de `docs/HYPOTHESIS\_AND\_INFERENCE\_FRAMEWORK.md`. Isso já está alinhado com o próprio `ROADMAP.md`, que classifica essas fases como "autonomia baixa, revisão humana obrigatória" — a mudança de modelo local para cloud não reduz essa exigência, só adiciona ao escopo da revisão humana a checagem de quais dados foram efetivamente enviados.
 
----
+- **Compensação de limitações do modelo (local ou cloud)** → a hipótese rival obrigatória e alguns enums, como `system\_status`, status de `Hypothesis` e `overinterpretation\_risk`, são validados pelos contratos Pydantic e por testes. Tipos ontológicos de `Entity`/`Event`/`Relation` e ranges numéricos de confiança ainda não possuem enforcement completo; portanto, não é correto afirmar que toda saída inválida é rejeitada automaticamente.
 
-### 4.7 PROTOCOLO OBRIGATÓRIO DE ALERTA E SINCRONIZAÇÃO (DOCUMENTOS, IAS E OBSIDIAN) [CONFIRMADO — diretriz explícita do Diretor]
+Essas são funções distintas do sistema (Continue = ferramenta de desenvolvimento, agora também misto desde 2026-07-19; agente de runtime = parte do próprio ALC, ver `BLUEPRINT.md` §21, misto desde 2026-07-16) e podem usar modelos/provedores diferentes sem contradição arquitetural — nenhuma das duas funções depende da outra.
 
-Toda IA (Web ou CLI) que operar neste projeto tem a **obrigação explícita** de **alertar, avisar e lembrar o Diretor** na própria resposta sempre que ocorrer qualquer uma das situações abaixo:
 
-1. **Mudança Relevante de Estado ou Arquitetura:** Sempre que um gate for concluído, uma nova branch/fase for aberta ou uma regra operacional for criada/alterada.
-2. **Atualização Necessária dos Documentos de Referência das IAs:** Sempre que houver necessidade clara de atualizar este `MANUAL_DO_DIRETOR.md` (e sua cópia em `01_congelado/docs/MANUAL_DO_DIRETOR.md`), `ROADMAP.md`, `docs/GOVERNANCE_LOG.md` ou os pacotes de contexto entregues a outras IAs para evitar desalinhamento ou perda de conformidade.
-3. **Atualização Necessária do Banco no Obsidian:** Sempre que for necessário registrar um novo **Handoff padronizado de 10 seções** (via `Ctrl + 0` / QuickAdd), arquivar um log relevante ou regenerar notas derivadas no vault Obsidian.
+## Obsidian — visualização local (não-canônica)
 
-> **Regra prática:** Nunca assumir que o Diretor vai lembrar sozinho de sincronizar o Manual, o contexto das IAs ou o Obsidian após uma mudança grande — o alerta deve vir explícito, claro e acompanhado da ação pronta para execução.
-
----
-
-## PARTE V — PRINCÍPIOS ARQUITETURAIS (para qualquer IA que escreva código)
-
-### 5.1 Os 5 Princípios Fundamentais [CONFIRMADO — BLUEPRINT.md §5]
-
-| Princípio | O que significa na prática |
-|-----------|---------------------------|
-| **Reprodutibilidade** | Nenhuma informação derivada pode existir sem poder ser reconstruída automaticamente. Se exige manutenção manual, não pertence ao Core. |
-| **Determinismo** | A mesma entrada produz a mesma representação canônica, sempre. Nunca use LLM ou `datetime.now()` para gerar `source_id` ou timestamp de um evento. |
-| **Idempotência** | Executar novamente qualquer etapa não duplica registros, não perde histórico, não altera versões anteriores. |
-| **Append-only** | O histórico nunca é destruído. Correções produzem novas versões via `previous_version_id`. |
-| **Proveniência obrigatória** | Toda informação indica: origem, momento, transformação, versão, responsável. |
-
-### 5.2 Separação de Camadas [CONFIRMADO — BLUEPRINT.md §6 + AGENTS.md]
-
-As responsabilidades são separadas e não devem se misturar:
+O vault Obsidian nunca é fonte de verdade — é um visualizador do Product Engine (`BLUEPRINT.md` §9.1, §20). Estrutura recomendada:
 
 ```
-Parser        → leitura da fonte, extração estrutural, normalização,
-                produção determinística de CoreRecords com proveniência.
-                NUNCA usa LLM em nenhuma etapa.
-
-Consolidação  → resolução de identidade dentro do escopo aprovado.
-
-Enrichment    → extração semântica SOMENTE quando acionado pelo plano e gates.
-                Não é etapa automática de toda ingestão.
-
-Core          → PostgreSQL (relacional) + Neo4j (grafo). Fonte única de verdade.
-
-Query Engine  → orquestra PostgreSQL + Neo4j + busca semântica. Nunca inventa dados.
-
-Motor de      → sempre a partir do Motor de Evidências.
-Hipóteses       Nunca sem rival_hypothesis. Nunca sem revisão humana.
-
-Product       → gera visualizações regeneráveis. Nunca armazena estado canônico.
-Engine
+ALC 2.0/  
+├── products/            ← saída do Product Engine (Markdown gerado, regenerável)  
+│   ├── atlas/  ├── dossies/  └── timelines/  
+└── docs/                ← os specs, navegáveis também no Obsidian
 ```
 
-### 5.3 Contratos Pydantic (cidadãos de primeira classe) [CONFIRMADO — BLUEPRINT.md §11]
+**Plugins:**
 
-Todos os dados do sistema fluem através de contratos Pydantic definidos em `src/core/schema_models.py`:
+- **Dataview** — consulta o frontmatter YAML dos produtos gerados (`confidence\_score`, `overinterpretation\_risk`, `hypothesis\_id`, `generated\_at`) como um banco de dados dentro do Obsidian.
 
-- `CoreRecord` — registro normalizado do corpus
-- `Entity`, `Event`, `Relation` — elementos da ontologia
-- `Provenance` — rastreabilidade de origem
-- `Evidence` — ponte obrigatória entre dados e hipóteses
-- `Hypothesis` + `RivalHypothesis` + `RevisionEntry` — inferências formalizadas
+- **Local REST API** (`coddingtonbear/obsidian-local-rest-api`) — expõe um servidor REST/MCP local (portas 27123/27124) para o Product Engine escrever direto na pasta `products/`, e para um agente LLM ler o vault via MCP.
 
-**Regra dura:** nenhum `Hypothesis` pode existir sem `rival_hypothesis` preenchido.
+A pasta `products/` é cache visual: se apagada, o Product Engine a recria integralmente a partir do Core.
 
-### 5.4 A Hipótese: estrutura obrigatória [CONFIRMADO — BLUEPRINT.md §11.6 + README.md]
+## O que você vai ter ao final
 
-Toda saída interpretativa do sistema é um objeto `Hypothesis` com:
+Toda saída interpretativa do sistema — nunca uma afirmação categórica — é um objeto `Hypothesis` com:
 
-| Campo | Obrigatoriedade |
-|-------|----------------|
-| `statement` | Obrigatório — a hipótese em linguagem natural |
-| `confidence_score` + `confidence_basis` | Obrigatório — auditável, nunca arbitrário |
-| `supporting_evidence` | Obrigatório — lista de `Evidence` com `core_record_id` real |
-| `rival_hypothesis` | **OBRIGATÓRIO** — nenhuma hipótese existe sem alternativa considerada |
-| `overinterpretation_risk` | Obrigatório — automaticamente `medium`+ para estado emocional/traço/causalidade |
-| `revision_history` | Obrigatório — nunca sobrescrita silenciosa |
+- `statement` (a hipótese em linguagem natural);
 
-### 5.5 Ontologia Canônica [CONFIRMADO — BLUEPRINT.md §12 + ONTOLOGY.md]
+- `confidence\_score` + `confidence\_basis` (auditável, nunca um número arbitrário);
 
-A fonte canônica única é `docs/ONTOLOGY.md`. Tipos de entidade (9): `PERSON`, `PROJECT`, `CONCEPT`, `PLACE`, `EVENT_ENTITY`, `TOOL`, `HARDWARE_COMPONENT`, `MEDICATION`, `OBJECT`. Tipos de relação (10). Nenhuma entidade, evento ou relação pode existir fora desta ontologia.
+- `supporting\_evidence` (lista de objetos `Evidence`, cada um apontando para um `core\_record\_id` real);
 
----
+- `rival\_hypothesis` **obrigatório** (nenhuma hipótese existe sem uma alternativa considerada e explicada);
 
-## PARTE VI — HANDOFFS E CONTINUIDADE ENTRE SESSÕES
+- `overinterpretation\_risk` (`low`/`medium`/`high` — automaticamente `medium`+ para estado emocional, traço ou causalidade simples);
 
-### 6.1 O Problema que o Manual Resolve
+- `revision\_history` (nunca sobrescrita silenciosa quando uma hipótese é contestada por evidência nova).
 
-O ALC 2.0 é um projeto de longa duração, com múltiplos agentes, múltiplas sessões e pausas prolongadas. Uma mudança de chat, agente ou modelo de IA **não reinicia a linha decisória do projeto**.
+Isso é visível tanto via query direta ao Query Engine quanto nos produtos Markdown gerados no Obsidian (frontmatter YAML consultável via Dataview). Ver `docs/HYPOTHESIS\_AND\_INFERENCE\_FRAMEWORK.md` para a especificação completa e `src/core/schema\_models.py` para o contrato Pydantic.
 
-> [!IMPORTANT]
-> Antes de recomendar reversão, substituição ou reinterpretação de qualquer decisão arquitetural, contratual, operacional, de segurança, identidade, persistência ou escopo já registrada: consultar `01_congelado/docs/GOVERNANCE_LOG.md` e recuperar a rationale pertinente.
+## Privacidade e Segurança
 
-### 6.2 Padrão de Handoff [CONFIRMADO — AGENTS.md + PADRAO_HANDOFF.md]
+Sistema local-first: nada sai da máquina do usuário por padrão. `raw/` e `.env` nunca são versionados (`.gitignore`), e o Core (PostgreSQL + Neo4j) permanece íntegro e consultável sem serviço externo. O Plano Misto admite LLM cloud como ferramenta substituível para Enrichment e hipóteses, mas a política provisória acima bloqueia processamento em massa de dados pessoais reais enquanto não houver protocolo específico aprovado. Testes locais, mocks, fixtures sintéticas e exemplos anonimizados expressamente aprovados não autorizam processamento do corpus pessoal real. Um cenário futuro de API exposta/múltiplos usuários está especificado em `docs/SECURITY\_AND\_API\_SPECIFICATION.md`, mas não faz parte do escopo atual.
 
-Toda saída entre sessões segue o **Handoff padronizado de 10 seções** (`handoff_system/PADRAO_HANDOFF.md`), que inclui obrigatoriamente o **Rationale Preservation Gate**:
+## Papel da Inteligência Artificial
 
-O handoff deve conter:
-1. `SOURCE SYNC STATUS` — estado dos arquivos canônicos
-2. `DECISION SYNC STATUS` — estado das decisões materiais
-3. `DECISION CONTINUITY` — decisões ativas que não devem ser reabertas sem nova evidência
-4. Decisões provisórias e o que falta para fechá-las
-5. Alternativas relevantes rejeitadas e por quê
-6. Condições objetivas de reabertura de cada decisão
-7. Divergências conhecidas entre decisão, documentação e implementação
-8. `RATIONALE SYNC PENDING` para rationale existente apenas em conversa
-9. Confirmação: alguma conclusão tomada desde o checkpoint anterior poderia alterar uma decisão futura?
-10. Gates não executados e seu status
+A IA participa do ALC como ferramenta de processamento e desenvolvimento: normalização, extração de entidades/eventos, resumos, relacionamentos, respostas, produtos derivados, desenvolvimento de novos componentes. A IA **não define** a arquitetura do ALC — trabalha sobre especificações previamente definidas em `BLUEPRINT.md`.
 
-### 6.3 O que fazer ao iniciar uma sessão nova [CONFIRMADO — AGENTS.md §Cold Resume]
+## Regra Fundamental
 
-1. **Ler este manual** (você já está fazendo isso).
-2. **Verificar a tag** `alc-pause-01` externamente via Git.
-3. **Seguir** `01_congelado/docs/OPERATIONAL_RUNBOOK.md` para cold-resume.
-4. **Consultar** `01_congelado/ROADMAP.md` para estado e próximo gate.
-5. **Consultar** `01_congelado/docs/GOVERNANCE_LOG.md` para rationale de decisões.
-6. **Confirmar a branch ativa** (`feat/hybrid-and-query-engine`) mantendo `alc-pause-01` intacta, e rodar `make validate`.
-7. **Verificar sincronia documental:** checar se houve mudança recente que exija alertar o Diretor para atualizar este manual, os documentos das IAs ou o Obsidian (`G-MVP-SEMANTIC-QUALITY-01` já está `CLOSED / ACCEPTED`).
+**Toda informação entra pelo mesmo pipeline, torna-se parte do Core, e qualquer produto é apenas uma visualização temporária desse Core.**
 
-### 6.4 Quando uma decisão parece estranha ou subótima [CONFIRMADO — AGENTS.md]
-
-Se uma decisão anterior parecer estranha, subótima ou ultrapassada:
-
-1. **Não revertê-la silenciosamente.**
-2. Fazer investigação read-only do `GOVERNANCE_LOG.md` e do histórico Git pertinente.
-3. Uma decisão encerrada só deve ser reaberta por: nova evidência material, mudança de objetivo/MVP, ou contradição canônica demonstrada.
-4. Ao reabrir: comparar explicitamente **rationale anterior × evidência nova**.
-
----
-
-## PARTE VII — TAGS DE CONFIABILIDADE UTILIZADAS NESTE DOCUMENTO
-
-Este manual usa as seguintes tags para indicar o grau de verificação de cada afirmação:
-
-| Tag | Significado |
-|-----|-------------|
-| `[CONFIRMADO]` | Afirmação diretamente verificada nos documentos canônicos lidos |
-| `[OBSERVADO]` | Padrão ou prática identificada nos documentos, sem citação direta |
-| `[HIPÓTESE]` | Inferência razoável a partir dos documentos, não declarada explicitamente |
-| `[NÃO VERIFICADO]` | Afirmação presente nos documentos mas não verificada nesta leitura |
-
-Todas as afirmações sem tag são `[CONFIRMADO]` por terem fonte explícita citada.
-
----
-
-## PARTE VIII — ÍNDICE DE REFERÊNCIA RÁPIDA
-
-### 8.1 Arquivos canônicos (dentro de `01_congelado/`)
-
-| Arquivo | Propósito |
-|---------|-----------|
-| `README.md` | Visão geral, filosofia, setup local, hardware |
-| `BLUEPRINT.md` | Arquitetura oficial — fonte de verdade arquitetural |
-| `ROADMAP.md` | Plano de execução por fases, estado real, próximo gate |
-| `AGENTS.md` | Regras de colaboração para IAs — operação e governança |
-| `docs/GOVERNANCE_LOG.md` | Log de todas as decisões materiais com rationale |
-| `docs/OPERATIONAL_RUNBOOK.md` | Procedimento de cold-resume |
-| `docs/ONTOLOGY.md` | Fonte única para tipos de entidade/relação/evento |
-| `docs/HYPOTHESIS_AND_INFERENCE_FRAMEWORK.md` | Checklist obrigatório para hipóteses |
-| `docs/CORPUS_INGESTION_STATUS.md` | Status real de cada fonte de dados |
-
-### 8.2 Arquivos de código relevantes
-
-| Arquivo | Propósito |
-|---------|-----------|
-| `src/core/schema_models.py` | Contratos Pydantic (CoreRecord, Entity, Evidence, Hypothesis...) |
-| `src/core/model_provider.py` | Abstração de provedor de LLM (CloudLLMProvider) |
-| `src/core/enrichment.py` | Motor de Enriquecimento (parcial) |
-| `src/core/consolidation.py` | Motor de Consolidação (parcial) |
-| `src/query/core_record_reader.py` | Primitive factual PostgreSQL-only |
-| `src/query/semantic_record_reader.py` | Primitive semântica read-only (cosine exact) |
-| `src/explorer/app.py` | ALC Explorer V0 (FastAPI + Jinja2) |
-| `infra/docker-compose.yml` | PostgreSQL + pgvector + Neo4j local |
-| `infra/migrations/` | DDL PostgreSQL versionado (Flyway V1–V4) |
-
-### 8.3 Stack técnico [CONFIRMADO — BLUEPRINT.md §15]
-
-| Camada | Tecnologia |
-|--------|-----------|
-| Metadados relacionais | PostgreSQL 16 (`pgvector/pgvector:pg16`) |
-| Grafo de conhecimento | Neo4j Community + APOC |
-| Contratos de dados | Pydantic v2 |
-| Embeddings | `intfloat/multilingual-e5-small` (CPU, local) |
-| Busca vetorial | pgvector cosine exact (HNSW/IVFFlat: deferred) |
-| Explorer local | FastAPI + Jinja2 + CSS vanilla |
-| Dev assistido | Continue (VS Code) — adquirido pela Cursor, v2.0.0 final, funcional |
-| Versionamento de schema | Flyway Open Source |
-| Visualização | Obsidian (non-canonical, regenerável) |
-
-### 8.4 Dívidas técnicas conhecidas (não são gates do próximo MVP) [CONFIRMADO — ROADMAP.md]
-
-- Atomicidade PostgreSQL↔Neo4j não demonstrada (Fase 0)
-- Motor de Consolidação: somente merge exato; score, aliases, quarantine pendentes (Fase 2)
-- Enforcement pós-resposta de tipos ontológicos no Enrichment (Fase 3)
-- Dois regimes de Entity no Neo4j (DBPersister por id vs EnrichmentEngine por name+type)
-- Dívida de timezone histórico (Daylio legado)
-- Busca híbrida (full-text + vetorial) não implementada
-- Quality de retrieval semântico não avaliada (`G-MVP-SEMANTIC-QUALITY-01`)
-- Motor de Evidências ausente (contrato existe)
-- Motor de Hipóteses ausente (contrato existe)
-- Product Engine ausente (`src/products/` vazio)
-- Query Engine orquestrador completo ausente
-
----
-
-## PARTE IX — CHECKLIST DE ABERTURA DE SESSÃO
-
-> Use este checklist ao iniciar qualquer sessão de trabalho no ALC 2.0.
-
-```
-[ ] 1. Este manual foi lido integralmente.
-
-[ ] 2. A tag alc-pause-01 foi verificada externamente via Git
-       (HEAD, upstream, recovery manifest, bundle, SHA256SUMS).
-
-[ ] 3. docs/OPERATIONAL_RUNBOOK.md foi consultado para cold-resume.
-
-[ ] 4. ROADMAP.md foi consultado para o estado real das fases
-       e o próximo gate (Busca Híbrida + QueryEngine).
-
-[ ] 5. docs/GOVERNANCE_LOG.md foi consultado para qualquer
-       decisão material relevante à sessão atual.
-
-[ ] 6. A tag alc-pause-01 (01b8a89a) permanece intocada; alterações
-       ocorrem apenas na branch feat/hybrid-and-query-engine.
-
-[ ] 7. Nenhum dado pessoal real será enviado em massa para
-       serviços externos sem protocolo aprovado.
-
-[ ] 8. Toda hipótese gerada por IA aguardará revisão humana
-       obrigatória do Caio antes de ser aceita.
-
-[ ] 9. O Caio não será solicitado a digitar listas manuais,
-       lembrar conteúdo dos dados ou editar código.
-
-[ ] 10. Handoff ao final da sessão seguirá o padrão de 10 seções
-        (handoff_system/PADRAO_HANDOFF.md) + Rationale Preservation Gate.
-
-[ ] 11. O Diretor será explicitamente alertado sempre que houver
-        mudança grande ou necessidade de atualizar este Manual,
-        o contexto das IAs ou o banco de notas no Obsidian.
-```
-
----
-
-*Documento gerado em 2026-11-28 por análise dos documentos canônicos de `01_congelado/`. Versão inicial. Próxima atualização após qualquer mudança arquitetural aprovada pelo Caio.*
-
-*Fontes consultadas: `01_congelado/README.md`, `01_congelado/BLUEPRINT.md` (v2.2), `01_congelado/AGENTS.md`, `01_congelado/ROADMAP.md`, `01_congelado/docs/GOVERNANCE_LOG.md` (87 entradas, até 2026-09-06).*

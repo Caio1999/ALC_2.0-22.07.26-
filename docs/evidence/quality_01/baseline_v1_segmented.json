@@ -1,0 +1,132 @@
+{
+  "baseline_version": "baseline_v1_semantic_only",
+  "total_themes": 555,
+  "overall_precision_at_5": 42.05,
+  "overall_sim_top1": 0.8773,
+  "zero_precision_count": 205,
+  "perfect_precision_count": 136,
+  "segments": {
+    "head_docs_ge_50": {
+      "count": 392,
+      "mean_precision_at_5": 48.16,
+      "mean_sim_top1": 0.8797,
+      "zero_precision_pct": 29.8
+    },
+    "mid_docs_10_to_49": {
+      "count": 147,
+      "mean_precision_at_5": 27.62,
+      "mean_sim_top1": 0.8728,
+      "zero_precision_pct": 54.4
+    },
+    "tail_docs_lt_10": {
+      "count": 16,
+      "mean_precision_at_5": 25.0,
+      "mean_sim_top1": 0.8619,
+      "zero_precision_pct": 50.0
+    },
+    "single_term_queries": {
+      "count": 237,
+      "mean_precision_at_5": 10.72,
+      "mean_sim_top1": 0.8724,
+      "zero_precision_pct": 71.7
+    },
+    "multi_term_queries": {
+      "count": 318,
+      "mean_precision_at_5": 65.41,
+      "mean_sim_top1": 0.881,
+      "zero_precision_pct": 11.0
+    }
+  },
+  "sample_failures": [
+    {
+      "tema_id": "T008",
+      "query": "ódio ciúmes discutimos foda-se cachorros",
+      "docs_estimados": 65,
+      "sim_top1": 0.8717
+    },
+    {
+      "tema_id": "T023",
+      "query": "ontem entrei desmame 50mg",
+      "docs_estimados": 47,
+      "sim_top1": 0.8817
+    },
+    {
+      "tema_id": "T027",
+      "query": "detalhes usamos oferecer usarei",
+      "docs_estimados": 233,
+      "sim_top1": 0.8772
+    },
+    {
+      "tema_id": "T037",
+      "query": "fizemos gozei terminamos",
+      "docs_estimados": 52,
+      "sim_top1": 0.862
+    },
+    {
+      "tema_id": "T066",
+      "query": "precisar ouvir virtual pagar sonho",
+      "docs_estimados": 200,
+      "sim_top1": 0.8664
+    },
+    {
+      "tema_id": "T074",
+      "query": "além disso querer ajude lxd",
+      "docs_estimados": 245,
+      "sim_top1": 0.8869
+    },
+    {
+      "tema_id": "T076",
+      "query": "precise obw",
+      "docs_estimados": 121,
+      "sim_top1": 0.8368
+    },
+    {
+      "tema_id": "T079",
+      "query": "veio irritado consegui wilson felicidade",
+      "docs_estimados": 77,
+      "sim_top1": 0.8548
+    },
+    {
+      "tema_id": "T106",
+      "query": "deu certo abra irmos",
+      "docs_estimados": 67,
+      "sim_top1": 0.8719
+    },
+    {
+      "tema_id": "T110",
+      "query": "analisando",
+      "docs_estimados": 191,
+      "sim_top1": 0.8848
+    },
+    {
+      "tema_id": "T115",
+      "query": "irei",
+      "docs_estimados": 24,
+      "sim_top1": 0.8441
+    },
+    {
+      "tema_id": "T118",
+      "query": "calma sensação",
+      "docs_estimados": 43,
+      "sim_top1": 0.87
+    },
+    {
+      "tema_id": "T134",
+      "query": "diga mandei parei gere quiser",
+      "docs_estimados": 136,
+      "sim_top1": 0.8724
+    },
+    {
+      "tema_id": "T137",
+      "query": "específicas",
+      "docs_estimados": 105,
+      "sim_top1": 0.8749
+    },
+    {
+      "tema_id": "T139",
+      "query": "focar",
+      "docs_estimados": 82,
+      "sim_top1": 0.847
+    }
+  ]
+}
