@@ -1,4 +1,4 @@
-# MANUAL DO DIRETOR — ALC 2.0 (v1.3)
+# MANUAL DO DIRETOR — ALC 2.0 (v1.5)
 ### Arquivo Longitudinal do Caio · Manual Mestre de Abertura de Sessão
 
 > **Uso:** Este documento deve ser lido integralmente por qualquer IA (Web ou CLI) ao iniciar uma sessão de trabalho no ALC 2.0. Ele substitui a necessidade de o Caio reexplicar o projeto a cada nova conversa. É o ponto de entrada único para qualquer agente ou assistente que interaja com este repositório.
@@ -106,73 +106,48 @@ Estes eixos são o **horizonte**, não entregas simultâneas. Validação increm
 
 ## PARTE III — ESTADO ATUAL DO SISTEMA
 
-### 3.1 Corpus atual [CONFIRMADO — BLUEPRINT.md §8 + ROADMAP.md]
+### 3.1 Corpus e Infraestrutura Ativa (Estado Real Atual) [CONFIRMADO]
 
-- **7.982 CoreRecords** no PostgreSQL canônico
-- **Fontes ingeridas:** Daylio (1.806 registros) + ChatGPT/OpenAI (6.178 registros)
-- **Embeddings:** 24.131 chunks de 7.982 CoreRecords elegíveis cobertos por `intfloat/multilingual-e5-small` (revision `614241f622f53c4eeff9890bdc4f31cfecc418b3`)
-- **Neo4j:** 7.986 nós CoreRecord, 3.995 Entity, 12.356 Event, 29.121 relacionamentos
-- **Flyway:** V1–V4 aplicadas e validadas
+- **PostgreSQL 16 (`pgvector/pgvector:pg16`, Flyway `V1`–`V5`):** **`10.860` CoreRecords** canônicos (`6.178` ChatGPT + `1.806` Daylio + `2.876` Google Keep) + tabela derivada FTS/GIN (`public.core_record_fts` com trigger automático append-only).
+- **Cobertura Semântica (`pgvector`):** `7.982` CoreRecords cobertos por `24.131` vetores (`intfloat/multilingual-e5-small` local, dimensão 384, revision `614241f622f53c4eeff9890bdc4f31cfecc418b3`, spec `bbb4dcab...`); **`2.876` registros novos do `googlekeep` aguardando backfill incremental de embeddings** (`2` registros históricos sem texto).
+- **Neo4j 5.24 + APOC:** `24.337` nós (`7.986` CoreRecord, `3.995` Entity, `12.356` Event) e `29.121` relacionamentos.
+- **Interface Local:** ALC Explorer V0 operacional em `127.0.0.1:8765` (leitura factual local).
 
 > [!IMPORTANT]
-> Os ~7.982 registros atuais (Daylio + ChatGPT) são apenas a **fatia inicial do MVP**. O sistema foi concebido para ingestão contínua e incremental de diversas fontes ao longo de toda a vida do Caio. Qualquer IA deve tratar esse número como ponto de partida, nunca como limite.
+> Os `10.860` registros atuais (ChatGPT + Daylio + Google Keep) representam apenas as três primeiras fontes ingeridas. O sistema foi concebido para ingestão contínua e incremental de diversas fontes ao longo de toda a vida do Caio.
 
-### 3.2 Estado das Fases [CONFIRMADO — ROADMAP.md]
+### 3.2 Estado das Fases [CONFIRMADO — ROADMAP.md + Branch `feat/hybrid-and-query-engine`]
 
 | Fase | Nome | Status |
 |------|------|--------|
 | -1 | Limpeza estrutural | ✅ Concluída |
-| 0 | Infraestrutura local + Ontologia | ⚠️ Parcial (atomicidade PG↔Neo4j não demonstrada) |
-| 1 | Motor de Ingestão generalizado | ✅ Concluída (`G-MVP-VERSION-01` fechado) |
+| 0 | Infraestrutura local + Ontologia | ⚠️ Parcial (atomicidade PG↔Neo4j não demonstrada; +2 nós CoreRecord históricos no Neo4j) |
+| 1 | Motor de Ingestão generalizado | ✅ Concluída (`G-MVP-VERSION-01` fechado; 3 fontes reais no Core: Daylio, ChatGPT, Google Keep) |
 | 2 | Motor de Consolidação | ⚠️ Parcial (somente merge exato; score/aliases/quarantine pendentes) |
 | 3 | Motor de Enriquecimento | ⚠️ Parcial (prompt alinhado; enforcement pós-resposta e execução em massa pendentes) |
-| 4 | Motor de Evidências | ❌ Não implementado (contrato Pydantic existe; motor ausente) |
-| 5 | Motor Temporal + Motor Semântico | ⚠️ Parcial (backfill semântico concluído; busca híbrida e qualidade pendentes) |
-| 6 | Query Engine | ⚠️ Parcial (primitive factual PostgreSQL-only; orquestrador completo ausente) |
+| 4 | Motor de Evidências | ❌ Não implementado (contrato Pydantic existe; motor ausente — próximo bloco após backfill do Keep) |
+| 5 | Motor Temporal + Motor Semântico | ✅ Backfill base (`G-MVP-SEMANTIC-01D`), Qualidade (`G-MVP-SEMANTIC-QUALITY-01 = CLOSED / ACCEPTED`) e Busca Híbrida RRF + FTS/GIN (`P04`/`P05`) concluídos; backfill incremental dos `2.876` registros do Keep na fila imediata |
+| 6 | Query Engine | ✅ Fases 6A e 6B concluídas (`QueryEngine` unificando busca factual, híbrida RRF e grafo Neo4j read-only `by_entity`/`by_relation` + filtro reutilizável de ruído meta-técnico `P06`) |
 | 7 | Motor de Hipóteses | ❌ Não implementado (contrato Pydantic existe; motor ausente) |
 | 8 | Product Engine + Obsidian | ❌ Não implementado (especificado; `src/products/` vazio) |
 
-**Value Slice Concluído:** `G-MVP-EXPLORER-00` — ALC Explorer V0 (FastAPI + Jinja2, leitura factual local, PostgreSQL-only, `127.0.0.1`).
+### 3.3 Gates Concluídos e Fila Atual de Execução [CONFIRMADO]
 
-### 3.3 Próximo Gate Canônico [CONFIRMADO — ROADMAP.md G-ALC-PAUSE-01]
+| Gate / Fatia | Status | Evidência / Resultado |
+| :--- | :--- | :--- |
+| **`G-ALC-PAUSE-01`** | `CLOSED / ACCEPTED` | Tag congelada `alc-pause-01` (`01b8a89a`) preservada intacta |
+| **`G-MVP-SEMANTIC-QUALITY-01`** | `CLOSED / ACCEPTED` | Commit `eebafbc`; `555` temas automáticos, `610` queries locais read-only, `Recall@1 = 82.0%`, `Recall@5 = 90.0%`, `MRR = 0.8483`, `p50 = 100.81 ms` (`docs/evidence/quality_01/`) |
+| **`P03` – `P06` (Híbrida RRF + FTS/GIN + Grafo + Filtro Meta-Ruído)** | `CLOSED / ACCEPTED` | Commit `91aae57`; `HybridRecordReader`, Flyway `V5` (`core_record_fts` + GIN), `GraphRecordReader` read-only, `QueryEngine` 6A/6B e filtro anti-ruído técnico (`make validate`: **`341 passed, 14 skipped`**) |
+| **`P08` — Onda 1: Google Keep** | Ingestão V4 concluída | `2.876` notas inseridas no Core (`10.860` CoreRecords totais); **ação imediata:** backfill incremental de embeddings dos `2.876` registros do Keep + atualizar `docs/CORPUS_INGESTION_STATUS.md` para `stable` |
+| **Próximas Fases na Fila** | Pendente | Demais fontes (`WhatsApp`, `Facebook Messenger`, `iDailyDiary`, poemas/diários) → `EvidenceEngine` (Fase 4) → `HypothesisEngine` (Fase 7) → `ProductEngine` Obsidian (Fase 8) |
 
-```
-NEXT_CANONICAL_DEVELOPMENT_GATE = G-MVP-SEMANTIC-QUALITY-01
-STATUS = NOT_EXECUTED
-BOUNDARY = VERIFICAR TAG alc-pause-01 ANTES DE EXECUTAR
-```
-
-**Antes de qualquer trabalho de desenvolvimento:**
-1. Verificar a tag Git `alc-pause-01` externamente (Git HEAD, upstream, recovery manifest, bundle, SHA256SUMS).
-2. Seguir o cold-resume em `01_congelado/docs/OPERATIONAL_RUNBOOK.md`.
-3. Confirmar checkpoint e bundle antes de considerar o próximo gate.
-
-### 3.4 Checkpoint de Recovery [CONFIRMADO — ROADMAP.md]
-
-| Item | Valor/Status |
-|------|------|
-| `LAST_DEVELOPMENT_HEAD` | `3ecd6b6db064ed50f29b9b6b57307b83d889d908` |
-| `LAST_CLOSED_DEVELOPMENT_GATE` | `G-MVP-SEMANTIC-01D` |
-| `RECOVERY_COHORT` | `20260902` |
-| `POSTGRES_BACKUP` | VERIFIED |
-| `NEO4J_BACKUP` | VERIFIED |
-| `MODEL_RECOVERY_PRESERVED` | true |
-| `PAUSE_TAG_NAME` | `alc-pause-01` |
-| `G-ALC-PAUSE-01` | CLOSED / ACCEPTED |
-
----
-
-### 3.5 Estado Atualizado Pós-Retomada Linux Mint (v1.3) [CONFIRMADO]
+### 3.4 Checkpoint Histórico de Recovery e Ambiente Host [CONFIRMADO]
 
 | Item | Valor / Status Real |
 | :--- | :--- |
 | **Host e Hardware Real** | `caio-B75` — Linux Mint 22.3 (Zena), `Intel(R) Core(TM) i5-3470 CPU @ 3.20GHz` (`4` cores), `12 GB` RAM (`11 GiB` utilizável) |
-| **Branch Ativa e Checkpoint** | `feat/hybrid-and-query-engine` (`HEAD` após `91aae57`), mantendo intacta a tag congelada `alc-pause-01` (`01b8a89a`) |
-| **Bancos Ativos (Docker)** | PostgreSQL 16 (`pgvector/pgvector:pg16`, Flyway `V1`–`V5`): **`10.860` CoreRecords** (`6.178` `chatgpt`, `1.806` `daylio`, `2.876` `googlekeep`) + tabela derivada FTS/GIN (`public.core_record_fts` com trigger automático) + Neo4j 5.24 (`24.337` nós, `29.121` relações) + ALC Explorer V0 (`127.0.0.1:8765`) |
-| **Cobertura Semântica Atual** | `7.982` registros cobertos por `24.131` vetores (`intfloat/multilingual-e5-small` local, spec `bbb4dcab...`); **`2.876` registros novos do `googlekeep` aguardando backfill incremental de embeddings** (`2` registros históricos sem texto) |
-| **Gates e Camada de Consulta Concluídos** | `G-MVP-SEMANTIC-QUALITY-01` (`CLOSED / ACCEPTED`: `555` temas automáticos, `610` queries, `Recall@1 = 82.0%`, `Recall@5 = 90.0%`, `MRR = 0.8483`); **P03–P06 concluídos (`91aae57`)**: `HybridRecordReader` (RRF FTS+GIN + `pgvector`), `GraphRecordReader` (Neo4j read-only), `QueryEngine` (Fases 6A/6B) e filtro reutilizável de ruído meta-técnico ALC |
-| **Validação Automatizada** | `make validate` ativo via `01_congelado/.venv` (`requirements-linux.lock` — **`341 passed, 14 skipped`**); nunca invocar `pytest` global do sistema |
-| **Próximas Fases na Fila** | Backfill incremental de embeddings dos `2.876` registros do `googlekeep` + atualização de `docs/CORPUS_INGESTION_STATUS.md` → próximas fontes (`WhatsApp`, `Facebook Messenger`, `iDailyDiary`, poemas/diários) → `EvidenceEngine` (Fase 4) → `HypothesisEngine` (Fase 7) → `ProductEngine` Obsidian (Fase 8) |
+| **Branch Ativa / Tag Base** | `feat/hybrid-and-query-engine` (a partir de `alc-pause-01` = `01b8a89a`, `RECOVERY_COHORT = 20260902`) |
+| **Validação Automatizada** | `make validate` ativo via `01_congelado/.venv` (`requirements-linux.lock` — `341 passed, 14 skipped`); nunca invocar `pytest` global do sistema |
 ---
 
 ## PARTE IV — REGRAS INEGOCIÁVEIS DE OPERAÇÃO
@@ -277,23 +252,22 @@ O diretório `01_congelado/` contém o estado arquitetural consolidado no checkp
 
 ---
 
-### 4.7 PROTOCOLO OBRIGATÓRIO DE ALERTA E SINCRONIZAÇÃO (DOCUMENTOS, IAS E OBSIDIAN) [CONFIRMADO — diretriz explícita do Diretor]
+### 4.7 PROTOCOLO OBRIGATÓRIO DE SINCRONIZAÇÃO TOTAL E ATUALIZAÇÃO INTEGRAL (DOCUMENTOS, IAS E OBSIDIAN) [CONFIRMADO — diretriz explícita do Diretor]
 
-Toda IA (Web ou CLI) que operar neste projeto tem a **obrigação explícita** de **alertar, avisar e lembrar o Diretor** na própria resposta sempre que ocorrer qualquer uma das situações abaixo:
+> [!CAUTION]
+> **REGRA DE ATUALIZAÇÃO INTEGRAL (PROIBIDO REMENDO PARCIAL):**
+> Sempre que ocorrer uma **mudança importante** (fechamento de gate, entrega de fatia vertical, nova fonte ingerida, mudança de métricas, alteração de arquitetura ou nova regra operacional), este `MANUAL_DO_DIRETOR.md` **DEVE SER REVISADO E ATUALIZADO INTEGRALMENTE** — verificando **todas as suas 9 partes** (especialmente Parte III, Parte IV, Parte VI, Parte VIII e Parte IX) para garantir que **nenhuma seção antiga permaneça contradizendo o estado atual**. É estritamente proibido colar blocos novos mantendo tabelas, checklists ou status defasados no mesmo documento.
 
-1. **Mudança Relevante de Estado ou Arquitetura:** Sempre que um gate for concluído, uma nova branch/fase for aberta ou uma regra operacional for criada/alterada.
-2. **Atualização Necessária dos Documentos de Referência das IAs:** Sempre que houver necessidade clara de atualizar este `MANUAL_DO_DIRETOR.md` (e sua cópia em `01_congelado/docs/MANUAL_DO_DIRETOR.md`), `ROADMAP.md`, `docs/GOVERNANCE_LOG.md` ou os pacotes de contexto entregues a outras IAs para evitar desalinhamento ou perda de conformidade.
-3. **Atualização Necessária do Banco no Obsidian:** Sempre que for necessário registrar um novo **Handoff padronizado de 10 seções** (via `Ctrl + 0` / QuickAdd), arquivar um log relevante ou regenerar notas derivadas no vault Obsidian.
+Toda IA (Web ou CLI) que operar neste projeto tem a **obrigação explícita** de **garantir sincronia total** e **alertar, avisar e lembrar o Diretor** na própria resposta sempre que ocorrer qualquer uma das situações abaixo:
 
-> **Regra prática:** Nunca assumir que o Diretor vai lembrar sozinho de sincronizar o Manual, o contexto das IAs ou o Obsidian após uma mudança grande — o alerta deve vir explícito, claro e acompanhado da ação pronta para execução.
-
----
+1. **Atualização Integral do Manual e Espelhamento:** Revisar todas as seções deste `MANUAL_DO_DIRETOR.md`, incrementando sua versão e mantendo idênticas as duas cópias (`/home/caio/ALC_Workspace/MANUAL_DO_DIRETOR.md` e `/home/caio/ALC_Workspace/01_congelado/docs/MANUAL_DO_DIRETOR.md`).
+2. **Sincronia Total dos Documentos Canônicos e Regras de CLI:** Atualizar simultaneamente `ROADMAP.md`, `docs/GOVERNANCE_LOG.md`, `docs/CORPUS_INGESTION_STATUS.md` (quando aplicável) e `GEMINI.md` para que nenhuma IA (Web ou CLI) opere com contexto defasado ou fora de conformidade.
+3. **Sincronia Total com o Banco de Notas no Obsidian:** Alertar explicitamente o Diretor e entregar pronto o **Handoff padronizado de 10 seções** (`handoff_system/PADRAO_HANDOFF.md`) para salvamento no Obsidian (via `Ctrl + 0` / QuickAdd), mantendo apenas o handoff vigente ativo e arquivando versões antigas em `handoff_system/archive/`.
 
 ### 4.8 ECONOMIA DE COTA EM CLIS E PRESERVAÇÃO DOS 10 EIXOS [CONFIRMADO — diretriz explícita do Diretor]
 
 * **Anti-varredura em CLIs (`agy`, `gemini-cli`, `opencode`):** É proibido executar varreduras amplas de diretórios (`find`, `tree`, buscas recursivas) ou ler arquivos volumosos (`docs/evidence/quality_01/temas_extraidos_completos.json`, dumps de banco, `raw/`, `.venv/`). Ler apenas os arquivos-alvo da fatia atual e limitar saídas de terminal (`| tail -n 40`).
 * **Preservação Integral dos 10 Eixos (incluindo Expressão/Poesia):** Confirmado pelo Diretor que o acervo histórico contém poemas, diários e textos reflexivos relevantes para análise longitudinal completa. Manter todos os 10 Eixos ativos como templates/consultas sem forçar análise literária sobre registros puramente técnicos.
-
 ---
 
 ## PARTE V — PRINCÍPIOS ARQUITETURAIS (para qualquer IA que escreva código)
@@ -397,7 +371,7 @@ O handoff deve conter:
 4. **Consultar** `01_congelado/ROADMAP.md` para estado e próximo gate.
 5. **Consultar** `01_congelado/docs/GOVERNANCE_LOG.md` para rationale de decisões.
 6. **Confirmar a branch ativa** (`feat/hybrid-and-query-engine`) mantendo `alc-pause-01` intacta, e rodar `make validate`.
-7. **Verificar sincronia documental:** checar se houve mudança recente que exija alertar o Diretor para atualizar este manual, os documentos das IAs ou o Obsidian (`G-MVP-SEMANTIC-QUALITY-01` já está `CLOSED / ACCEPTED`).
+7. **Verificar sincronia total:** conferir se todas as 9 partes deste Manual, os documentos canônicos (`ROADMAP.md`, `GOVERNANCE_LOG.md`) e o Obsidian (`HANDOFF.md`) estão 100% alinhados sem seções defasadas.
 
 ### 6.4 Quando uma decisão parece estranha ou subótima [CONFIRMADO — AGENTS.md]
 
@@ -449,11 +423,15 @@ Todas as afirmações sem tag são `[CONFIRMADO]` por terem fonte explícita cit
 | `src/core/model_provider.py` | Abstração de provedor de LLM (CloudLLMProvider) |
 | `src/core/enrichment.py` | Motor de Enriquecimento (parcial) |
 | `src/core/consolidation.py` | Motor de Consolidação (parcial) |
+| `src/ingest_google_keep.py` | Ingestão V4 determinística do Google Keep |
 | `src/query/core_record_reader.py` | Primitive factual PostgreSQL-only |
 | `src/query/semantic_record_reader.py` | Primitive semântica read-only (cosine exact) |
+| `src/query/hybrid_record_reader.py` | Busca híbrida determinística RRF (FTS GIN + pgvector) |
+| `src/query/graph_record_reader.py` | Leitor read-only do grafo ontológico Neo4j |
+| `src/query/query_engine.py` | Orquestrador QueryEngine (Fases 6A/6B + filtro meta-ruído ALC) |
 | `src/explorer/app.py` | ALC Explorer V0 (FastAPI + Jinja2) |
 | `infra/docker-compose.yml` | PostgreSQL + pgvector + Neo4j local |
-| `infra/migrations/` | DDL PostgreSQL versionado (Flyway V1–V4) |
+| `infra/migrations/` | DDL PostgreSQL versionado (Flyway V1–V5) |
 
 ### 8.3 Stack técnico [CONFIRMADO — BLUEPRINT.md §15]
 
@@ -471,17 +449,15 @@ Todas as afirmações sem tag são `[CONFIRMADO]` por terem fonte explícita cit
 
 ### 8.4 Dívidas técnicas conhecidas (não são gates do próximo MVP) [CONFIRMADO — ROADMAP.md]
 
-- Atomicidade PostgreSQL↔Neo4j não demonstrada (Fase 0)
+- Atomicidade PostgreSQL↔Neo4j não demonstrada (Fase 0; +2 nós CoreRecord históricos no Neo4j)
 - Motor de Consolidação: somente merge exato; score, aliases, quarantine pendentes (Fase 2)
 - Enforcement pós-resposta de tipos ontológicos no Enrichment (Fase 3)
 - Dois regimes de Entity no Neo4j (DBPersister por id vs EnrichmentEngine por name+type)
 - Dívida de timezone histórico (Daylio legado)
-- Busca híbrida (full-text + vetorial) não implementada
-- Quality de retrieval semântico não avaliada (`G-MVP-SEMANTIC-QUALITY-01`)
-- Motor de Evidências ausente (contrato existe)
-- Motor de Hipóteses ausente (contrato existe)
-- Product Engine ausente (`src/products/` vazio)
-- Query Engine orquestrador completo ausente
+- Backfill semântico incremental dos `2.876` registros recém-ingeridos do Google Keep (pendente imediato)
+- Motor de Evidências ausente (contrato existe — Fase 4)
+- Motor de Hipóteses ausente (contrato existe — Fase 7)
+- Product Engine ausente (`src/products/` vazio — Fase 8)
 
 ---
 
@@ -518,13 +494,14 @@ Todas as afirmações sem tag são `[CONFIRMADO]` por terem fonte explícita cit
 [ ] 10. Handoff ao final da sessão seguirá o padrão de 10 seções
         (handoff_system/PADRAO_HANDOFF.md) + Rationale Preservation Gate.
 
-[ ] 11. O Diretor será explicitamente alertado sempre que houver
-        mudança grande ou necessidade de atualizar este Manual,
-        o contexto das IAs ou o banco de notas no Obsidian.
+[ ] 11. SINCRONIA TOTAL (§4.7): sempre que houver mudança importante,
+        este Manual será atualizado INTEGRALMENTE (todas as 9 partes,
+        zero seções defasadas), espelhado em 01_congelado/docs/, e o
+        Diretor será alertado para atualizar o Obsidian (Ctrl + 0).
 ```
 
 ---
 
-*Documento gerado em 2026-11-28 e atualizado em 2026-11-30 (v1.3 — restauração integral das 9 partes, ritmo por blocos verticais §1.3, economia de cota CLI §4.8, preservação dos 10 Eixos, fechamento P03–P06 em 91aae57 e ingestão de 2.876 notas do Google Keep totalizando 10.860 CoreRecords).*
+*Documento gerado em 2026-11-28 e atualizado integralmente em 2026-11-30 (v1.5 — cláusula de Atualização Integral e Sincronia Total §4.7, consolidação sem contradições de G-MVP-SEMANTIC-QUALITY-01 CLOSED/ACCEPTED, P03–P06 em 91aae57, Flyway V5 FTS/GIN e 10.860 CoreRecords após ingestão V4 do Google Keep).*
 
 *Fontes consultadas: `01_congelado/README.md`, `01_congelado/BLUEPRINT.md` (v2.2), `01_congelado/AGENTS.md`, `01_congelado/ROADMAP.md`, `01_congelado/docs/GOVERNANCE_LOG.md` (87 entradas, até 2026-09-06).*

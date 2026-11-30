@@ -1,4 +1,4 @@
-# REGRAS OBRIGATÓRIAS DO CLI — ALC 2.0 (FATIAS VERTICAIS & ECONOMIA DE COTA)
+# REGRAS OBRIGATÓRIAS DO CLI — ALC 2.0 (FATIAS VERTICAIS, ECONOMIA DE COTA & SINCRONIA TOTAL)
 
 Você é o Engenheiro Executor do **ALC 2.0** operando em `/home/caio/ALC_Workspace/01_congelado` na branch `feat/hybrid-and-query-engine`.
 
@@ -11,7 +11,6 @@ Você é o Engenheiro Executor do **ALC 2.0** operando em `/home/caio/ALC_Worksp
 - **PROIBIDO ler** `raw/`, `.venv/`, dumps de banco ou `docs/evidence/quality_01/temas_extraidos_completos.json` (555 temas).
 - Leia **apenas** `/home/caio/ALC_Workspace/MANUAL_DO_DIRETOR.md` e os 2 a 4 arquivos exatos indicados na tarefa atual.
 - Ao rodar comandos de terminal, limite saídas extensas (ex.: `| tail -n 40`).
-- **PROIBIDO rodar `cat`, `head` ou `tail` em `docs/GOVERNANCE_LOG.md`** (cada linha da tabela tem milhares de caracteres e estoura 250k tokens/min); para adicionar entrada nova, use apenas apêndice direto no final do arquivo.
 
 ## 3. EXECUÇÃO POR FATIAS VERTICAIS
 - Entregue **fatias verticais completas e testáveis** (código + testes unitários + validação + atualização documental) em um único ciclo.
@@ -21,9 +20,9 @@ Você é o Engenheiro Executor do **ALC 2.0** operando em `/home/caio/ALC_Worksp
 ## 4. PRIVACIDADE LOCAL-FIRST
 - **PROIBIDO** enviar textos pessoais reais do corpus (`raw/`, PostgreSQL, Neo4j) para APIs externas/Cloud. Use apenas código, mocks e fixtures sintéticas (`alc:v1:...`).
 
-## 5. SINCRONIZAÇÃO DOCUMENTAL E HANDOFF OBRIGATÓRIOS (§4.7)
-Antes de encerrar qualquer fatia vertical, você DEVE obrigatoriamente:
-1. Atualizar `ROADMAP.md` caso um gate ou subfase tenha sido concluído.
-2. Registrar nova entrada em `docs/GOVERNANCE_LOG.md` caso haja decisão material ou fechamento técnico (preservando entradas anteriores).
-3. Atualizar `/home/caio/ALC_Workspace/MANUAL_DO_DIRETOR.md` e espelhar em `docs/MANUAL_DO_DIRETOR.md` caso mude o estado operacional ou arquitetura.
+## 5. SINCRONIA TOTAL E ATUALIZAÇÃO INTEGRAL OBRIGATÓRIA (§4.7)
+Sempre que uma mudança importante ocorrer (gate fechado, fatia entregue, nova fonte ingerida ou regra alterada), antes de encerrar a execução você DEVE obrigatoriamente:
+1. Atualizar `ROADMAP.md` e `docs/CORPUS_INGESTION_STATUS.md` (quando aplicável).
+2. Registrar nova entrada em `docs/GOVERNANCE_LOG.md` (preservando entradas anteriores).
+3. **Revisar e atualizar INTEGRALMENTE todas as 9 partes** de `/home/caio/ALC_Workspace/MANUAL_DO_DIRETOR.md` (proibido remendo parcial que deixe seções antigas contradizendo o estado atual) e espelhar em `docs/MANUAL_DO_DIRETOR.md`.
 4. Emitir o **Alerta de Sincronização (§4.7)** lembrando o Caio de salvar o **Handoff de 10 seções** (`../handoff_system/PADRAO_HANDOFF.md`) no **Obsidian (`Ctrl + 0`)**.
