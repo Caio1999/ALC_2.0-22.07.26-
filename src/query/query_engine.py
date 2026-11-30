@@ -6,8 +6,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from src.core.schema_models import CoreRecord
+from src.core.schema_models import CoreRecord, Content
 from src.query.core_record_reader import CoreRecordReader
+from src.query.filters import filter_and_sanitize_records, is_alc_meta_noise, sanitize_export_artifacts
 from src.query.graph_record_reader import GraphRecordReader
 from src.query.hybrid_record_reader import HybridRecordReader, HybridSearchHit
 from src.query.semantic_record_reader import SemanticRecordReader
@@ -63,15 +64,21 @@ class QueryEngine:
         *,
         source: str | None = None,
         limit: int = 50,
+        exclude_meta_noise: bool = False,
+        sanitize_text: bool = False,
     ) -> QueryEngineResponse:
         records = self.core_reader.get_by_time(start, end)
         if source is not None:
             records = [r for r in records if r.source == source]
+        records, audit_metrics = filter_and_sanitize_records(
+            records, exclude_meta_noise=exclude_meta_noise, sanitize_text=sanitize_text
+        )
         records = records[:limit]
         return self._build_response(
             records=records,
             hits=[],
             mode="by_time",
+            audit_metrics=audit_metrics,
             extra_structural={
                 "window_start": start.isoformat(),
                 "window_end": end.isoformat(),
@@ -88,6 +95,8 @@ class QueryEngine:
         end: datetime | None = None,
         source: str | None = None,
         candidate_pool: int | None = None,
+        exclude_meta_noise: bool = False,
+        sanitize_text: bool = False,
     ) -> QueryEngineResponse:
         raw_hits = self.hybrid_reader.search(query, limit=limit, candidate_pool=candidate_pool)
         filtered_hits: list[HybridSearchHit] = []
@@ -101,12 +110,52 @@ class QueryEngine:
                 continue
             filtered_hits.append(hit)
 
-        filtered_hits = filtered_hits[:limit]
-        records = [h.core_record for h in filtered_hits]
+        final_hits = []
+        meta_noise_filtered_count = 0
+        meta_noise_reasons: dict[str, int] = {}
+        sanitized_count = 0
+
+        for hit in filtered_hits:
+            rec = hit.core_record
+            if exclude_meta_noise and is_alc_meta_noise(rec):
+                meta_noise_filtered_count += 1
+                reason = "alc_meta_development_noise"
+                meta_noise_reasons[reason] = meta_noise_reasons.get(reason, 0) + 1
+                continue
+
+            target_rec = rec
+            if sanitize_text and rec.content:
+                new_norm = sanitize_export_artifacts(rec.content.normalized_text)
+                new_raw = sanitize_export_artifacts(rec.content.raw_text)
+                if new_norm != rec.content.normalized_text or new_raw != rec.content.raw_text:
+                    sanitized_count += 1
+                    new_content = Content(raw_text=new_raw, normalized_text=new_norm)
+                    target_rec = rec.model_copy(update={"content": new_content})
+
+            if target_rec is not rec:
+                hit = HybridSearchHit(
+                    core_record_id=hit.core_record_id,
+                    core_record=target_rec,
+                    semantic_score=hit.semantic_score,
+                    lexical_score=hit.lexical_score,
+                    rrf_score=hit.rrf_score,
+                    semantic_rank=hit.semantic_rank,
+                    lexical_rank=hit.lexical_rank,
+                )
+            final_hits.append(hit)
+
+        final_hits = final_hits[:limit]
+        records = [h.core_record for h in final_hits]
+        audit_metrics = {
+            "meta_noise_filtered_count": meta_noise_filtered_count,
+            "meta_noise_reasons": meta_noise_reasons,
+            "sanitized_record_count": sanitized_count,
+        }
         return self._build_response(
             records=records,
-            hits=filtered_hits,
+            hits=final_hits,
             mode="semantic_search",
+            audit_metrics=audit_metrics,
             extra_structural={
                 "query": query,
                 "source_filter": source,
@@ -123,15 +172,22 @@ class QueryEngine:
         start: datetime | None = None,
         end: datetime | None = None,
         limit: int = 10,
+        exclude_meta_noise: bool = False,
+        sanitize_text: bool = False,
     ) -> QueryEngineResponse:
         reader = self._require_graph_reader()
         result = reader.search_by_entity(
             entity_name, source=source, start=start, end=end, limit=limit
         )
+        records, audit_metrics = filter_and_sanitize_records(
+            result.records, exclude_meta_noise=exclude_meta_noise, sanitize_text=sanitize_text
+        )
+        records = records[:limit]
         return self._build_response(
-            records=result.records,
+            records=records,
             hits=[],
             mode="by_entity",
+            audit_metrics=audit_metrics,
             extra_structural={
                 "entity_name": entity_name,
                 "source_filter": source,
@@ -139,7 +195,7 @@ class QueryEngine:
                 "window_end": end.isoformat() if end is not None else None,
                 "graph_match_count": result.graph_match_count,
                 "orphan_records_filtered": result.orphan_records_filtered,
-                "reconciled_record_count": len(result.records),
+                "reconciled_record_count": len(records),
             },
         )
 
@@ -151,15 +207,22 @@ class QueryEngine:
         start: datetime | None = None,
         end: datetime | None = None,
         limit: int = 10,
+        exclude_meta_noise: bool = False,
+        sanitize_text: bool = False,
     ) -> QueryEngineResponse:
         reader = self._require_graph_reader()
         result = reader.search_by_relation(
             relation_query, source=source, start=start, end=end, limit=limit
         )
+        records, audit_metrics = filter_and_sanitize_records(
+            result.records, exclude_meta_noise=exclude_meta_noise, sanitize_text=sanitize_text
+        )
+        records = records[:limit]
         return self._build_response(
-            records=result.records,
+            records=records,
             hits=[],
             mode="by_relation",
+            audit_metrics=audit_metrics,
             extra_structural={
                 "relation_type": relation_query.strip().upper() if isinstance(relation_query, str) else relation_query,
                 "source_filter": source,
@@ -167,7 +230,7 @@ class QueryEngine:
                 "window_end": end.isoformat() if end is not None else None,
                 "graph_match_count": result.graph_match_count,
                 "orphan_records_filtered": result.orphan_records_filtered,
-                "reconciled_record_count": len(result.records),
+                "reconciled_record_count": len(records),
             },
         )
 
@@ -183,7 +246,13 @@ class QueryEngine:
         hits: list[HybridSearchHit],
         mode: str,
         extra_structural: dict[str, Any],
+        audit_metrics: dict[str, Any] | None = None,
     ) -> QueryEngineResponse:
+        audit = audit_metrics or {
+            "meta_noise_filtered_count": 0,
+            "meta_noise_reasons": {},
+            "sanitized_record_count": 0,
+        }
         if not records:
             return QueryEngineResponse(
                 status="empty",
@@ -199,6 +268,7 @@ class QueryEngine:
                 derived={
                     "evidence_backed": False,
                     "synthesis": None,
+                    **audit,
                 },
                 hits=[],
             )
@@ -232,6 +302,7 @@ class QueryEngine:
                 "evidence_backed": True,
                 "record_count": len(records),
                 "ranked_evidence": ranked_evidence,
+                **audit,
             },
             hits=hits,
         )
