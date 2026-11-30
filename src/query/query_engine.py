@@ -8,6 +8,7 @@ from typing import Any
 
 from src.core.schema_models import CoreRecord
 from src.query.core_record_reader import CoreRecordReader
+from src.query.graph_record_reader import GraphRecordReader
 from src.query.hybrid_record_reader import HybridRecordReader, HybridSearchHit
 from src.query.semantic_record_reader import SemanticRecordReader
 
@@ -37,6 +38,7 @@ class QueryEngine:
         rrf_k: int = 60,
         semantic_weight: float = 1.0,
         lexical_weight: float = 1.2,
+        neo4j_driver: Any | None = None,
     ):
         SemanticRecordReader._establish_read_only_session(postgres_connection)
         self.postgres_connection = postgres_connection
@@ -47,6 +49,11 @@ class QueryEngine:
             rrf_k=rrf_k,
             semantic_weight=semantic_weight,
             lexical_weight=lexical_weight,
+        )
+        self.graph_reader = (
+            GraphRecordReader(neo4j_driver, postgres_connection)
+            if neo4j_driver is not None
+            else None
         )
 
     def by_time(
@@ -108,11 +115,66 @@ class QueryEngine:
             },
         )
 
-    def by_entity(self, entity_name: str, *, limit: int = 10) -> QueryEngineResponse:
-        return self.semantic_search(entity_name, limit=limit)
+    def by_entity(
+        self,
+        entity_name: str,
+        *,
+        source: str | None = None,
+        start: datetime | None = None,
+        end: datetime | None = None,
+        limit: int = 10,
+    ) -> QueryEngineResponse:
+        reader = self._require_graph_reader()
+        result = reader.search_by_entity(
+            entity_name, source=source, start=start, end=end, limit=limit
+        )
+        return self._build_response(
+            records=result.records,
+            hits=[],
+            mode="by_entity",
+            extra_structural={
+                "entity_name": entity_name,
+                "source_filter": source,
+                "window_start": start.isoformat() if start is not None else None,
+                "window_end": end.isoformat() if end is not None else None,
+                "graph_match_count": result.graph_match_count,
+                "orphan_records_filtered": result.orphan_records_filtered,
+                "reconciled_record_count": len(result.records),
+            },
+        )
 
-    def by_relation(self, relation_query: str, *, limit: int = 10) -> QueryEngineResponse:
-        return self.semantic_search(relation_query, limit=limit)
+    def by_relation(
+        self,
+        relation_query: str,
+        *,
+        source: str | None = None,
+        start: datetime | None = None,
+        end: datetime | None = None,
+        limit: int = 10,
+    ) -> QueryEngineResponse:
+        reader = self._require_graph_reader()
+        result = reader.search_by_relation(
+            relation_query, source=source, start=start, end=end, limit=limit
+        )
+        return self._build_response(
+            records=result.records,
+            hits=[],
+            mode="by_relation",
+            extra_structural={
+                "relation_type": relation_query.strip().upper() if isinstance(relation_query, str) else relation_query,
+                "source_filter": source,
+                "window_start": start.isoformat() if start is not None else None,
+                "window_end": end.isoformat() if end is not None else None,
+                "graph_match_count": result.graph_match_count,
+                "orphan_records_filtered": result.orphan_records_filtered,
+                "reconciled_record_count": len(result.records),
+            },
+        )
+
+    def _require_graph_reader(self) -> GraphRecordReader:
+        if self.graph_reader is None:
+            raise RuntimeError("Neo4j driver is required for by_entity and by_relation")
+        return self.graph_reader
 
     def _build_response(
         self,

@@ -7,6 +7,7 @@ def _valid_sha256_source_id(seed: str) -> str:
 
 from datetime import datetime, timezone
 import numpy as np
+import pytest
 
 from src.query.query_engine import QueryEngine
 from src.query.semantic_record_reader import CANONICAL_EMBEDDING_SPEC_ID
@@ -39,7 +40,8 @@ class _EngineCursor:
         elif "websearch_to_tsquery" in sql:
             self._current = [("rec-a", 0.85)]
         elif "WHERE id = %s" in sql:
-            self._current = [self._rows_by_id[params[0]]]
+            row = self._rows_by_id.get(params[0])
+            self._current = [row] if row is not None else []
         elif "timestamp >= %s AND timestamp < %s" in sql:
             self._current = list(self._time_rows)
         else:
@@ -65,6 +67,33 @@ class _EngineConnection:
 
     def cursor(self):
         return _EngineCursor(self._rows_by_id, self._time_rows)
+
+
+class _GraphTransaction:
+    def __init__(self, record_ids):
+        self.record_ids = record_ids
+
+    def run(self, query, **parameters):
+        return [{"core_record_id": record_id} for record_id in self.record_ids]
+
+
+class _GraphSession:
+    def __init__(self, record_ids):
+        self.record_ids = record_ids
+
+    def execute_read(self, callback):
+        return callback(_GraphTransaction(self.record_ids))
+
+    def close(self):
+        pass
+
+
+class _GraphDriver:
+    def __init__(self, record_ids):
+        self.record_ids = record_ids
+
+    def session(self, **kwargs):
+        return _GraphSession(self.record_ids)
 
 
 def _row(rec_id: str, ts_iso: str, source: str = "daylio"):
@@ -128,3 +157,41 @@ def test_query_engine_returns_exact_empty_evidence_message():
     assert resp.status == "empty"
     assert resp.message == "Ausência de evidência no Core para esta consulta"
     assert resp.factual == []
+
+
+def test_graph_queries_require_driver_to_preserve_phase_6a_compatibility():
+    engine = QueryEngine(_EngineConnection({}, []), _DummyEncoder())
+    with pytest.raises(RuntimeError, match="Neo4j driver"):
+        engine.by_entity("entity")
+    with pytest.raises(RuntimeError, match="Neo4j driver"):
+        engine.by_relation("RELATES_TO")
+
+
+def test_query_engine_by_entity_and_relation_reconcile_graph_and_compose_filters():
+    r_a = _row("rec-a", "2025-03-10T10:00:00+00:00", "daylio")
+    conn = _EngineConnection({"rec-a": r_a}, [])
+    engine = QueryEngine(conn, _DummyEncoder(), neo4j_driver=_GraphDriver(["rec-a", "orphan"]))
+    start = datetime(2025, 1, 1, tzinfo=timezone.utc)
+    end = datetime(2025, 4, 1, tzinfo=timezone.utc)
+
+    entity = engine.by_entity("entity", source="daylio", start=start, end=end)
+    relation = engine.by_relation("relates_to", source="daylio", start=start, end=end)
+
+    for response, mode in ((entity, "by_entity"), (relation, "by_relation")):
+        assert response.status == "ok"
+        assert response.structural["mode"] == mode
+        assert response.structural["record_ids"] == ["rec-a"]
+        assert response.structural["graph_match_count"] == 2
+        assert response.structural["orphan_records_filtered"] == 1
+        assert response.structural["reconciled_record_count"] == 1
+        assert response.derived["evidence_backed"] is True
+
+
+def test_query_engine_graph_empty_after_orphan_reconciliation_uses_evidence_message():
+    engine = QueryEngine(
+        _EngineConnection({}, []), _DummyEncoder(), neo4j_driver=_GraphDriver(["orphan"])
+    )
+    response = engine.by_entity("entity")
+    assert response.status == "empty"
+    assert response.message == "Ausência de evidência no Core para esta consulta"
+    assert response.structural["orphan_records_filtered"] == 1

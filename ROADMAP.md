@@ -40,6 +40,16 @@
 - HYBRID_LATENCY_NO_GIN_INDEX=p50: 4818.11 ms | p95: 5737.86 ms
 - NEXT_VERTICAL_SLICE=Índice derivado FTS/GIN (sem mutação do Core) + QueryEngine Fase 6B (integração Neo4j read-only)
 
+## P05 FTS/GIN + QueryEngine Fase 6B — IMPLEMENTADO / VALIDAÇÃO OPERACIONAL BLOQUEADA (2026-11-29)
+
+- P05_FLYWAY_V5_STATUS=IMPLEMENTADO_NO_WORKTREE / NÃO_APLICADO_NO_CORE_LOCAL
+- FASE_6B_GRAPH_RECORD_READER_STATUS=IMPLEMENTADO_E_TESTADO_SINTETICAMENTE
+- `V5__add_derived_fts_projection.sql` cria apenas a projeção regenerável `public.core_record_fts`, seu GIN e trigger de INSERT; não altera nem remove `public.core_records`.
+- `GraphRecordReader` exige `READ_ACCESS` + `execute_read`, usa Cypher parametrizado e reconcilia cada ID Neo4j com `CoreRecordReader.get_by_id`; nós órfãos são filtrados e contabilizados.
+- `QueryEngine.by_entity(...)` e `by_relation(...)` preservam compatibilidade com 6A sem driver, exigem driver apenas no caminho de grafo e respondem nas três camadas com métricas de reconciliação.
+- TESTES_FOCADOS=10 passed (`test_graph_record_reader`, `test_query_engine`, `test_hybrid_record_reader`); `py_compile`=PASS.
+- BLOQUEIO_OPERACIONAL: o usuário local não possui acesso ao socket Docker; `docker compose`/Flyway e `eval_phase6b_fts_and_graph.py` não puderam confirmar V5, contagens 7984/7986 ou latência p50/p95. Não declarar P05/6B concluídos até o acesso local ao daemon ser restaurado e a prova retornar sucesso.
+
 ## G-ALC-PAUSE-01 — CLOSED / ACCEPTED
 
 - `G_ALC_PAUSE_01_STATUS=CLOSED / ACCEPTED`

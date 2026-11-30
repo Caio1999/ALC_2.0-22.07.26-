@@ -56,25 +56,23 @@ class HybridRecordReader:
                 websearch_to_tsquery('portuguese', %s) AS tsq_pt,
                 websearch_to_tsquery('simple', %s) AS tsq_simple
         ),
-        doc_vectors AS (
+        matched_docs AS (
             SELECT
-                id::text AS core_record_id,
-                setweight(to_tsvector('portuguese', coalesce(content->>'normalized_text', '')), 'A') ||
-                setweight(to_tsvector('simple', coalesce(content->>'normalized_text', '')), 'B') AS tsv
-            FROM public.core_records
-            WHERE length(coalesce(content->>'normalized_text', '')) > 0
+                f.core_record_id::text AS core_record_id,
+                GREATEST(
+                    ts_rank_cd(f.fts_vector, q.tsq_pt),
+                    ts_rank_cd(f.fts_vector, q.tsq_simple)
+                )::float8 AS lex_score
+            FROM public.core_record_fts f
+            CROSS JOIN q
+            WHERE (q.tsq_pt <> ''::tsquery AND f.fts_vector @@ q.tsq_pt)
+               OR (q.tsq_simple <> ''::tsquery AND f.fts_vector @@ q.tsq_simple)
         )
         SELECT
-            d.core_record_id,
-            GREATEST(
-                ts_rank_cd(d.tsv, q.tsq_pt),
-                ts_rank_cd(d.tsv, q.tsq_simple)
-            )::float8 AS lex_score
-        FROM doc_vectors d
-        CROSS JOIN q
-        WHERE (q.tsq_pt <> ''::tsquery AND d.tsv @@ q.tsq_pt)
-           OR (q.tsq_simple <> ''::tsquery AND d.tsv @@ q.tsq_simple)
-        ORDER BY lex_score DESC, d.core_record_id ASC
+            core_record_id,
+            lex_score
+        FROM matched_docs
+        ORDER BY lex_score DESC, core_record_id ASC
         LIMIT %s
     """
 
