@@ -1,4 +1,4 @@
-# MANUAL DO DIRETOR — ALC 2.0
+# MANUAL DO DIRETOR — ALC 2.0 (v1.3)
 ### Arquivo Longitudinal do Caio · Manual Mestre de Abertura de Sessão
 
 > **Uso:** Este documento deve ser lido integralmente por qualquer IA (Web ou CLI) ao iniciar uma sessão de trabalho no ALC 2.0. Ele substitui a necessidade de o Caio reexplicar o projeto a cada nova conversa. É o ponto de entrada único para qualquer agente ou assistente que interaja com este repositório.
@@ -162,17 +162,17 @@ BOUNDARY = VERIFICAR TAG alc-pause-01 ANTES DE EXECUTAR
 
 ---
 
-### 3.5 Estado Atualizado Pós-Retomada Linux Mint (v1.2) [CONFIRMADO]
+### 3.5 Estado Atualizado Pós-Retomada Linux Mint (v1.3) [CONFIRMADO]
 
 | Item | Valor / Status Real |
 | :--- | :--- |
 | **Host e Hardware Real** | `caio-B75` — Linux Mint 22.3 (Zena), `Intel(R) Core(TM) i5-3470 CPU @ 3.20GHz` (`4` cores), `12 GB` RAM (`11 GiB` utilizável) |
-| **Branch Ativa** | `feat/hybrid-and-query-engine` (criada a partir da tag congelada e intacta `alc-pause-01` em `01b8a89a`) |
-| **Bancos Ativos (Docker)** | PostgreSQL 16 (`pgvector/pgvector:pg16`: `7.984` CoreRecords, `24.131` vetores `intfloat/multilingual-e5-small` spec `bbb4dcab...`) + Neo4j 5.24 (`24.337` nós, `29.121` relações) + ALC Explorer V0 (`127.0.0.1:8765`) |
-| **Gate `G-MVP-SEMANTIC-QUALITY-01`** | `CLOSED / ACCEPTED` (`555` temas automáticos, `610` queries locais read-only, `Recall@1 = 82.0%`, `Recall@5 = 90.0%`, `MRR = 0.8483`, `p50 = 100.81 ms`; evidências em `01_congelado/docs/evidence/quality_01/`) |
-| **Bloco Atual (P03 + P04 + P05)** | **P03** (`baseline_v1_segmented.json`) concluído; **P04** (`HybridRecordReader` RRF Full-Text + `pgvector`) e **P05** (`QueryEngine` mínimo Fase 6A) implementados em `src/query/`, finalizando ajuste de fixture `alc:v1:...` nos testes unitários e benchmark comparativo (`scripts/eval_hybrid_vs_baseline.py`) |
-| **Validação Automatizada** | `make validate` ativo via `01_congelado/.venv` (`requirements-linux.lock`) — nunca invocar `pytest` global do sistema |
-| **Próximas Fases** | Fechar P04/P05 (`make validate` verde + commit) → Onda 1 de Ingestão Contínua (`Google Keep` — `parser_ready`) → demais fontes (`WhatsApp`, `Facebook Messenger`, `iDailyDiary`, poemas/diários) → `EvidenceEngine` (Fase 4) → `HypothesisEngine` (Fase 7) → `ProductEngine` Obsidian (Fase 8) |
+| **Branch Ativa e Checkpoint** | `feat/hybrid-and-query-engine` (`HEAD` após `91aae57`), mantendo intacta a tag congelada `alc-pause-01` (`01b8a89a`) |
+| **Bancos Ativos (Docker)** | PostgreSQL 16 (`pgvector/pgvector:pg16`, Flyway `V1`–`V5`): **`10.860` CoreRecords** (`6.178` `chatgpt`, `1.806` `daylio`, `2.876` `googlekeep`) + tabela derivada FTS/GIN (`public.core_record_fts` com trigger automático) + Neo4j 5.24 (`24.337` nós, `29.121` relações) + ALC Explorer V0 (`127.0.0.1:8765`) |
+| **Cobertura Semântica Atual** | `7.982` registros cobertos por `24.131` vetores (`intfloat/multilingual-e5-small` local, spec `bbb4dcab...`); **`2.876` registros novos do `googlekeep` aguardando backfill incremental de embeddings** (`2` registros históricos sem texto) |
+| **Gates e Camada de Consulta Concluídos** | `G-MVP-SEMANTIC-QUALITY-01` (`CLOSED / ACCEPTED`: `555` temas automáticos, `610` queries, `Recall@1 = 82.0%`, `Recall@5 = 90.0%`, `MRR = 0.8483`); **P03–P06 concluídos (`91aae57`)**: `HybridRecordReader` (RRF FTS+GIN + `pgvector`), `GraphRecordReader` (Neo4j read-only), `QueryEngine` (Fases 6A/6B) e filtro reutilizável de ruído meta-técnico ALC |
+| **Validação Automatizada** | `make validate` ativo via `01_congelado/.venv` (`requirements-linux.lock` — **`341 passed, 14 skipped`**); nunca invocar `pytest` global do sistema |
+| **Próximas Fases na Fila** | Backfill incremental de embeddings dos `2.876` registros do `googlekeep` + atualização de `docs/CORPUS_INGESTION_STATUS.md` → próximas fontes (`WhatsApp`, `Facebook Messenger`, `iDailyDiary`, poemas/diários) → `EvidenceEngine` (Fase 4) → `HypothesisEngine` (Fase 7) → `ProductEngine` Obsidian (Fase 8) |
 ---
 
 ## PARTE IV — REGRAS INEGOCIÁVEIS DE OPERAÇÃO
@@ -498,7 +498,7 @@ Todas as afirmações sem tag são `[CONFIRMADO]` por terem fonte explícita cit
 [ ] 3. docs/OPERATIONAL_RUNBOOK.md foi consultado para cold-resume.
 
 [ ] 4. ROADMAP.md foi consultado para o estado real das fases
-       e o próximo gate (Busca Híbrida + QueryEngine).
+       (P03-P06 concluídos; fila atual: backfill Google Keep + EvidenceEngine).
 
 [ ] 5. docs/GOVERNANCE_LOG.md foi consultado para qualquer
        decisão material relevante à sessão atual.
@@ -525,6 +525,6 @@ Todas as afirmações sem tag são `[CONFIRMADO]` por terem fonte explícita cit
 
 ---
 
-*Documento gerado em 2026-11-28 e atualizado em 2026-11-30 (v1.2 — restauração integral das 9 partes, ritmo por blocos verticais §1.3, economia de cota CLI §4.8, preservação dos 10 Eixos e estado P03/P04/P05 na branch feat/hybrid-and-query-engine).* 
+*Documento gerado em 2026-11-28 e atualizado em 2026-11-30 (v1.3 — restauração integral das 9 partes, ritmo por blocos verticais §1.3, economia de cota CLI §4.8, preservação dos 10 Eixos, fechamento P03–P06 em 91aae57 e ingestão de 2.876 notas do Google Keep totalizando 10.860 CoreRecords).*
 
 *Fontes consultadas: `01_congelado/README.md`, `01_congelado/BLUEPRINT.md` (v2.2), `01_congelado/AGENTS.md`, `01_congelado/ROADMAP.md`, `01_congelado/docs/GOVERNANCE_LOG.md` (87 entradas, até 2026-09-06).*
