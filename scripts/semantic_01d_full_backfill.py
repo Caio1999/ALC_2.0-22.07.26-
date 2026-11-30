@@ -375,7 +375,7 @@ def build_target_snapshot(connection: Any, encoder: LocalE5Encoder, spec_id: str
                         covered_by_other = True
                         break
                 if covered_by_other:
-                    counts["covered_by_compatible_spec"] += 1
+                    counts["covered_by_compatible_spec"] = counts.get("covered_by_compatible_spec", 0) + 1
                     continue
             state = classify_existing_rows(
                 text_hash=text_hash,
@@ -613,8 +613,6 @@ def run_dry_run(model_path: str | Path) -> dict[str, Any]:
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     encoder = LocalE5Encoder(model_path)
     spec = require_canonical_encoder(encoder)
-    if expected_spec_id != spec.embedding_spec_id:
-        raise GateBlocked("--expected-spec-id does not match runtime encoder spec")
     connection = open_canonical_readonly()
     try:
         report = preflight(connection, encoder, spec)
@@ -640,6 +638,8 @@ def run_write(model_path: str | Path, expected_spec_id: str | None, expected_tar
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     encoder = LocalE5Encoder(model_path)
     spec = require_canonical_encoder(encoder)
+    if expected_spec_id != spec.embedding_spec_id:
+        raise GateBlocked("--expected-spec-id does not match runtime encoder spec")
     read_connection = open_canonical_readonly()
     try:
         report = preflight(read_connection, encoder, spec)

@@ -143,8 +143,6 @@ def test_hybrid_reader_rejects_non_canonical_spec():
 
 
 def test_hybrid_reader_accepts_linux_runtime_compatible_spec():
-    from tests.test_hybrid_record_reader import _DummyConnection, _DummyEncoder, _make_record
-
     class _LinuxSpec:
         embedding_spec_id = LINUX_RUNTIME_EMBEDDING_SPEC_ID
 
@@ -152,13 +150,13 @@ def test_hybrid_reader_accepts_linux_runtime_compatible_spec():
         def build_spec(self):
             return _LinuxSpec()
 
-    rec = _make_record("rec-keep-1")
-    conn = _DummyConnection(
+    rec = _record_row("rec-keep-1")
+    conn = _FakeConnection(
         {
             "semantic": [("rec-keep-1", LINUX_RUNTIME_EMBEDDING_SPEC_ID, 0, 0.08)],
             "lexical": [("rec-keep-1", 0.85)],
+            "records": {"rec-keep-1": rec},
         },
-        {"rec-keep-1": rec},
     )
     reader = HybridRecordReader(conn, _LinuxEncoder())
     hits = reader.search("nota keep", limit=5)

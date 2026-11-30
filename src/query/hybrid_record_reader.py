@@ -214,7 +214,7 @@ class HybridRecordReader:
         rec_id, spec_id, chunk_idx, dist = vals
         if not isinstance(rec_id, str) or not rec_id:
             raise ValueError("invalid core_record_id in semantic row")
-        if spec_id != CANONICAL_EMBEDDING_SPEC_ID:
+        if spec_id not in COMPATIBLE_EMBEDDING_SPEC_IDS:
             raise ValueError("non-canonical embedding spec in semantic row")
         if isinstance(chunk_idx, bool) or not isinstance(chunk_idx, int) or chunk_idx < 0:
             raise ValueError("invalid chunk_index in semantic row")

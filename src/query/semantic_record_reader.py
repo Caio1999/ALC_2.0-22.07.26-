@@ -173,7 +173,7 @@ class SemanticRecordReader:
         core_record_id, embedding_spec_id, chunk_index, token_start, token_end, distance = values
         if not isinstance(core_record_id, str) or not core_record_id:
             raise ValueError("semantic search returned an invalid core_record_id")
-        if embedding_spec_id != CANONICAL_EMBEDDING_SPEC_ID:
+        if embedding_spec_id not in COMPATIBLE_EMBEDDING_SPEC_IDS:
             raise ValueError("semantic search returned a non-canonical embedding spec")
         for name, value in (
             ("chunk_index", chunk_index),

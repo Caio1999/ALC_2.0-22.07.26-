@@ -295,4 +295,4 @@ def test_search_accepts_linux_runtime_compatible_spec(monkeypatch, factual_recor
     hits = reader.search("lookup", limit=5)
     assert len(hits) == 1
     assert hits[0].embedding_spec_id == LINUX_RUNTIME_EMBEDDING_SPEC_ID
-    assert cursor.executed[-1][1][1] == list(COMPATIBLE_EMBEDDING_SPEC_IDS)
+    assert cursor.execute_calls[-1][1][1] == list(COMPATIBLE_EMBEDDING_SPEC_IDS)
