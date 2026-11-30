@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from src.query.hybrid_record_reader import HybridRecordReader
-from src.query.semantic_record_reader import CANONICAL_EMBEDDING_SPEC_ID
+from src.query.semantic_record_reader import CANONICAL_EMBEDDING_SPEC_ID, COMPATIBLE_EMBEDDING_SPEC_IDS, LINUX_RUNTIME_EMBEDDING_SPEC_ID
 
 
 class _DummySpec:
@@ -140,3 +140,27 @@ def test_hybrid_reader_rejects_non_canonical_spec():
     reader = HybridRecordReader(conn, _BadEncoder())
     with pytest.raises(ValueError, match="canonical semantic spec"):
         reader.search("teste")
+
+
+def test_hybrid_reader_accepts_linux_runtime_compatible_spec():
+    from tests.test_hybrid_record_reader import _DummyConnection, _DummyEncoder, _make_record
+
+    class _LinuxSpec:
+        embedding_spec_id = LINUX_RUNTIME_EMBEDDING_SPEC_ID
+
+    class _LinuxEncoder(_DummyEncoder):
+        def build_spec(self):
+            return _LinuxSpec()
+
+    rec = _make_record("rec-keep-1")
+    conn = _DummyConnection(
+        {
+            "semantic": [("rec-keep-1", LINUX_RUNTIME_EMBEDDING_SPEC_ID, 0, 0.08)],
+            "lexical": [("rec-keep-1", 0.85)],
+        },
+        {"rec-keep-1": rec},
+    )
+    reader = HybridRecordReader(conn, _LinuxEncoder())
+    hits = reader.search("nota keep", limit=5)
+    assert len(hits) == 1
+    assert hits[0].embedding_spec_id == LINUX_RUNTIME_EMBEDDING_SPEC_ID

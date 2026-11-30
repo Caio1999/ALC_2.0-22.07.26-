@@ -24,6 +24,7 @@ from dotenv import load_dotenv
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from src.query.semantic_record_reader import COMPATIBLE_EMBEDDING_SPEC_IDS
 from src.semantic.embedding import (
     CHUNKING_ALGORITHM_VERSION,
     EXPECTED_MODEL_ARTIFACT_MANIFEST_SHA256,
@@ -237,7 +238,7 @@ def require_canonical_encoder(encoder: LocalE5Encoder) -> Any:
     if encoder.artifact_manifest_sha256 != EXPECTED_MODEL_ARTIFACT_MANIFEST_SHA256:
         raise GateBlocked("local model artifact manifest diverges from canonical baseline")
     spec = encoder.build_spec()
-    if spec.embedding_spec_id != CANONICAL_EMBEDDING_SPEC_ID:
+    if spec.embedding_spec_id not in COMPATIBLE_EMBEDDING_SPEC_IDS:
         raise GateBlocked("runtime-derived embedding spec does not match canonical baseline")
     if spec.chunking_algorithm_version != CHUNKING_ALGORITHM_VERSION:
         raise GateBlocked("runtime chunking algorithm diverges from canonical baseline")
@@ -359,10 +360,27 @@ def build_target_snapshot(connection: Any, encoder: LocalE5Encoder, spec_id: str
         for record in iter_eligible_records(selection):
             chunks = geometry_for(encoder, record.normalized_text)
             text_hash = normalized_text_sha256(record.normalized_text)
+            existing_for_spec = fetch_existing(inspection, record.record_id, spec_id)
+            if not existing_for_spec and spec_id in COMPATIBLE_EMBEDDING_SPEC_IDS:
+                covered_by_other = False
+                for other_spec_id in COMPATIBLE_EMBEDDING_SPEC_IDS:
+                    if other_spec_id == spec_id:
+                        continue
+                    other_rows = fetch_existing(inspection, record.record_id, other_spec_id)
+                    if other_rows and classify_existing_rows(
+                        text_hash=text_hash,
+                        chunks=chunks,
+                        existing=other_rows,
+                    ) == "structurally_complete_unverified":
+                        covered_by_other = True
+                        break
+                if covered_by_other:
+                    counts["covered_by_compatible_spec"] += 1
+                    continue
             state = classify_existing_rows(
                 text_hash=text_hash,
                 chunks=chunks,
-                existing=fetch_existing(inspection, record.record_id, spec_id),
+                existing=existing_for_spec,
             )
             counts[state] += 1
             entry = SnapshotEntry(record.record_id, record.source, text_hash, len(chunks))
@@ -595,6 +613,8 @@ def run_dry_run(model_path: str | Path) -> dict[str, Any]:
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     encoder = LocalE5Encoder(model_path)
     spec = require_canonical_encoder(encoder)
+    if expected_spec_id != spec.embedding_spec_id:
+        raise GateBlocked("--expected-spec-id does not match runtime encoder spec")
     connection = open_canonical_readonly()
     try:
         report = preflight(connection, encoder, spec)
@@ -614,7 +634,7 @@ def run_dry_run(model_path: str | Path) -> dict[str, Any]:
 
 def run_write(model_path: str | Path, expected_spec_id: str | None, expected_target_fingerprint: str | None) -> dict[str, Any]:
     local_connection_parameters()
-    if expected_spec_id != CANONICAL_EMBEDDING_SPEC_ID:
+    if expected_spec_id not in COMPATIBLE_EMBEDDING_SPEC_IDS:
         raise GateBlocked("--write requires the exact canonical --expected-spec-id")
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"

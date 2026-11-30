@@ -8,6 +8,8 @@ from src.core.schema_models import CoreRecord
 from src.query import semantic_record_reader
 from src.query.semantic_record_reader import (
     CANONICAL_EMBEDDING_SPEC_ID,
+    COMPATIBLE_EMBEDDING_SPEC_IDS,
+    LINUX_RUNTIME_EMBEDDING_SPEC_ID,
     SemanticRecordReader,
     SemanticSearchHit,
 )
@@ -172,9 +174,9 @@ def test_search_defaults_to_ten_and_uses_query_encoding_and_pgvector(monkeypatch
     assert reader.postgres_connection.rollback_calls == 0
     assert reader.encoder.queries == ["lookup"]
     assert reader.encoder.passage_calls == 0
-    assert params == ("[0.100000001,0.200000003]", CANONICAL_EMBEDDING_SPEC_ID, 10)
+    assert params == ("[0.100000001,0.200000003]", list(COMPATIBLE_EMBEDDING_SPEC_IDS), 10)
     assert "embedding <=> %s::vector" in query
-    assert "embedding_spec_id = %s" in query
+    assert "embedding_spec_id = ANY(%s)" in query
     assert "MATERIALIZED" in query
     assert "LIMIT %s" in query
     assert cursor.closed is True
@@ -280,3 +282,17 @@ def test_sql_declares_deterministic_distance_id_and_chunk_tie_breaking(monkeypat
     reader.search("query")
     query = " ".join(cursor.execute_calls[0][0].split())
     assert "ORDER BY cosine_distance ASC, core_record_id ASC, chunk_index ASC" in query
+
+
+def test_search_accepts_linux_runtime_compatible_spec(monkeypatch, factual_record):
+    rows = [(factual_record.id, LINUX_RUNTIME_EMBEDDING_SPEC_ID, 0, 0, 12, 0.15)]
+    reader, cursor, _ = make_reader(
+        monkeypatch,
+        rows=rows,
+        records={factual_record.id: factual_record},
+        spec_id=LINUX_RUNTIME_EMBEDDING_SPEC_ID,
+    )
+    hits = reader.search("lookup", limit=5)
+    assert len(hits) == 1
+    assert hits[0].embedding_spec_id == LINUX_RUNTIME_EMBEDDING_SPEC_ID
+    assert cursor.executed[-1][1][1] == list(COMPATIBLE_EMBEDDING_SPEC_IDS)

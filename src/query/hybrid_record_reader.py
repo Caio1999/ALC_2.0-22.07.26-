@@ -11,6 +11,7 @@ from src.core.schema_models import CoreRecord
 from src.query.core_record_reader import CoreRecordReader
 from src.query.semantic_record_reader import (
     CANONICAL_EMBEDDING_SPEC_ID,
+    COMPATIBLE_EMBEDDING_SPEC_IDS,
     SemanticRecordReader,
 )
 from src.semantic.embedding import LocalE5Encoder, vector_literal
@@ -45,7 +46,7 @@ class HybridRecordReader:
             chunk_index,
             embedding <=> %s::vector AS cosine_distance
         FROM public.core_record_embeddings
-        WHERE embedding_spec_id = %s
+        WHERE embedding_spec_id = ANY(%s)
         ORDER BY cosine_distance ASC, core_record_id ASC, chunk_index ASC
         LIMIT %s
     """
@@ -110,7 +111,7 @@ class HybridRecordReader:
     ) -> list[HybridSearchHit]:
         query = SemanticRecordReader._validate_query(query)
         SemanticRecordReader._validate_limit(limit)
-        if self.encoder.build_spec().embedding_spec_id != CANONICAL_EMBEDDING_SPEC_ID:
+        if self.encoder.build_spec().embedding_spec_id not in COMPATIBLE_EMBEDDING_SPEC_IDS:
             raise ValueError("encoder embedding spec does not match the canonical semantic spec")
 
         pool = candidate_pool if candidate_pool is not None else max(limit * 5, 50)
@@ -124,7 +125,7 @@ class HybridRecordReader:
             try:
                 cursor.execute(
                     self._SEMANTIC_SQL,
-                    (query_vector, CANONICAL_EMBEDDING_SPEC_ID, pool * 3),
+                    (query_vector, list(COMPATIBLE_EMBEDDING_SPEC_IDS), pool * 3),
                 )
                 sem_rows = cursor.fetchall()
             finally:

@@ -15,6 +15,13 @@ from src.semantic.embedding import LocalE5Encoder, vector_literal
 CANONICAL_EMBEDDING_SPEC_ID = (
     "bbb4dcab20c43c6e4d87b2a50b4224831da314f336b3ae28bfbae1311d1c33b2"
 )
+LINUX_RUNTIME_EMBEDDING_SPEC_ID = (
+    "6b270b5fe050c39a2530984e1c47e0f603446ceff7b50489c2ffbea3bd818ce9"
+)
+COMPATIBLE_EMBEDDING_SPEC_IDS = (
+    CANONICAL_EMBEDDING_SPEC_ID,
+    LINUX_RUNTIME_EMBEDDING_SPEC_ID,
+)
 
 
 @dataclass(frozen=True)
@@ -46,7 +53,7 @@ class SemanticRecordReader:
                 token_end,
                 embedding <=> %s::vector AS cosine_distance
             FROM public.core_record_embeddings
-            WHERE embedding_spec_id = %s
+            WHERE embedding_spec_id = ANY(%s)
         )
         SELECT
             core_record_id,
@@ -76,7 +83,7 @@ class SemanticRecordReader:
         try:
             cursor.execute(
                 self._SEARCH_SQL,
-                (query_vector, CANONICAL_EMBEDDING_SPEC_ID, limit),
+                (query_vector, list(COMPATIBLE_EMBEDDING_SPEC_IDS), limit),
             )
             rows = cursor.fetchall()
         finally:
@@ -134,7 +141,7 @@ class SemanticRecordReader:
             raise ValueError(f"limit must be between 1 and {cls._MAX_LIMIT}")
 
     def _validate_canonical_spec(self) -> None:
-        if self.encoder.build_spec().embedding_spec_id != CANONICAL_EMBEDDING_SPEC_ID:
+        if self.encoder.build_spec().embedding_spec_id not in COMPATIBLE_EMBEDDING_SPEC_IDS:
             raise ValueError("encoder embedding spec does not match the canonical semantic spec")
 
     @staticmethod
