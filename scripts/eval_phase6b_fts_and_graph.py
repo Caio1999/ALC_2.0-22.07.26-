@@ -73,6 +73,7 @@ def _postgres_count(connection) -> int:
         return int(cursor.fetchone()[0])
     finally:
         cursor.close()
+        connection.rollback()
 
 
 def _neo4j_count(driver) -> int:
@@ -117,6 +118,7 @@ def main() -> int:
             lexical_reader.search(query, limit=5, candidate_pool=25)
             lexical_ms.append((time.perf_counter() - started) * 1000)
 
+        postgres.rollback()
         hybrid_ms: list[float] = []
         hybrid_reader = HybridRecordReader(
             postgres,
@@ -129,6 +131,7 @@ def main() -> int:
             hybrid_reader.search(query, limit=5, candidate_pool=25)
             hybrid_ms.append((time.perf_counter() - started) * 1000)
 
+        postgres.rollback()
         entity_name, relation_type = _sample_graph_terms(driver)
         engine = QueryEngine(postgres, _SpecOnlyEncoder(), neo4j_driver=driver)
         entity_response = engine.by_entity(entity_name, limit=10)

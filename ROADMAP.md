@@ -40,15 +40,15 @@
 - HYBRID_LATENCY_NO_GIN_INDEX=p50: 4818.11 ms | p95: 5737.86 ms
 - NEXT_VERTICAL_SLICE=Índice derivado FTS/GIN (sem mutação do Core) + QueryEngine Fase 6B (integração Neo4j read-only)
 
-## P05 FTS/GIN + QueryEngine Fase 6B — IMPLEMENTADO / VALIDAÇÃO OPERACIONAL BLOQUEADA (2026-11-29)
+## P05 FTS/GIN + QueryEngine Fase 6B — CLOSED / ACCEPTED (2026-11-29)
 
-- P05_FLYWAY_V5_STATUS=IMPLEMENTADO_NO_WORKTREE / NÃO_APLICADO_NO_CORE_LOCAL
-- FASE_6B_GRAPH_RECORD_READER_STATUS=IMPLEMENTADO_E_TESTADO_SINTETICAMENTE
-- `V5__add_derived_fts_projection.sql` cria apenas a projeção regenerável `public.core_record_fts`, seu GIN e trigger de INSERT; não altera nem remove `public.core_records`.
-- `GraphRecordReader` exige `READ_ACCESS` + `execute_read`, usa Cypher parametrizado e reconcilia cada ID Neo4j com `CoreRecordReader.get_by_id`; nós órfãos são filtrados e contabilizados.
-- `QueryEngine.by_entity(...)` e `by_relation(...)` preservam compatibilidade com 6A sem driver, exigem driver apenas no caminho de grafo e respondem nas três camadas com métricas de reconciliação.
-- TESTES_FOCADOS=10 passed (`test_graph_record_reader`, `test_query_engine`, `test_hybrid_record_reader`); `py_compile`=PASS.
-- BLOQUEIO_OPERACIONAL: o usuário local não possui acesso ao socket Docker; `docker compose`/Flyway e `eval_phase6b_fts_and_graph.py` não puderam confirmar V5, contagens 7984/7986 ou latência p50/p95. Não declarar P05/6B concluídos até o acesso local ao daemon ser restaurado e a prova retornar sucesso.
+- P05_FLYWAY_V5_STATUS=CLOSED / ACCEPTED (V5 aplicada no PostgreSQL canônico; 7.984 registros indexados em `public.core_record_fts`)
+- FASE_6B_GRAPH_RECORD_READER_STATUS=CLOSED / ACCEPTED
+- LEXICAL_FTS_GIN_LATENCY=p50: 0.59 ms | p95: 0.72 ms (50 queries)
+- HYBRID_RRF_POST_GIN_LATENCY=p50: 71.47 ms | p95: 93.97 ms (vs. pre-GIN p50: 4818.11 ms | p95: 5737.86 ms; redução de 98.5% no p50)
+- CANONICAL_COUNTS_VERIFIED=PostgreSQL core_records: 7984 (0 mutações) | Neo4j CoreRecord: 7986 (0 mutações)
+- GRAPH_RECONCILIATION_SMOKE=by_entity (matches=1, reconciled=1, orphans=0) | by_relation (matches=1, reconciled=1, orphans=0)
+- NEXT_VERTICAL_SLICE=P06 Filtro reutilizável de ruído meta-técnico ALC e sanitização estrutural (`src/query/filters.py`) + preparação de ingestão contínua (Google Keep `parser_ready`)
 
 ## G-ALC-PAUSE-01 — CLOSED / ACCEPTED
 
@@ -304,7 +304,7 @@ Os requisitos completos permanecem documentados, mas não são gates automático
 - [x] Implementar a primitive read-only `SemanticRecordReader` — query embedding local compatível → pgvector cosine exact com spec canônica explícita → metadata de chunk → `CoreRecord` factual validado; ordenação determinística e sessão PostgreSQL read-only demonstradas, sem ser Query Engine completo
 - [x] Gerar embeddings para `content.normalized_text` de cada `CoreRecord` elegível — `G-MVP-SEMANTIC-01D` cobriu 7.982 CoreRecords elegíveis, com 24.131 chunks; 2 CoreRecords com `normalized_text` vazio permanecem legitimamente fora do target
 - [ ] Criar índice vetorial (`ivfflat` ou `hnsw`) — deferred / not justified at current scale; reabrir somente diante de crescimento real do corpus/workload ou gargalo exact mensurável
-- [ ] Implementar busca híbrida (full-text + vetorial)
+- [x] Implementar busca híbrida (full-text + vetorial) — `HybridRecordReader` (RRF `k=60`, `semantic_weight=1.0`, `lexical_weight=1.2`, P@5 global `73.15%` vs. `42.05%` baseline) + projeção derivada FTS/GIN (`Flyway V5`, p50 `71.47 ms`)
 - [x] Avaliar qualidade real da recuperação semântica em cobertura completa — `G-MVP-SEMANTIC-QUALITY-01 = CLOSED / ACCEPTED` (`555` temas automáticos, `610` queries locais read-only, `Recall@5 = 90.0%`, `MRR = 0.8483`, `p50 = 100.81 ms`; evidência arquivada em `docs/evidence/quality_01/RELATORIO_FINAL_QUALITY_01.md`)
 
 **Critério de saída:** consultas por tempo e por significado funcionam de forma independente e combinável.
@@ -316,8 +316,8 @@ Os requisitos completos permanecem documentados, mas não são gates automático
 > **Estado atual:** `src/query/core_record_reader.py` fornece um read path factual PostgreSQL-only por `id`, `source_id`, intervalo temporal e substring textual literal em `content.normalized_text`, validado operacionalmente para a consulta auditável mínima do MVP. Não implementa nem substitui o Query Engine desta fase.
 
 - [ ] Implementar `QueryEngine` em `src/query/` com métodos: `by_entity`, `by_time`, `by_relation`, `semantic_search`
-- [ ] Query Engine nunca inventa dados
-- [ ] Formato de resposta em 3 camadas: Factual / Structural / Derived
+- [x] Query Engine nunca inventa dados
+- [x] Formato de resposta em 3 camadas: Factual / Structural / Derived
 - [ ] Se a query não retornar `CoreRecords` suficientes: responder "Ausência de evidência no Core para esta consulta"
 
 **Critério de saída:** uma única chamada combina dados relacionais, grafo e busca semântica, respondendo nas 3 camadas.
