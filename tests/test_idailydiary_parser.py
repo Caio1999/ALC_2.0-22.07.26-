@@ -1,50 +1,75 @@
-"""Testes unitários determinísticos para o IDailyDiaryParser (Onda 2 — P09)."""
+"""Testes unitários do parser e extrator RapidOCR PP-OCRv4 do iDailyDiary (P09)."""
 from __future__ import annotations
 
 import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from src.core.schema_models import CoreRecord
-from src.parser.base import BaseParser
+from PIL import Image
+
+import scripts.extract_idailydiary_ocr as ocr_mod
+from src.core.versioning import IdentityMode
 from src.parser.idailydiary_parser import IDailyDiaryParser
 
 
-def test_idailydiary_parser_implements_base_parser(tmp_path: Path) -> None:
-    manifest = {
-        "source": "idailydiary",
-        "records": [
+def test_idailydiary_dedup_and_dates(tmp_path: Path) -> None:
+    manifest = tmp_path / "ocr_extracted.json"
+    manifest.write_text(
+        json.dumps(
             {
-                "filename": "07.09.20 - 1.png",
-                "image_sha256": "a" * 64,
-                "mtime_iso": "2020-09-07T12:00:00+00:00",
-                "ocr_text": (
-                    "File Edit View\n"
-                    "Monday, September 7, 2020 (Today) - Page 1\n"
-                    "08:09 Hoje comecei um novo caderno de reflexões.\n"
-                ),
-            },
-            {
-                "filename": "Capture30-07-2018-02.35.59.jpg",
-                "image_sha256": "d" * 64,
-                "mtime_iso": "2018-07-30T05:35:59+00:00",
-                "ocr_text": "[OCR_UNREADABLE: Capture30-07-2018-02.35.59.jpg (UnidentifiedImageError)]",
-            },
-        ],
-    }
-    (tmp_path / "ocr_extracted.json").write_text(
-        json.dumps(manifest, ensure_ascii=False), encoding="utf-8"
+                "engine": "rapidocr-onnxruntime:pp-ocrv4",
+                "records": [
+                    {
+                        "filename": "a_first.jpg",
+                        "image_sha256": "sha_dup_1",
+                        "ocr_text": "Monday, October 15, 2018\n09:30 Reflexão matinal importante.",
+                    },
+                    {
+                        "filename": "b_copy.jpg",
+                        "image_sha256": "sha_dup_1",
+                        "ocr_text": "Monday, October 15, 2018\n09:30 Reflexão matinal importante.",
+                    },
+                    {
+                        "filename": "pt_entry.png",
+                        "image_sha256": "sha_pt_2",
+                        "ocr_text": "segunda-feira, 20 de maio de 2019\n14:15 Texto em português.",
+                    },
+                    {
+                        "filename": "Capture30-07-2018-02.35.59.jpg",
+                        "image_sha256": "sha_bad_3",
+                        "ocr_text": "[OCR_UNREADABLE:0]",
+                    },
+                ],
+            }
+        ),
+        encoding="utf-8",
     )
-
     parser = IDailyDiaryParser()
-    assert isinstance(parser, BaseParser)
+    ts_ing = datetime(2026, 12, 3, 12, 0, tzinfo=timezone.utc)
+    v4 = parser.build_v4_records(str(manifest), ingestion_timestamp=ts_ing)
+    assert len(v4) == 2
+    assert v4[0].candidate.identity.mode is IdentityMode.LOGICAL
+    assert v4[0].candidate.identity.source_item_id == "idailydiary:sha_dup_1"
+    assert v4[0].candidate.source_state["aliases"] == ["a_first.jpg", "b_copy.jpg"]
+    assert v4[0].candidate.record_state["timestamp"] == "2018-10-15T09:30:00+00:00"
+    assert v4[1].candidate.record_state["timestamp"] == "2019-05-20T14:15:01+00:00"
+    recs = parser.parse(str(manifest))
+    assert len(recs) == 2
+    assert recs[0].provenance.parser_version == "2.0.0"
 
-    records = parser.parse(str(tmp_path))
-    assert len(records) == 1
-    rec = records[0]
-    assert isinstance(rec, CoreRecord)
-    assert rec.source == "idailydiary"
-    assert rec.type == "DIARY_ENTRY"
-    assert rec.timestamp == datetime(2020, 9, 7, 8, 9, 0, tzinfo=timezone.utc)
-    assert "Hoje comecei um novo caderno de reflexões." in rec.content.normalized_text
-    assert not rec.content.normalized_text.startswith("File Edit View")
+
+def test_spatial_chrome_filter(monkeypatch) -> None:
+    def fake_engine(arr):
+        return (
+            [
+                ([[10, 5], [120, 5], [120, 20], [10, 20]], "iDailyDiary"),
+                ([[50, 150], [400, 150], [400, 180], [50, 180]], "Texto real do diário"),
+                ([[10, 980], [100, 980], [100, 995], [10, 995]], "Ready"),
+            ],
+            None,
+        )
+
+    monkeypatch.setattr(ocr_mod, "_get_ocr_engine", lambda: fake_engine)
+    img = Image.new("RGB", (1000, 1000), color=(255, 255, 255))
+    out = ocr_mod.extract_clean_text_from_image(img)
+    assert out == "Texto real do diário"
