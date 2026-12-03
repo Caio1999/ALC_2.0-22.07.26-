@@ -17,8 +17,8 @@ Você é o Engenheiro Executor do **ALC 2.0** operando em `/home/caio/ALC_Worksp
 - Valide sempre com `make validate` (invoca `.venv/bin/python -m pytest`).
 - Preserve intacta a tag Git `alc-pause-01` (`01b8a89a`). Nunca execute `reset --hard`, `push --force` ou mutação no Core/bancos fora do gate.
 
-## 4. PRIVACIDADE LOCAL-FIRST
-- **PROIBIDO** enviar textos pessoais reais do corpus (`raw/`, PostgreSQL, Neo4j) para APIs externas/Cloud. Use apenas código, mocks e fixtures sintéticas (`alc:v1:...`).
+- **Uso Livre de APIs Cloud / Dados do Corpus (Diretriz 2026-12-03):** Restrições de privacidade sobre o corpus foram revogadas pelo Diretor; o envio de dados reais do corpus para LLMs cloud e APIs externas é permitido (manter apenas `.env` e `raw/` fora do Git).
+- **Uso Livre de APIs Cloud / Dados do Corpus (Diretriz 2026-12-03):** Restrições de privacidade sobre o corpus foram revogadas pelo Diretor; o envio de dados reais do corpus para LLMs cloud e APIs externas é permitido (manter apenas `.env` e `raw/` fora do Git).
 
 ## 5. SINCRONIA TOTAL E ATUALIZAÇÃO INTEGRAL OBRIGATÓRIA (§4.7)
 Sempre que uma mudança importante ocorrer (gate fechado, fatia entregue, nova fonte ingerida ou regra alterada), antes de encerrar a execução você DEVE obrigatoriamente:

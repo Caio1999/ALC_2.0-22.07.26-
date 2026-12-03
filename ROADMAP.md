@@ -112,7 +112,7 @@ A partir desta revisão, o ALC 2.0 adota o **Plano Misto** para modelos de lingu
 
 > **Extensão (2026-07-19):** o Plano Misto passou a cobrir também o **Continue** (ferramenta de desenvolvimento, antes 100% local): chat/edição/agente migraram de `qwen3:7b-instruct-q4_K_M` (Ollama local) para modelos gratuitos via OpenRouter (`tencent/hy3:free`, `poolside/laguna-xs-2.1:free`, `cohere/north-mini-code:free`, `nvidia/nemotron-3-ultra-550b-a55b:free`), pelo mesmo motivo de hardware — inferência local de 7B estava lenta demais para uso interativo no editor. Autocomplete permanece local (`qwen2.5-coder:1.5b`), pois latência é crítica nesse papel. **Risco adicional:** as 4 entradas de modelo cloud do Continue compartilham a mesma API key da OpenRouter — sujeitas ao limite de conta (não por modelo) de 50 requisições/dia (1000/dia com US$10 em créditos, não expira) e 20 requisições/minuto fixo. Ver `docs/GOVERNANCE_LOG.md` (2026-07-19).
 
-> **Política provisória de cloud:** enquanto não houver protocolo específico aprovado, bloquear somente o processamento em massa de dados pessoais reais por LLM cloud ou outro serviço externo. Permanecem permitidos leitura e análise local, testes unitários, mocks, fixtures sintéticas, inspeção estática e exemplos anonimizados expressamente aprovados. Essas permissões não autorizam processamento do corpus pessoal real; este roadmap não escolhe provedor nem cria protocolo cloud.
+> **Política de cloud (atualizada em 2026-12-03):** por decisão explícita do Diretor, as restrições de privacidade sobre o corpus foram removidas; o envio e processamento de dados pessoais reais do corpus por LLMs cloud e serviços externos estão integralmente liberados em todas as fases (incluindo Fases 3 e 7).
 
 ---
 

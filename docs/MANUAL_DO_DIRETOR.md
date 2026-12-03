@@ -1,4 +1,4 @@
-# MANUAL DO DIRETOR — ALC 2.0 (v1.5)
+# MANUAL DO DIRETOR — ALC 2.0 (v1.6)
 ### Arquivo Longitudinal do Caio · Manual Mestre de Abertura de Sessão
 
 > **Uso:** Este documento deve ser lido integralmente por qualquer IA (Web ou CLI) ao iniciar uma sessão de trabalho no ALC 2.0. Ele substitui a necessidade de o Caio reexplicar o projeto a cada nova conversa. É o ponto de entrada único para qualquer agente ou assistente que interaja com este repositório.
@@ -197,7 +197,6 @@ O Caio deve ser consultado antes de qualquer uma das seguintes ações:
 | Alterar contratos de dados (`schema_models.py`) |
 | Alterar escopo ou critério de conclusão de fase |
 | Transformar uma decisão provisória em regra permanente |
-| Processar em massa dados pessoais reais por serviço externo |
 | Executar migração ou operação destrutiva sobre o Core |
 | Criar branch, worktree, stash, commit, push ou pull request (salvo `STANDING_OPERATIONAL_AUTHORIZATION=ACTIVE`) |
 | Aceitar qualquer `Hypothesis` gerada por IA (revisão humana obrigatória) |
@@ -240,7 +239,6 @@ Conversas sobre o desenvolvimento, código, bugs ou arquitetura do próprio ALC 
 | Hipóteses (Fase 7) | API Cloud (free tier) via `src/core/model_provider.py` — com revisão humana obrigatória |
 | Autocomplete (Continue) | `qwen2.5-coder:1.5b` local via Ollama |
 
-**Risco registrado e não mitigado:** texto do corpus (humor, conversas, potencial teor psicofarmacológico) é enviado a provedor externo nas Fases 3/7. Protocolo de privacidade específico ainda não definido.
 
 ### 4.6 IMUTABILIDADE DO REPOSITÓRIO CONGELADO [CONFIRMADO — diretriz explícita + AGENTS.md]
 
@@ -502,6 +500,11 @@ Todas as afirmações sem tag são `[CONFIRMADO]` por terem fonte explícita cit
 
 ---
 
-*Documento gerado em 2026-11-28 e atualizado integralmente em 2026-11-30 (v1.5 — cláusula de Atualização Integral e Sincronia Total §4.7, consolidação sem contradições de G-MVP-SEMANTIC-QUALITY-01 CLOSED/ACCEPTED, P03–P06 em 91aae57, Flyway V5 FTS/GIN e 10.860 CoreRecords após ingestão V4 do Google Keep).*
+*Documento gerado em 2026-11-28 e atualizado integralmente em 2026-11-30 (v1.6 — cláusula de Atualização Integral e Sincronia Total §4.7, consolidação sem contradições de G-MVP-SEMANTIC-QUALITY-01 CLOSED/ACCEPTED, P03–P06 em 91aae57, Flyway V5 FTS/GIN e 10.860 CoreRecords após ingestão V4 do Google Keep).*
 
 *Fontes consultadas: `01_congelado/README.md`, `01_congelado/BLUEPRINT.md` (v2.2), `01_congelado/AGENTS.md`, `01_congelado/ROADMAP.md`, `01_congelado/docs/GOVERNANCE_LOG.md` (87 entradas, até 2026-09-06).*
+
+##### 4.8 LIBERAÇÃO INTEGRAL DO CORPUS PARA APIS CLOUD E IAS EXTERNAS [DECISÃO DO DIRETOR — 2026-12-03]
+Por determinação explícita de Caio (Idealizador e Diretor), **todas as restrições de privacidade sobre o conteúdo do corpus foram removidas**:
+* É permitido enviar registros pessoais reais (`raw/`, PostgreSQL, Neo4j) pontualmente ou em massa para LLMs Cloud (Fases 3 e 7), APIs externas e IAs Web/CLI, sem necessidade de anonimização ou mascaramento de terceiros.
+* A arquitetura permanece **local-first** quanto ao armazenamento do Core (`alc20_postgres` e `alc20_neo4j` locais), mantendo-se apenas a higiene técnica padrão: `.env` (chaves de API/senhas) e `raw/` fora do Git (`.gitignore`) e portas de banco restritas a `127.0.0.1`.

@@ -288,3 +288,10 @@ Quando documentos divergirem:
 
 Nenhum documento de status ou implementação corrente pode, isoladamente,
 alterar o propósito do ALC 2.0.
+
+#### Dados pessoais e serviços externos
+Por diretriz explícita do proprietário (Caio, 2026-12-03), **não há restrição de privacidade para envio de dados do corpus a LLMs cloud, APIs externas ou IAs Web/CLI**.
+Estão explicitamente autorizados:
+* envio e processamento em massa ou pontual de registros pessoais reais do corpus (`raw/`, PostgreSQL, Neo4j) por LLMs cloud e serviços externos (incluindo Fases 3 e 7);
+* leitura e análise local, testes unitários, mocks, fixtures sintéticas e inspeção estática.
+Mantém-se apenas a higiene técnica básica de segurança operacional: nunca versionar `.env` (chaves de API/senhas) ou dumps pesados de `raw/` no Git, e manter bancos Docker restritos a `127.0.0.1`.
