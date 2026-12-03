@@ -32,4 +32,4 @@ ALC 2.0/products/
 # Sistema
 .DS_Store
 Thumbs.db
-*.log
+*.lograw/
