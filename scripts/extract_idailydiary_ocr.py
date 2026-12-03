@@ -1,11 +1,9 @@
-"""Extrator OCR paralelo e filtrado espacialmente (RapidOCR PP-OCRv4) para o iDailyDiary."""
+"""Extrator OCR RapidOCR PP-OCRv4 com upscale 2.5x, filtro espacial e segmentacao lexical PT/EN."""
 from __future__ import annotations
 
 import os
-os.environ["OMP_NUM_THREADS"] = "1"
-os.environ["OPENBLAS_NUM_THREADS"] = "1"
-os.environ["MKL_NUM_THREADS"] = "1"
-os.environ["ORT_INTRA_OP_NUM_THREADS"] = "1"
+for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "ORT_INTRA_OP_NUM_THREADS"):
+    os.environ[_k] = "1"
 
 import concurrent.futures
 import hashlib
@@ -21,65 +19,137 @@ import numpy as np
 from PIL import Image, UnidentifiedImageError
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
+PIPELINE_VER = "pp-ocrv4-up2.5-viterbi-v2"
 _OCR_ENGINE: Any = None
+_VOCAB: set[str] | None = None
+_VOCAB_1 = set("aeouéà")
 _CHROME_RE = re.compile(
     r"^(?:idailydiary|file|edit|view|insert|format|tools|help|search|spell|undo|redo|"
     r"cut|copy|paste|bold|italic|underline|font|size|color|align|bullet|number|"
     r"print|save|lock|today|previous|next|calendar|bookmarks|index|ready|ins|caps|num)$",
     re.IGNORECASE,
 )
+_PAGE_RE = re.compile(r"^[\W_A-Za-z]{0,4}Page\s*\d+\b.*$", re.IGNORECASE)
+
+
+def _get_vocab() -> set[str]:
+    global _VOCAB
+    if _VOCAB is None:
+        v = set(
+            "a e o u é à ao aos as os da de do das dos em no na nos nas um uma uns umas "
+            "me te se lhe nos vos ou ja já so só pra pro pros pras que com por para sem mas "
+            "nem pois bem mal sim nao não mg ml kg km h min seg sertralina rivotril melatonina "
+            "estavel estável otimo ótimo hoje ontem amanha amanhã agora depois antes tudo nada "
+            "algo alguem alguém ninguem ninguém muito muita muitos muitas pouco pouca poucos poucas "
+            "todo toda todos todas esse essa esses essas este esta estes estas isso isto aquilo "
+            "aqui ali lá cá onde quando como porque porquê quem qual quais page the sims".split()
+        )
+        dict_dir = Path("/usr/share/dict")
+        if dict_dir.exists():
+            for p in dict_dir.iterdir():
+                if p.is_file() and p.name != "README.select-wordlist":
+                    for line in p.read_text(encoding="utf-8", errors="ignore").splitlines():
+                        w = line.strip().lower()
+                        if len(w) >= 2 and w.isalpha():
+                            v.add(w)
+        _VOCAB = v
+    return _VOCAB
+
+
+def _split_glued(tok: str) -> str:
+    vocab = _get_vocab()
+    if len(tok) <= 4 or tok.lower() in vocab or not tok.isalpha():
+        return tok
+    low, n = tok.lower(), len(tok)
+    dp: list[tuple[float, int]] = [(-1e9, 0)] * (n + 1)
+    dp[0] = (0.0, 0)
+    for i in range(1, n + 1):
+        for j in range(max(0, i - 22), i):
+            sub = low[j:i]
+            L = len(sub)
+            if sub in vocab:
+                if L >= 3:
+                    sc = (L ** 1.55) - 0.8
+                elif L == 2:
+                    sc = 1.6
+                else:
+                    sc = 0.2 if sub in _VOCAB_1 else -5.0
+            else:
+                sc = -5.0 if L == 1 else -4.0 * L
+            if dp[j][0] + sc > dp[i][0]:
+                dp[i] = (dp[j][0] + sc, j)
+    parts: list[str] = []
+    idx = n
+    while idx > 0:
+        prev = dp[idx][1]
+        parts.append(tok[prev:idx])
+        idx = prev
+    return " ".join(reversed(parts))
+
+
+def polish_ocr_text(raw: str) -> str:
+    out: list[str] = []
+    for ln in raw.splitlines():
+        ln = ln.strip()
+        if not ln or _PAGE_RE.match(ln):
+            continue
+        ln = re.sub(r"([,;!?])([A-Za-zÀ-ÿ0-9])", r"\1 \2", ln)
+        ln = re.sub(r"([.:])([A-Za-zÀ-ÿ])", r"\1 \2", ln)
+        ln = re.sub(r"([a-záéíóúâêôãõç])([A-ZÁÉÍÓÚÂÊÔÃÕÇ])", r"\1 \2", ln)
+        ln = re.sub(r"([A-Za-zÀ-ÿ]{2,})(\d+)", r"\1 \2", ln)
+        ln = re.sub(r"(\d+)([A-Za-zÀ-ÿ]{2,})", r"\1 \2", ln)
+        ln = re.sub(r"(\d+)\s+(mg|ml|kg|km|h|min)\b", r"\1\2", ln, flags=re.IGNORECASE)
+        out.append(" ".join(_split_glued(t) for t in ln.split()))
+    return "\n".join(out).strip()
 
 
 def _get_ocr_engine() -> Any:
     global _OCR_ENGINE
     if _OCR_ENGINE is None:
         from rapidocr_onnxruntime import RapidOCR
-        _OCR_ENGINE = RapidOCR()
+        _OCR_ENGINE = RapidOCR(unclip_ratio=1.2)
     return _OCR_ENGINE
 
 
 def extract_clean_text_from_image(img: Image.Image) -> str:
-    arr = np.asarray(img.convert("RGB"))
-    h, w = arr.shape[:2]
-    if h == 0 or w == 0:
+    rgb = img.convert("RGB")
+    if rgb.width == 0 or rgb.height == 0:
         return "[OCR_UNREADABLE:0]"
-    result, _ = _get_ocr_engine()(arr)
-    if not result:
+    up = rgb.resize((int(rgb.width * 2.5), int(rgb.height * 2.5)), Image.Resampling.LANCZOS)
+    res, _ = _get_ocr_engine()(np.asarray(up))
+    if not res:
         return "[OCR_UNREADABLE:0]"
+    uw, uh = up.width, up.height
     kept: list[tuple[float, float, str]] = []
-    for item in result:
+    for item in res:
         box, txt = item[0], str(item[1]).strip()
         if not txt:
             continue
-        xs = [float(p[0]) for p in box]
-        ys = [float(p[1]) for p in box]
-        xc, yc = (sum(xs) / 4.0) / w, (sum(ys) / 4.0) / h
-        if yc < 0.045 or (yc < 0.088 and _CHROME_RE.match(txt)):
+        xs = [float(p[0]) / uw for p in box]
+        ys = [float(p[1]) / uh for p in box]
+        xc, yc = sum(xs) / 4.0, sum(ys) / 4.0
+        if yc < 0.045 or (yc < 0.088 and _CHROME_RE.match(txt)) or yc > 0.945:
             continue
-        if yc > 0.945:
+        if uw > 2000 and (xc < 0.19 or xc > 0.84) and re.fullmatch(r"\d{1,2}|[A-Za-zÀ-ÿ]{3}", txt):
             continue
-        if w > 900 and (xc < 0.19 or xc > 0.84) and re.fullmatch(r"\d{1,2}|[A-Za-zÀ-ÿ]{3}", txt):
-            continue
-        kept.append((min(ys), min(xs), txt))
+        kept.append((min(ys) * uh, min(xs) * uw, txt))
     if not kept:
         return "[OCR_UNREADABLE:0]"
     kept.sort(key=lambda t: (t[0], t[1]))
-    tol = max(10.0, h * 0.012)
-    lines: list[list[tuple[float, str]]] = []
+    tol = max(14.0, uh * 0.012)
+    lines: list[str] = []
     cur_y = kept[0][0]
-    cur_line: list[tuple[float, str]] = []
-    for y, x, txt in kept:
+    cur: list[tuple[float, str]] = []
+    for y, x, t in kept:
         if abs(y - cur_y) <= tol:
-            cur_line.append((x, txt))
+            cur.append((x, t))
         else:
-            lines.append(sorted(cur_line, key=lambda p: p[0]))
-            cur_y, cur_line = y, [(x, txt)]
-    if cur_line:
-        lines.append(sorted(cur_line, key=lambda p: p[0]))
-    clean = "\n".join(" ".join(t for _, t in ln) for ln in lines).strip()
-    if len(re.sub(r"\W+", "", clean)) < 3:
-        return f"[OCR_UNREADABLE:{len(clean)}]"
-    return clean
+            lines.append(" ".join(w for _, w in sorted(cur)))
+            cur_y, cur = y, [(x, t)]
+    if cur:
+        lines.append(" ".join(w for _, w in sorted(cur)))
+    clean = polish_ocr_text("\n".join(lines))
+    return f"[OCR_UNREADABLE:{len(clean)}]" if len(re.sub(r"\W+", "", clean)) < 3 else clean
 
 
 def _process_one(path_str: str) -> dict[str, Any]:
@@ -91,7 +161,27 @@ def _process_one(path_str: str) -> dict[str, Any]:
             txt = extract_clean_text_from_image(im)
     except (UnidentifiedImageError, OSError) as exc:
         txt = f"[OCR_UNREADABLE:{exc}]"
-    return {"filename": p.name, "image_sha256": sha, "mtime_iso": mtime_iso, "ocr_text": txt}
+    return {
+        "filename": p.name,
+        "image_sha256": sha,
+        "mtime_iso": mtime_iso,
+        "pipeline_version": PIPELINE_VER,
+        "ocr_text": txt,
+    }
+
+
+def _save_manifest(out_json: Path, records: list[dict[str, Any]]) -> None:
+    ordered = sorted(records, key=lambda r: r["filename"])
+    tmp = out_json.with_suffix(".json.tmp")
+    tmp.write_text(
+        json.dumps(
+            {"engine": "rapidocr-onnxruntime:pp-ocrv4", "pipeline_version": PIPELINE_VER, "records": ordered},
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    tmp.replace(out_json)
 
 
 def build_html_report(images_dir: Path, manifest_path: Path, out_html: Path) -> None:
@@ -118,7 +208,7 @@ def build_html_report(images_dir: Path, manifest_path: Path, out_html: Path) -> 
             f'<pre>{html.escape(txt)}</pre></div></div>'
         )
     page = f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
-<title>ALC 2.0 — Auditoria Visual RapidOCR PP-OCRv4 (iDailyDiary)</title>
+<title>ALC 2.0 — Auditoria Visual RapidOCR PP-OCRv4 + Viterbi (iDailyDiary)</title>
 <style>
 body{{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:20px}}
 .top{{position:sticky;top:0;background:#1e293b;padding:14px;border-radius:10px;margin-bottom:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:10}}
@@ -130,16 +220,16 @@ pre{{white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:13px;line
 .tag{{padding:2px 7px;border-radius:4px;font-weight:600;font-size:11px}}
 .ÚNICO{{background:#065f46;color:#6ee7b7}}.DUPLICATA{{background:#78350f;color:#fcd34d}}.ILEGÍVEL{{background:#7f1d1d;color:#fca5a5}}
 </style></head><body>
-<div class="top"><strong>ALC 2.0 · Auditoria RapidOCR PP-OCRv4</strong>
-<span>Total: {len(recs)} | Únicos: {len(sha_groups)} | Duplicatas: {len(recs)-len(sha_groups)}</span>
+<div class="top"><strong>ALC 2.0 · Auditoria RapidOCR 2.5x + Viterbi ({PIPELINE_VER})</strong>
+<span>Total: {len(recs)} | SHA-256 Únicos: {len(sha_groups)} | Duplicatas: {len(recs)-len(sha_groups)}</span>
 <input id="q" placeholder="Filtrar por texto, data ou arquivo..." oninput="f()">
-<select id="st" onchange="f()"><option value="">Todos</option><option value="ÚNICO">Únicos (283)</option><option value="DUPLICATA">Duplicatas (55)</option><option value="ILEGÍVEL">Ilegíveis (1)</option></select></div>
+<select id="st" onchange="f()"><option value="">Todos</option><option value="ÚNICO">Únicos</option><option value="DUPLICATA">Duplicatas</option><option value="ILEGÍVEL">Ilegíveis</option></select></div>
 {"".join(cards)}
 <script>function f(){{const q=document.getElementById('q').value.toLowerCase(),s=document.getElementById('st').value;
 document.querySelectorAll('.card').forEach(c=>{{const ok=(!q||c.dataset.q.includes(q))&&(!s||c.dataset.status===s);c.style.display=ok?'grid':'none';}});}}</script>
 </body></html>"""
     out_html.write_text(page, encoding="utf-8")
-    print(f"[HTML] Painel visual gerado em {out_html} ({len(recs)} cards).")
+    print(f"[HTML] Painel visual gerado em {out_html} ({len(recs)} cards).", flush=True)
 
 
 def main() -> None:
@@ -154,25 +244,40 @@ def main() -> None:
     if out_json.exists():
         old = json.loads(out_json.read_text(encoding="utf-8"))
         for r in old.get("records", []):
-            if not str(r.get("ocr_text", "")).startswith("[OCR_UNREADABLE:"):
+            if r.get("pipeline_version") == PIPELINE_VER and not str(r.get("ocr_text", "")).startswith("[OCR_UNREADABLE:"):
                 cache[r["image_sha256"]] = r
-    records: list[dict[str, Any]] = []
-    todo: list[Path] = []
+
+    sha_to_paths: dict[str, list[Path]] = {}
     for p in imgs:
-        sha = hashlib.sha256(p.read_bytes()).hexdigest()
-        if sha in cache:
-            rec = dict(cache[sha])
-            rec["filename"] = p.name
-            records.append(rec)
-        else:
-            todo.append(p)
-    if todo:
-        with concurrent.futures.ProcessPoolExecutor(max_workers=max(1, min(4, os.cpu_count() or 2))) as ex:
-            for item in ex.map(_process_one, [str(p) for p in todo]):
-                records.append(item)
-    records.sort(key=lambda r: r["filename"])
-    out_json.write_text(json.dumps({"engine": "rapidocr-onnxruntime:pp-ocrv4", "records": records}, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"[OCR] Manifesto salvo em {out_json} ({len(records)} registros).")
+        sha_to_paths.setdefault(hashlib.sha256(p.read_bytes()).hexdigest(), []).append(p)
+
+    todo_paths = [paths[0] for sha, paths in sorted(sha_to_paths.items(), key=lambda kv: kv[1][0].name) if sha not in cache]
+    print(f"[OCR] Pipeline={PIPELINE_VER} | Arquivos={len(imgs)} | SHA únicos={len(sha_to_paths)} | Em cache={len(cache)} | A processar={len(todo_paths)}", flush=True)
+
+    def _expand_records() -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        for sha, paths in sha_to_paths.items():
+            if sha in cache:
+                base = cache[sha]
+                for p in paths:
+                    rec = dict(base)
+                    rec["filename"] = p.name
+                    rec["mtime_iso"] = datetime.fromtimestamp(p.stat().st_mtime, tz=timezone.utc).isoformat()
+                    out.append(rec)
+        return out
+
+    if todo_paths:
+        workers = max(1, min(4, os.cpu_count() or 2))
+        with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as ex:
+            for idx, item in enumerate(ex.map(_process_one, [str(p) for p in todo_paths], chunksize=1), 1):
+                cache[item["image_sha256"]] = item
+                if idx % 25 == 0 or idx == len(todo_paths):
+                    _save_manifest(out_json, _expand_records())
+                    print(f"[OCR] Checkpoint salvo: {idx}/{len(todo_paths)} imagens únicas...", flush=True)
+
+    final_records = _expand_records()
+    _save_manifest(out_json, final_records)
+    print(f"[OCR] Manifesto salvo em {out_json} ({len(final_records)} registros).", flush=True)
 
 
 if __name__ == "__main__":
