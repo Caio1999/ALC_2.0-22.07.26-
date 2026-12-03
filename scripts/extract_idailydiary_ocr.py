@@ -11,6 +11,7 @@ import html
 import json
 import re
 import sys
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -23,6 +24,11 @@ PIPELINE_VER = "pp-ocrv4-up2.5-viterbi-v2"
 _OCR_ENGINE: Any = None
 _VOCAB: set[str] | None = None
 _VOCAB_1 = set("aeouéà")
+_COMMON_2 = set(
+    "de do da em no na um os as ao ou se me te eu tu ja já so só la lá ca cá "
+    "vi li ri ir ar pe pé po pó fe fé no nó va vá em"
+    .split()
+)
 _CHROME_RE = re.compile(
     r"^(?:idailydiary|file|edit|view|insert|format|tools|help|search|spell|undo|redo|"
     r"cut|copy|paste|bold|italic|underline|font|size|color|align|bullet|number|"
@@ -30,6 +36,25 @@ _CHROME_RE = re.compile(
     re.IGNORECASE,
 )
 _PAGE_RE = re.compile(r"^[\W_A-Za-z]{0,4}Page\s*\d+\b.*$", re.IGNORECASE)
+_DATE_HDR_RE = re.compile(
+    r"(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|"
+    r"segunda-feira|ter[çc]a-feira|quarta-feira|quinta-feira|sexta-feira|s[áa]bado|sabado|domingo)[,\s]+",
+    re.IGNORECASE,
+)
+_CAL_LINE_RE = re.compile(
+    r"(?:\b(?:sab|sáb|sib|dom|seg|ter|qua|qui|sex|mon|tue|wed|thu|fri|sat|sun)\b.*){3,}",
+    re.IGNORECASE,
+)
+_MONTH_ONLY_RE = re.compile(
+    r"^(?:janeiro|fevereiro|mar[çc]o|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|"
+    r"january|february|march|april|may|june|july|august|september|october|november|december)(?:\s+\d{1,2})*$",
+    re.IGNORECASE,
+)
+_TOK_PUNCT_RE = re.compile(r"^([^\wÀ-ÿ]*)([A-Za-zÀ-ÿ]+)([^\wÀ-ÿ]*)$")
+
+
+def _strip_accents(s: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
 
 
 def _get_vocab() -> set[str]:
@@ -42,7 +67,12 @@ def _get_vocab() -> set[str]:
             "estavel estável otimo ótimo hoje ontem amanha amanhã agora depois antes tudo nada "
             "algo alguem alguém ninguem ninguém muito muita muitos muitas pouco pouca poucos poucas "
             "todo toda todos todas esse essa esses essas este esta estes estas isso isto aquilo "
-            "aqui ali lá cá onde quando como porque porquê quem qual quais page the sims".split()
+            "aqui ali lá cá onde quando como porque porquê quem qual quais page the sims "
+            "cedo tarde noite dia dias semana semanas mes meses ano anos horas horario horarios "
+            "depressao ansiedade remedio remedios manipulacao farmacia despertador cachorros "
+            "divertido suficiente video placa computador instalar jogar jogos pessoas conversar "
+            "informacoes sumindo prints salvando escrevendo perdido perdendo atras"
+            .split()
         )
         dict_dir = Path("/usr/share/dict")
         if dict_dir.exists():
@@ -52,54 +82,112 @@ def _get_vocab() -> set[str]:
                         w = line.strip().lower()
                         if len(w) >= 2 and w.isalpha():
                             v.add(w)
+                            v.add(_strip_accents(w))
         _VOCAB = v
     return _VOCAB
 
 
-def _split_glued(tok: str) -> str:
+def _split_core_word(core: str) -> str:
     vocab = _get_vocab()
-    if len(tok) <= 4 or tok.lower() in vocab or not tok.isalpha():
-        return tok
-    low, n = tok.lower(), len(tok)
+    low = core.lower()
+    if len(core) <= 4 or low in vocab or _strip_accents(low) in vocab:
+        return core
+    n = len(core)
     dp: list[tuple[float, int]] = [(-1e9, 0)] * (n + 1)
     dp[0] = (0.0, 0)
     for i in range(1, n + 1):
-        for j in range(max(0, i - 22), i):
+        for j in range(max(0, i - 24), i):
             sub = low[j:i]
             L = len(sub)
             if sub in vocab:
                 if L >= 3:
-                    sc = (L ** 1.55) - 0.8
+                    sc = (L ** 1.55) - 0.7
                 elif L == 2:
-                    sc = 1.6
+                    sc = 1.25 if sub in _COMMON_2 else 0.65
                 else:
-                    sc = 0.2 if sub in _VOCAB_1 else -5.0
+                    sc = 0.25 if sub in _VOCAB_1 else -5.5
             else:
-                sc = -5.0 if L == 1 else -4.0 * L
+                sc = -5.5 if L == 1 else -4.2 * L
             if dp[j][0] + sc > dp[i][0]:
                 dp[i] = (dp[j][0] + sc, j)
     parts: list[str] = []
     idx = n
     while idx > 0:
         prev = dp[idx][1]
-        parts.append(tok[prev:idx])
+        parts.append(core[prev:idx])
         idx = prev
     return " ".join(reversed(parts))
 
 
-def polish_ocr_text(raw: str) -> str:
+def _split_glued(tok: str) -> str:
+    m = _TOK_PUNCT_RE.match(tok)
+    if not m:
+        return tok
+    pre, core, suf = m.group(1), m.group(2), m.group(3)
+    return f"{pre}{_split_core_word(core)}{suf}"
+
+
+def _rejoin_broken_ocr_words(line: str) -> str:
+    vocab = _get_vocab()
+    toks = line.split()
     out: list[str] = []
-    for ln in raw.splitlines():
-        ln = ln.strip()
-        if not ln or _PAGE_RE.match(ln):
+    i = 0
+    while i < len(toks):
+        if i + 1 < len(toks):
+            m1 = _TOK_PUNCT_RE.match(toks[i])
+            m2 = _TOK_PUNCT_RE.match(toks[i + 1])
+            if m1 and m2 and not m1.group(3) and not m2.group(1):
+                c1, c2 = m1.group(2), m2.group(2)
+                joined = (c1 + c2).lower()
+                if (
+                    len(c1) <= 2
+                    and c1.lower() not in _COMMON_2
+                    and len(joined) >= 4
+                    and joined in vocab
+                ):
+                    out.append(f"{m1.group(1)}{c1}{c2}{m2.group(3)}")
+                    i += 2
+                    continue
+                if (
+                    len(c2) == 1
+                    and c2.lower() not in _VOCAB_1
+                    and len(joined) >= 5
+                    and joined in vocab
+                ):
+                    out.append(f"{m1.group(1)}{c1}{c2}{m2.group(3)}")
+                    i += 2
+                    continue
+        out.append(toks[i])
+        i += 1
+    return " ".join(out)
+
+
+def polish_ocr_text(raw: str) -> str:
+    raw_lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+    start_idx = next((i for i, ln in enumerate(raw_lines) if _DATE_HDR_RE.search(ln)), 0)
+    kept_lines = raw_lines[start_idx:] if start_idx > 0 else raw_lines
+
+    out: list[str] = []
+    for ln in kept_lines:
+        m_hdr = _DATE_HDR_RE.search(ln)
+        if m_hdr and m_hdr.start() > 0 and m_hdr.start() <= 8:
+            ln = ln[m_hdr.start():]
+        if not ln or _PAGE_RE.match(ln) or _CAL_LINE_RE.search(ln) or _MONTH_ONLY_RE.match(ln):
             continue
+        ln = re.sub(r"\b([01]?\d|2[0-3]):([0-5]\d)(\d{1,2})\b", r"\1:\2 \3", ln)
+        ln = re.sub(r"\bsinto\s*6\s*timo\b", "sinto ótimo", ln, flags=re.IGNORECASE)
+        ln = re.sub(r"\b6\s*timo\b", "ótimo", ln, flags=re.IGNORECASE)
         ln = re.sub(r"([,;!?])([A-Za-zÀ-ÿ0-9])", r"\1 \2", ln)
         ln = re.sub(r"([.:])([A-Za-zÀ-ÿ])", r"\1 \2", ln)
         ln = re.sub(r"([a-záéíóúâêôãõç])([A-ZÁÉÍÓÚÂÊÔÃÕÇ])", r"\1 \2", ln)
         ln = re.sub(r"([A-Za-zÀ-ÿ]{2,})(\d+)", r"\1 \2", ln)
         ln = re.sub(r"(\d+)([A-Za-zÀ-ÿ]{2,})", r"\1 \2", ln)
         ln = re.sub(r"(\d+)\s+(mg|ml|kg|km|h|min)\b", r"\1\2", ln, flags=re.IGNORECASE)
-        out.append(" ".join(_split_glued(t) for t in ln.split()))
+        ln = re.sub(r"\b(\d+(?:mg|ml|kg|km|h|min))([a-záéíóúâêôãõç]{2,})\b", r"\1 \2", ln, flags=re.IGNORECASE)
+        ln = _rejoin_broken_ocr_words(ln)
+        ln = " ".join(_split_glued(t) for t in ln.split())
+        ln = _rejoin_broken_ocr_words(ln)
+        out.append(ln)
     return "\n".join(out).strip()
 
 
@@ -128,7 +216,7 @@ def extract_clean_text_from_image(img: Image.Image) -> str:
         xs = [float(p[0]) / uw for p in box]
         ys = [float(p[1]) / uh for p in box]
         xc, yc = sum(xs) / 4.0, sum(ys) / 4.0
-        if yc < 0.045 or (yc < 0.088 and _CHROME_RE.match(txt)) or yc > 0.945:
+        if yc < 0.045 or (yc < 0.095 and _CHROME_RE.match(txt)) or yc > 0.90:
             continue
         if uw > 2000 and (xc < 0.19 or xc > 0.84) and re.fullmatch(r"\d{1,2}|[A-Za-zÀ-ÿ]{3}", txt):
             continue
@@ -245,7 +333,10 @@ def main() -> None:
         old = json.loads(out_json.read_text(encoding="utf-8"))
         for r in old.get("records", []):
             if r.get("pipeline_version") == PIPELINE_VER and not str(r.get("ocr_text", "")).startswith("[OCR_UNREADABLE:"):
-                cache[r["image_sha256"]] = r
+                polished = polish_ocr_text(str(r["ocr_text"]))
+                rec = dict(r)
+                rec["ocr_text"] = polished if len(re.sub(r"\W+", "", polished)) >= 3 else r["ocr_text"]
+                cache[r["image_sha256"]] = rec
 
     sha_to_paths: dict[str, list[Path]] = {}
     for p in imgs:

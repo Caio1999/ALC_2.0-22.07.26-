@@ -55,7 +55,7 @@ def test_idailydiary_dedup_and_dates(tmp_path: Path) -> None:
     assert v4[1].candidate.record_state["timestamp"] == "2019-05-20T14:15:01+00:00"
     recs = parser.parse(str(manifest))
     assert len(recs) == 2
-    assert recs[0].provenance.parser_version == "2.0.0"
+    assert recs[0].provenance.parser_version == "2.1.0"
 
 
 def test_spatial_chrome_filter(monkeypatch) -> None:
@@ -73,3 +73,15 @@ def test_spatial_chrome_filter(monkeypatch) -> None:
     img = Image.new("RGB", (1000, 1000), color=(255, 255, 255))
     out = ocr_mod.extract_clean_text_from_image(img)
     assert out == "Texto real do diário"
+
+
+def test_polish_ocr_text_viterbi_and_page_noise() -> None:
+    raw = "A ri al BI U XX AA\nterca-feira,20deagostode2018(Hoje)-Pagel\nL#Page1\n08:0615dias tomando100mg desertralina.Me sinto 6 timo. Estavel. Finalmenteconseguiarrumarmeuhorario,\n2018 sab dom seg ter qua\nagosto 27"
+    cleaned = ocr_mod.polish_ocr_text(raw)
+    assert "A ri al" not in cleaned
+    assert "L#Page1" not in cleaned
+    assert "sab dom" not in cleaned
+    assert "20 de agosto de 2018" in cleaned
+    assert "08:06 15 dias" in cleaned
+    assert "tomando 100mg de sertralina. Me sinto ótimo." in cleaned
+    assert "Finalmente consegui arrumar meu horario," in cleaned

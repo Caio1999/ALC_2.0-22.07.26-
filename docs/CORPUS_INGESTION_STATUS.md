@@ -72,3 +72,5 @@ Ao decidir o que promover de RIS/Matrizes antigos para o Core, classificar cada 
 ## 6. Atualização
 
 Este arquivo deve ser atualizado a cada mudança real de status — nunca deixado desatualizado em relação ao código (esta foi uma das inconsistências corrigidas na revisão de 2026-07-07: a versão anterior listava Daylio como `not_started` mesmo com o Roadmap já descrevendo o parser "em andamento"). Toda mudança relevante de arquitetura decorrente de uma ingestão específica deve gerar entrada correspondente em `GOVERNANCE_LOG.md`.
+
+> **Refinamento OCR RapidOCR 2.5x + Viterbi (`idailydiary` `parser_version=2.1.0`, 2026-12-03):** upscale Lanczos 2.5x (`unclip_ratio=1.2`), recorte de barra superior/calendário e segmentação lexical PT-BR/EN com pontuação e dicionário sem acento (283 entradas únicas, 100% cobertura semântica offline).

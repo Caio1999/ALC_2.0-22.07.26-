@@ -65,8 +65,8 @@ class IDailyDiaryParser(BaseParser):
     """iDailyDiary OCR parser implementing BaseParser and logical V4 SourceAdapterRecord."""
 
     SOURCE_NAME = "idailydiary"
-    PARSER_VERSION = "2.0.0"
-    OCR_MODEL = "rapidocr-onnxruntime:pp-ocrv4"
+    PARSER_VERSION = "2.1.0"
+    OCR_MODEL = "rapidocr-onnxruntime:pp-ocrv4-up2.5-viterbi"
 
     def parse(self, path: str) -> List[CoreRecord]:
         materials = self._load_materials(Path(path))
