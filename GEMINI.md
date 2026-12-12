@@ -26,3 +26,8 @@ Sempre que uma mudança importante ocorrer (gate fechado, fatia entregue, nova f
 2. Registrar nova entrada em `docs/GOVERNANCE_LOG.md` (preservando entradas anteriores).
 3. **Revisar e atualizar INTEGRALMENTE todas as 9 partes** de `/home/caio/ALC_Workspace/MANUAL_DO_DIRETOR.md` (proibido remendo parcial que deixe seções antigas contradizendo o estado atual) e espelhar em `docs/MANUAL_DO_DIRETOR.md`.
 4. Emitir o **Alerta de Sincronização (§4.7)** lembrando o Caio de salvar o **Handoff de 10 seções** (`../handoff_system/PADRAO_HANDOFF.md`) no **Obsidian (`Ctrl + 0`)**.
+
+## 6. SINCRONIZAÇÃO OBRIGATÓRIA COM GITHUB (`origin`)
+- **Repositório único:** `/home/caio/ALC_Workspace/01_congelado` | **Remote:** `origin` (`https://github.com/Caio1999/ALC_2.0-22.07.26-.git`) | **Branch ativa:** `feat/hybrid-and-query-engine`.
+- **Proibido** operar em `main` ou alterar a tag congelada `alc-pause-01` (`01b8a89a`).
+- Após qualquer commit forward-only validado, execute sempre `git push -u origin feat/hybrid-and-query-engine` e confirme `HEAD == origin/feat/hybrid-and-query-engine`.
